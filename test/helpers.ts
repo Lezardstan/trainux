@@ -1,0 +1,123 @@
+// Outils communs aux tests.
+
+import type { FastifyInstance, LightMyRequestResponse } from 'fastify';
+import { loadConfig, type Config } from '../src/core/config.js';
+import { now, openDb, type Db } from '../src/core/db.js';
+import { defaultMigrationsDir, migrate, readMigrations } from '../src/core/migrate.js';
+import { hashPassword } from '../src/core/password.js';
+
+export const ORIGIN = 'http://localhost:3000';
+export const ADMIN_ORIGIN = 'http://localhost:3001';
+export const LAN_IP = '192.168.1.42';
+
+export function testConfig(extra: NodeJS.ProcessEnv = {}): Config {
+  return loadConfig({
+    TRAINUX_ENV: 'test',
+    TRAINUX_DB_PATH: ':memory:',
+    TRAINUX_PUBLIC_ORIGIN: ORIGIN,
+    TRAINUX_ADMIN_ORIGINS: ADMIN_ORIGIN,
+    ...extra,
+  });
+}
+
+export function freshDb(): Db {
+  const db = openDb(':memory:');
+  migrate(db, readMigrations(defaultMigrationsDir()));
+  return db;
+}
+
+export const USER_PASSWORD = 'correct horse battery';
+export const ADMIN_PASSWORD = 'Adm1n-Tr@inux-2026!';
+
+// Un hachage coûte quelques dizaines de ms : on ne le calcule qu'une fois par mot de passe.
+const hashes = new Map<string, Promise<string>>();
+function cachedHash(password: string): Promise<string> {
+  let hash = hashes.get(password);
+  if (hash === undefined) {
+    hash = hashPassword(password);
+    hashes.set(password, hash);
+  }
+  return hash;
+}
+
+export async function addUser(
+  db: Db,
+  username: string,
+  role: 'admin' | 'user' = 'user',
+  password: string = role === 'admin' ? ADMIN_PASSWORD : USER_PASSWORD,
+): Promise<number> {
+  const info = db
+    .prepare('INSERT INTO users (username, password_hash, role, created_at) VALUES (?, ?, ?, ?)')
+    .run(username, await cachedHash(password), role, now());
+  return Number(info.lastInsertRowid);
+}
+
+export function count(db: Db, table: string, where = '1 = 1'): number {
+  return (db.prepare(`SELECT COUNT(*) AS n FROM ${table} WHERE ${where}`).get() as { n: number }).n;
+}
+
+export function extractCsrf(html: string): string {
+  const match = /name="_csrf" value="([A-Za-z0-9_-]+)"/.exec(html);
+  if (!match) throw new Error('jeton CSRF introuvable dans la page');
+  return match[1] as string;
+}
+
+/** Petit navigateur de test : garde le cookie de session d'une requête à l'autre. */
+export class Client {
+  cookie: string | null = null;
+  lastSetCookie: string | null = null;
+
+  constructor(
+    private readonly app: FastifyInstance,
+    private readonly headers: Record<string, string> = {},
+  ) {}
+
+  private remember(res: LightMyRequestResponse): void {
+    const raw = res.headers['set-cookie'];
+    const header = Array.isArray(raw) ? raw[0] : raw;
+    if (header === undefined) return;
+    this.lastSetCookie = header;
+    const pair = header.split(';')[0] as string;
+    this.cookie = /Max-Age=0/.test(header) || pair.endsWith('=') ? null : pair;
+  }
+
+  async get(url: string, headers: Record<string, string> = {}): Promise<LightMyRequestResponse> {
+    const res = await this.app.inject({
+      method: 'GET',
+      url,
+      headers: { ...this.headers, ...(this.cookie ? { cookie: this.cookie } : {}), ...headers },
+    });
+    this.remember(res);
+    return res;
+  }
+
+  async post(
+    url: string,
+    form: Record<string, string>,
+    headers: Record<string, string> = {},
+  ): Promise<LightMyRequestResponse> {
+    const res = await this.app.inject({
+      method: 'POST',
+      url,
+      headers: {
+        'content-type': 'application/x-www-form-urlencoded',
+        ...this.headers,
+        ...(this.cookie ? { cookie: this.cookie } : {}),
+        ...headers,
+      },
+      payload: new URLSearchParams(form).toString(),
+    });
+    this.remember(res);
+    return res;
+  }
+
+  /** Ouvre la page de connexion et retourne le jeton CSRF du formulaire. */
+  async csrf(): Promise<string> {
+    return extractCsrf((await this.get('/login')).body);
+  }
+
+  async login(username: string, password: string): Promise<LightMyRequestResponse> {
+    const _csrf = await this.csrf();
+    return this.post('/login', { username, password, _csrf });
+  }
+}

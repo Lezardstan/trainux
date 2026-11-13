@@ -1,0 +1,14 @@
+<h1>Trainux</h1>
+<% if (it.username) { %>
+<p>Connecté : <strong><%= it.username %></strong></p>
+<% } else if (it.guest) { %>
+<p>Mode invité : la progression n'est pas enregistrée.</p>
+<% } else { %>
+<p><a href="/login">Se connecter ou jouer en invité</a></p>
+<% } %>
+<% if (it.csrf && (it.username || it.guest)) { %>
+<form method="post" action="/logout">
+  <input type="hidden" name="_csrf" value="<%= it.csrf %>">
+  <button type="submit">Quitter</button>
+</form>
+<% } %>

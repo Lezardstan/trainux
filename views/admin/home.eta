@@ -1,0 +1,6 @@
+<h1>Console admin</h1>
+<p>Connecté : <strong><%= it.username %></strong></p>
+<form method="post" action="/logout">
+  <input type="hidden" name="_csrf" value="<%= it.csrf %>">
+  <button type="submit">Se déconnecter</button>
+</form>

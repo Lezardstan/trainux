@@ -14,6 +14,8 @@ export interface Config {
   readonly adminPort: number;
   readonly adminAllowedCidrs: readonly Cidr[];
   readonly publicOrigin: string;
+  /** Adresses par lesquelles la console admin est ouverte dans le navigateur. */
+  readonly adminOrigins: readonly string[];
 }
 
 export class ConfigError extends Error {
@@ -43,21 +45,35 @@ function readEnv(source: NodeJS.ProcessEnv): Env {
   throw new ConfigError('TRAINUX_ENV doit valoir production, development ou test');
 }
 
-function readOrigin(source: NodeJS.ProcessEnv, env: Env): string {
-  const raw = source['TRAINUX_PUBLIC_ORIGIN'] ?? 'https://trainux.glld.zip';
+function checkOrigin(name: string, raw: string, env: Env): string {
   let url: URL;
   try {
     url = new URL(raw);
   } catch {
-    throw new ConfigError('TRAINUX_PUBLIC_ORIGIN doit être une adresse valide');
+    throw new ConfigError(`${name} doit être une adresse valide`);
   }
   if (url.origin !== raw) {
-    throw new ConfigError('TRAINUX_PUBLIC_ORIGIN ne doit contenir ni chemin ni barre finale');
+    throw new ConfigError(`${name} ne doit contenir ni chemin ni barre finale`);
   }
   if (env === 'production' && url.protocol !== 'https:') {
-    throw new ConfigError('TRAINUX_PUBLIC_ORIGIN doit être en https en production');
+    throw new ConfigError(`${name} doit être en https en production`);
   }
   return raw;
+}
+
+function readOrigin(source: NodeJS.ProcessEnv, env: Env): string {
+  const raw = source['TRAINUX_PUBLIC_ORIGIN'] ?? 'https://trainux.glld.zip';
+  return checkOrigin('TRAINUX_PUBLIC_ORIGIN', raw, env);
+}
+
+function readAdminOrigins(source: NodeJS.ProcessEnv, env: Env): string[] {
+  const raw = source['TRAINUX_ADMIN_ORIGINS'] ?? 'https://trainux.glld.zip:8443';
+  const items = raw
+    .split(',')
+    .map((s) => s.trim())
+    .filter((s) => s.length > 0);
+  if (items.length === 0) throw new ConfigError('TRAINUX_ADMIN_ORIGINS est vide');
+  return items.map((item) => checkOrigin('TRAINUX_ADMIN_ORIGINS', item, env));
 }
 
 export function loadConfig(source: NodeJS.ProcessEnv = process.env): Config {
@@ -107,5 +123,6 @@ export function loadConfig(source: NodeJS.ProcessEnv = process.env): Config {
     adminPort,
     adminAllowedCidrs,
     publicOrigin: readOrigin(source, env),
+    adminOrigins: readAdminOrigins(source, env),
   };
 }

@@ -1,0 +1,13 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="robots" content="noindex">
+  <title><%= it.title %> · Trainux</title>
+</head>
+<body>
+  <main>
+<%~ it.body %>
+  </main>
+</body>
+</html>

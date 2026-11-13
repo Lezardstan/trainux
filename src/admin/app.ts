@@ -1,12 +1,20 @@
 // Console d'administration. Service séparé du site public.
 
 import type { FastifyInstance } from 'fastify';
+import { registerAuthRoutes } from '../core/auth-routes.js';
 import { ipInCidrs } from '../core/cidr.js';
 import type { Config } from '../core/config.js';
 import type { Db } from '../core/db.js';
 import { createBaseApp } from '../core/http.js';
+import { registerSecurity, type RateSetting } from '../core/security.js';
+import { createViews } from '../core/views.js';
 
-export function buildAdminApp(config: Config, db: Db): FastifyInstance {
+export interface AppOverrides {
+  readonly globalRate?: RateSetting;
+  readonly loginRate?: RateSetting;
+}
+
+export function buildAdminApp(config: Config, db: Db, overrides: AppOverrides = {}): FastifyInstance {
   const app = createBaseApp({ config, bodyLimit: 64 * 1024 });
 
   // Troisième barrière après firewalld et nginx : toute adresse hors du réseau local
@@ -18,11 +26,26 @@ export function buildAdminApp(config: Config, db: Db): FastifyInstance {
     }
   });
 
+  const security = registerSecurity(app, { config, db, scope: 'admin', ...overrides });
+  const views = createViews(config);
+
   const ping = db.prepare('SELECT 1 AS ok');
 
   app.get('/healthz', () => {
     ping.get();
     return { status: 'ok' };
+  });
+
+  registerAuthRoutes(app, { db, scope: 'admin', security, views, allowGuest: false });
+
+  // Tout le reste de la console exige un compte admin connecté.
+  app.get('/', (request, reply) => {
+    if (request.user === null) return reply.redirect('/login', 303);
+    return views.send(reply, 'admin/home', {
+      title: 'Console admin',
+      username: request.user.username,
+      csrf: request.session?.data.csrf ?? null,
+    });
   });
 
   return app;

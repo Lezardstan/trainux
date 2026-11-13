@@ -20,5 +20,8 @@ Configuration : variables d'environnement, voir `trainux.env.example`.
 ## État
 
 - [x] Étape 1 : squelette, configuration, base, migrations
-- [ ] Étape 2 : sessions, connexion, CSRF, limitation de débit, en-têtes
-- [ ] Étapes 3 à 10 : voir le document d'architecture
+- [x] Étape 2 : sessions, connexion, CSRF, limitation de débit, en-têtes
+- [ ] Étape 3 : console admin (comptes, premier admin, journal)
+- [ ] Étapes 4 à 10 : voir le document d'architecture
+
+Tant que l'étape 3 n'est pas faite, aucun compte ne peut être créé par l'interface.

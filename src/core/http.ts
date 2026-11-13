@@ -9,9 +9,53 @@ export interface BaseAppOptions {
   readonly bodyLimit: number;
 }
 
+// Politique de contenu : rien n'est autorisé par défaut. Seuls les fichiers servis par le
+// site lui-même sont acceptés. Aucun script ni style en ligne, aucune source externe.
+const CSP = [
+  "default-src 'none'",
+  "script-src 'self'",
+  "style-src 'self'",
+  "img-src 'self'",
+  "font-src 'self'",
+  "connect-src 'self'",
+  "form-action 'self'",
+  "base-uri 'none'",
+  "frame-ancestors 'none'",
+].join('; ');
+
+const MAX_FORM_FIELDS = 200;
+const FORBIDDEN_KEYS = new Set(['__proto__', 'constructor', 'prototype']);
+
+export type FormBody = Record<string, string | string[]>;
+
+/** Analyse un corps de formulaire (application/x-www-form-urlencoded). */
+export function parseForm(raw: string): FormBody {
+  const result = Object.create(null) as FormBody;
+  let count = 0;
+  for (const [key, value] of new URLSearchParams(raw)) {
+    count += 1;
+    if (count > MAX_FORM_FIELDS) throw new Error('Formulaire : trop de champs');
+    if (key.length === 0 || key.length > 100 || FORBIDDEN_KEYS.has(key)) {
+      throw new Error('Formulaire : nom de champ refusé');
+    }
+    const existing = result[key];
+    if (existing === undefined) result[key] = value;
+    else if (Array.isArray(existing)) existing.push(value);
+    else result[key] = [existing, value];
+  }
+  return result;
+}
+
 export function createBaseApp({ config, bodyLimit }: BaseAppOptions): FastifyInstance {
   const app = Fastify({
-    logger: config.env === 'test' ? false : { level: 'info' },
+    logger:
+      config.env === 'test'
+        ? false
+        : {
+            level: 'info',
+            // Ne jamais écrire de cookie ni d'en-tête d'authentification dans les journaux.
+            redact: ['req.headers.cookie', 'req.headers.authorization'],
+          },
     // nginx tourne sur la même machine : on ne fait confiance à l'en-tête
     // X-Forwarded-For que s'il vient d'une adresse locale.
     trustProxy: ['127.0.0.1', '::1'],
@@ -20,9 +64,37 @@ export function createBaseApp({ config, bodyLimit }: BaseAppOptions): FastifyIns
     connectionTimeout: 10_000,
     requestTimeout: 15_000,
     keepAliveTimeout: 5_000,
-    maxParamLength: 100,
-    routerOptions: { ignoreTrailingSlash: true },
+    routerOptions: { ignoreTrailingSlash: true, maxParamLength: 100 },
   });
+
+  // En-têtes de sécurité posés dès l'arrivée de la requête : ils figurent donc aussi
+  // sur les réponses d'erreur (403, 404, 429, 500).
+  app.addHook('onRequest', async (_request, reply) => {
+    reply.header('Content-Security-Policy', CSP);
+    reply.header('X-Content-Type-Options', 'nosniff');
+    reply.header('X-Frame-Options', 'DENY');
+    reply.header('Referrer-Policy', 'no-referrer');
+    reply.header('Cross-Origin-Opener-Policy', 'same-origin');
+    reply.header('Cross-Origin-Resource-Policy', 'same-origin');
+    reply.header('Permissions-Policy', 'camera=(), geolocation=(), microphone=()');
+    // Pages dynamiques : jamais gardées en cache par le navigateur ou un proxy.
+    reply.header('Cache-Control', 'no-store');
+    if (config.env === 'production') {
+      reply.header('Strict-Transport-Security', 'max-age=31536000; includeSubDomains');
+    }
+  });
+
+  app.addContentTypeParser(
+    'application/x-www-form-urlencoded',
+    { parseAs: 'string' },
+    (_request, body, done) => {
+      try {
+        done(null, parseForm(body as string));
+      } catch (err) {
+        done(Object.assign(err as Error, { statusCode: 400 }));
+      }
+    },
+  );
 
   // Ne jamais renvoyer le détail d'une erreur interne au client.
   app.setErrorHandler((error, request, reply) => {

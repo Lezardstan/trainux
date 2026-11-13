@@ -1,0 +1,17 @@
+<h1><%= it.title %></h1>
+<% if (it.error) { %>
+<p role="alert"><%= it.error %></p>
+<% } %>
+<form method="post" action="/login" autocomplete="off">
+  <input type="hidden" name="_csrf" value="<%= it.csrf %>">
+  <p><label>Identifiant <input type="text" name="username" required minlength="3" maxlength="32" autocomplete="username"></label></p>
+  <p><label>Mot de passe <input type="password" name="password" required maxlength="128" autocomplete="current-password"></label></p>
+  <p><button type="submit">Se connecter</button></p>
+</form>
+<p>Après 5 échecs, le compte est bloqué 15 minutes.</p>
+<% if (it.allowGuest) { %>
+<form method="post" action="/guest">
+  <input type="hidden" name="_csrf" value="<%= it.csrf %>">
+  <p><button type="submit">Jouer en invité</button> (progression non enregistrée)</p>
+</form>
+<% } %>

@@ -4,6 +4,7 @@ import type { FastifyInstance } from 'fastify';
 import { loadConfig, type Config } from './config.js';
 import { openDb, type Db } from './db.js';
 import { defaultMigrationsDir, migrate, readMigrations } from './migrate.js';
+import { purgeExpiredSessions } from './sessions.js';
 
 export async function startService(
   name: string,
@@ -23,10 +24,22 @@ export async function startService(
 
   const app = build(config, db);
 
+  // Nettoyage des sessions expirées : au démarrage puis toutes les 15 minutes.
+  purgeExpiredSessions(db);
+  const purge = setInterval(() => {
+    try {
+      purgeExpiredSessions(db);
+    } catch (err) {
+      app.log.error({ err }, 'purge des sessions impossible');
+    }
+  }, 15 * 60 * 1000);
+  purge.unref();
+
   let stopping = false;
   const stop = (signal: string): void => {
     if (stopping) return;
     stopping = true;
+    clearInterval(purge);
     app.log.info(`${name} : arrêt (${signal})`);
     app
       .close()
