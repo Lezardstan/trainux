@@ -111,6 +111,44 @@ export class Client {
     return res;
   }
 
+  /** Envoie un formulaire avec fichier (multipart/form-data). */
+  async upload(
+    url: string,
+    fields: Record<string, string>,
+    file: { field: string; filename: string; content: string | Buffer } | null,
+    headers: Record<string, string> = {},
+  ): Promise<LightMyRequestResponse> {
+    const boundary = '----trainuxTest7MA4YWxkTrZu0gW';
+    const chunks: Buffer[] = [];
+    for (const [name, value] of Object.entries(fields)) {
+      chunks.push(Buffer.from(`--${boundary}\r\nContent-Disposition: form-data; name="${name}"\r\n\r\n${value}\r\n`));
+    }
+    if (file !== null) {
+      chunks.push(
+        Buffer.from(
+          `--${boundary}\r\nContent-Disposition: form-data; name="${file.field}"; filename="${file.filename}"\r\n` +
+            'Content-Type: application/octet-stream\r\n\r\n',
+        ),
+        Buffer.from(file.content),
+        Buffer.from('\r\n'),
+      );
+    }
+    chunks.push(Buffer.from(`--${boundary}--\r\n`));
+    const res = await this.app.inject({
+      method: 'POST',
+      url,
+      headers: {
+        'content-type': `multipart/form-data; boundary=${boundary}`,
+        ...this.headers,
+        ...(this.cookie ? { cookie: this.cookie } : {}),
+        ...headers,
+      },
+      payload: Buffer.concat(chunks),
+    });
+    this.remember(res);
+    return res;
+  }
+
   /** Ouvre la page de connexion et retourne le jeton CSRF du formulaire. */
   async csrf(): Promise<string> {
     return extractCsrf((await this.get('/login')).body);

@@ -6,7 +6,9 @@ import type { Config } from '../core/config.js';
 import type { Db } from '../core/db.js';
 import { createBaseApp } from '../core/http.js';
 import { registerSecurity, type RateSetting } from '../core/security.js';
+import { registerStatic } from '../core/static.js';
 import { createViews } from '../core/views.js';
+import { registerQuizRoutes } from './quiz-routes.js';
 
 export interface AppOverrides {
   readonly globalRate?: RateSetting;
@@ -38,11 +40,14 @@ export function buildWebApp(config: Config, db: Db, overrides: AppOverrides = {}
       title: 'Accueil',
       username: request.user?.username ?? null,
       guest: request.session?.kind === 'guest',
+      canPlay: request.user !== null || request.session?.kind === 'guest',
       csrf: request.session?.data.csrf ?? null,
     });
   });
 
   registerAuthRoutes(app, { db, scope: 'web', security, views, allowGuest: true });
+  registerQuizRoutes(app, db, views);
+  registerStatic(app);
 
   return app;
 }

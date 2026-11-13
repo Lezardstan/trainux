@@ -62,7 +62,7 @@ export interface Security {
 
 const SAFE_METHODS = new Set(['GET', 'HEAD', 'OPTIONS']);
 // Seules pages permises tant qu'un mot de passe provisoire n'a pas été changé.
-const PASSWORD_PATHS = new Set(['/password', '/logout', '/healthz']);
+const PASSWORD_PATHS = new Set(['/password', '/logout', '/healthz', '/static/:name']);
 
 export function cookieName(config: Config, scope: Scope): string {
   const base = scope === 'admin' ? 'trainux-admin' : 'trainux';

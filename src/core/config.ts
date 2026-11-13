@@ -16,6 +16,8 @@ export interface Config {
   readonly publicOrigin: string;
   /** Adresses par lesquelles la console admin est ouverte dans le navigateur. */
   readonly adminOrigins: readonly string[];
+  /** Dossier de fichiers YAML/JSON importés au démarrage de la console (facultatif). */
+  readonly contentDir: string | null;
 }
 
 export class ConfigError extends Error {
@@ -117,6 +119,11 @@ export function loadConfig(source: NodeJS.ProcessEnv = process.env): Config {
     }
   }
 
+  const contentDir = source['TRAINUX_CONTENT_DIR'] ?? '';
+  if (contentDir !== '' && !path.isAbsolute(contentDir)) {
+    throw new ConfigError('TRAINUX_CONTENT_DIR doit être un chemin absolu');
+  }
+
   return {
     env,
     dbPath,
@@ -126,5 +133,6 @@ export function loadConfig(source: NodeJS.ProcessEnv = process.env): Config {
     adminAllowedCidrs,
     publicOrigin: readOrigin(source, env),
     adminOrigins: readAdminOrigins(source, env),
+    contentDir: contentDir === '' ? null : contentDir,
   };
 }

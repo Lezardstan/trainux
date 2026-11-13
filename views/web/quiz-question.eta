@@ -1,0 +1,42 @@
+<p>Question <%= it.number %> sur <%= it.total %> · Niveau <%= it.level %> · Score <%= it.score %> · Série <%= it.streak %></p>
+<% if (it.remaining !== null) { %>
+<p>Temps restant : <strong id="timer" data-remaining="<%= it.remaining %>"><%= it.remaining %></strong> s</p>
+<% } %>
+<h1><%= it.question.category %></h1>
+<pre><%= it.question.text %></pre>
+<% if (it.hints.length > 0) { %>
+<h2>Indices</h2>
+<ol>
+<% for (const hint of it.hints) { %>
+  <li><%= hint %></li>
+<% } %>
+</ol>
+<% } %>
+<form method="post" action="/quiz/answer" id="answer-form" autocomplete="off">
+  <input type="hidden" name="_csrf" value="<%= it.csrf %>">
+  <input type="hidden" name="q" value="<%= it.question.id %>">
+<% if (it.question.type === 'qcm') { %>
+<% if (it.question.multiple) { %>
+  <p>Plusieurs réponses sont justes.</p>
+<% } %>
+<% for (const choice of it.question.choices) { %>
+  <p><label><input type="<%= it.question.multiple ? 'checkbox' : 'radio' %>" name="choice" value="<%= choice.id %>"> <%= choice.text %></label></p>
+<% } %>
+<% } else { %>
+  <p><label>Votre réponse <input type="text" name="answer" size="60" maxlength="200" autofocus spellcheck="false" autocapitalize="off"></label></p>
+<% } %>
+  <p><button type="submit">Valider</button></p>
+</form>
+<% if (it.hintsLeft > 0) { %>
+<form method="post" action="/quiz/hint">
+  <input type="hidden" name="_csrf" value="<%= it.csrf %>">
+  <button type="submit">Demander un indice</button> (<%= it.hintsLeft %> restant(s), chaque indice réduit les points)
+</form>
+<% } %>
+<form method="post" action="/quiz/abandon">
+  <input type="hidden" name="_csrf" value="<%= it.csrf %>">
+  <button type="submit">Arrêter la partie</button>
+</form>
+<% if (it.remaining !== null) { %>
+<script src="/static/quiz.js" defer></script>
+<% } %>

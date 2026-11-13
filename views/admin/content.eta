@@ -1,0 +1,63 @@
+<p><a href="/">Console admin</a></p>
+<h1>Questions</h1>
+<p><a href="/content/new">Nouvelle question</a> · <a href="/content/import">Import et export</a></p>
+<h2>Nombre de questions</h2>
+<table>
+  <thead>
+    <tr><th>Catégorie</th><% for (const level of it.levels) { %><th><%= level.name_fr %></th><% } %><th>Total</th></tr>
+  </thead>
+  <tbody>
+<% for (const row of it.matrix) { %>
+    <tr><td><%= row.name %></td><% for (const cell of row.cells) { %><td><%= cell %></td><% } %><td><%= row.total %></td></tr>
+<% } %>
+  </tbody>
+</table>
+<h2>Liste</h2>
+<form method="get" action="/content">
+  <label>Catégorie
+    <select name="category">
+      <option value="">toutes</option>
+<% for (const category of it.categories) { %>
+      <option value="<%= category.id %>"<%= String(category.id) === it.filter.category ? ' selected' : '' %>><%= category.name_fr %></option>
+<% } %>
+    </select>
+  </label>
+  <label>Niveau
+    <select name="level">
+      <option value="">tous</option>
+<% for (const level of it.levels) { %>
+      <option value="<%= level.id %>"<%= String(level.id) === it.filter.level ? ' selected' : '' %>><%= level.name_fr %></option>
+<% } %>
+    </select>
+  </label>
+  <label>Texte <input type="text" name="q" maxlength="100" value="<%= it.filter.q %>"></label>
+  <button type="submit">Filtrer</button>
+</form>
+<table>
+  <thead>
+    <tr><th>N°</th><th>Catégorie</th><th>Niveau</th><th>Type</th><th>Énoncé</th><th>État</th></tr>
+  </thead>
+  <tbody>
+<% for (const item of it.items) { %>
+    <tr>
+      <td><a href="/content/<%= item.id %>"><%= item.id %></a></td>
+      <td><%= item.category %></td>
+      <td><%= item.level %></td>
+      <td><%= item.type === 'qcm' ? 'QCM' : 'libre' %></td>
+      <td><%= item.text.length > 120 ? item.text.slice(0, 120) + '…' : item.text %></td>
+      <td><%= item.enabled ? 'active' : 'désactivée' %></td>
+    </tr>
+<% } %>
+  </tbody>
+</table>
+<% if (it.items.length === 0) { %>
+<p>Aucune question.</p>
+<% } %>
+<p>
+<% if (it.page > 1) { %>
+  <a href="/content?<%= it.query %><%= it.query ? '&' : '' %>page=<%= it.page - 1 %>">Page précédente</a>
+<% } %>
+<% if (it.hasNext) { %>
+  <a href="/content?<%= it.query %><%= it.query ? '&' : '' %>page=<%= it.page + 1 %>">Page suivante</a>
+<% } %>
+</p>

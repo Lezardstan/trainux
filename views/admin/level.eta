@@ -1,0 +1,20 @@
+<p><a href="/levels">Niveaux</a></p>
+<h1><%= it.level.name_fr %></h1>
+<% if (it.errors.length > 0) { %>
+<ul role="alert"><% for (const error of it.errors) { %><li><%= error %></li><% } %></ul>
+<% } %>
+<p>Identifiant : <%= it.level.slug %> (non modifiable) · Questions : <%= it.level.questions %></p>
+<form method="post" action="/levels/<%= it.level.id %>" autocomplete="off">
+  <input type="hidden" name="_csrf" value="<%= it.csrf %>">
+  <p><label>Nom français <input type="text" name="name_fr" required maxlength="80" value="<%= it.level.name_fr %>"></label></p>
+  <p><label>Nom anglais <input type="text" name="name_en" maxlength="80" value="<%= it.level.name_en %>"></label></p>
+  <p><label>Rang <input type="text" name="rank" required size="5" value="<%= it.level.rank %>"></label></p>
+  <p><label>Multiplicateur de points <input type="text" name="multiplier" required size="5" value="<%= it.level.multiplier %>"></label></p>
+  <p><label>Indices max (0 à 5) <input type="text" name="max_hints" required size="5" value="<%= it.level.max_hints %>"></label></p>
+  <p><label>Secondes par question <input type="text" name="seconds" required size="5" value="<%= it.level.seconds_per_question %>"></label></p>
+  <p><button type="submit" name="action" value="save">Enregistrer</button></p>
+</form>
+<form method="post" action="/levels/<%= it.level.id %>">
+  <input type="hidden" name="_csrf" value="<%= it.csrf %>">
+  <button type="submit" name="action" value="delete">Supprimer</button> (possible seulement sans question)
+</form>

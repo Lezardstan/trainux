@@ -40,5 +40,9 @@ Utiliser `127.0.0.1` dans le navigateur, pas `localhost`. Depuis un autre poste 
 - [x] Étape 1 : squelette, configuration, base, migrations
 - [x] Étape 2 : sessions, connexion, CSRF, limitation de débit, en-têtes
 - [x] Étape 3 : console admin (premier admin, comptes, mot de passe, journal)
-- [ ] Étape 4 : contenu (catégories, niveaux, questions, import/export)
-- [ ] Étapes 5 à 10 : voir le document d'architecture
+- [x] Étape 4 : contenu (catégories, niveaux, questions, import/export)
+- [x] Étape 5 : moteur de quizz, score, niveaux
+- [ ] Étape 6 : profil, classement, succès
+- [ ] Étapes 7 à 10 : voir le document d'architecture
+
+Format des fichiers de questions : voir `examples/import.yaml`.

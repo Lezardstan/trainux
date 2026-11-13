@@ -1,0 +1,17 @@
+<p><a href="/categories">Catégories</a></p>
+<h1><%= it.category.name_fr %></h1>
+<% if (it.errors.length > 0) { %>
+<ul role="alert"><% for (const error of it.errors) { %><li><%= error %></li><% } %></ul>
+<% } %>
+<p>Identifiant : <%= it.category.slug %> (non modifiable) · Questions : <%= it.category.questions %></p>
+<form method="post" action="/categories/<%= it.category.id %>" autocomplete="off">
+  <input type="hidden" name="_csrf" value="<%= it.csrf %>">
+  <p><label>Nom français <input type="text" name="name_fr" required maxlength="80" value="<%= it.category.name_fr %>"></label></p>
+  <p><label>Nom anglais <input type="text" name="name_en" maxlength="80" value="<%= it.category.name_en %>"></label></p>
+  <p><label>Ordre d'affichage <input type="text" name="position" required size="5" value="<%= it.category.position %>"></label></p>
+  <p><button type="submit" name="action" value="save">Enregistrer</button></p>
+</form>
+<form method="post" action="/categories/<%= it.category.id %>">
+  <input type="hidden" name="_csrf" value="<%= it.csrf %>">
+  <button type="submit" name="action" value="delete">Supprimer</button> (possible seulement sans question)
+</form>

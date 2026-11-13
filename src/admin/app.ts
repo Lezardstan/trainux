@@ -6,9 +6,12 @@ import { ipInCidrs } from '../core/cidr.js';
 import type { Config } from '../core/config.js';
 import type { Db } from '../core/db.js';
 import { createBaseApp } from '../core/http.js';
+import { parseMultipart } from '../core/multipart.js';
 import { registerSecurity, type RateSetting } from '../core/security.js';
 import { createViews } from '../core/views.js';
+import { registerContentRoutes } from './content-routes.js';
 import { registerAdminRoutes } from './routes.js';
+import { registerSettingsRoutes } from './settings-routes.js';
 
 export interface AppOverrides {
   readonly globalRate?: RateSetting;
@@ -40,6 +43,16 @@ export function buildAdminApp(config: Config, db: Db, overrides: AppOverrides = 
   });
   const views = createViews(config);
 
+  // Formulaires avec fichier (import de questions). Lus en mémoire, jamais écrits sur disque.
+  // Le contrôle d'accès a déjà eu lieu : un visiteur non connecté n'arrive pas jusqu'ici.
+  app.addContentTypeParser('multipart/form-data', { parseAs: 'buffer' }, (request, body, done) => {
+    try {
+      done(null, parseMultipart(body as Buffer, request.headers['content-type'] ?? ''));
+    } catch (err) {
+      done(err as Error);
+    }
+  });
+
   const ping = db.prepare('SELECT 1 AS ok');
 
   app.get('/healthz', () => {
@@ -58,6 +71,8 @@ export function buildAdminApp(config: Config, db: Db, overrides: AppOverrides = 
   });
 
   registerAdminRoutes(app, db, views);
+  registerContentRoutes(app, db, views);
+  registerSettingsRoutes(app, db, views);
 
   return app;
 }

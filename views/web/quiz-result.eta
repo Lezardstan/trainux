@@ -1,0 +1,27 @@
+<p><a href="/">Accueil</a></p>
+<h1>Bilan de la partie</h1>
+<ul>
+  <li>Score : <strong><%= it.score %></strong></li>
+  <li>Bonnes réponses : <%= it.correct %> sur <%= it.answered %><%= it.answered < it.total ? ' (partie arrêtée avant la fin, ' + it.total + ' questions prévues)' : '' %></li>
+  <li>Meilleure série : <%= it.bestStreak %></li>
+</ul>
+<% if (it.guest) { %>
+<p>Mode invité : ce score n'est pas enregistré.</p>
+<% } else if (it.level !== null) { %>
+<p><%= it.levelUp ? 'Niveau supérieur atteint ! ' : '' %>Vous êtes au niveau <strong><%= it.level %></strong>. Niveau suivant à <%= it.nextLevelAt %> points.</p>
+<% } %>
+<table>
+  <thead><tr><th>N°</th><th>Question</th><th>Résultat</th><th>Indices</th><th>Points</th></tr></thead>
+  <tbody>
+<% for (const row of it.rows) { %>
+    <tr>
+      <td><%= row.number %></td>
+      <td><%= row.text.length > 100 ? row.text.slice(0, 100) + '…' : row.text %></td>
+      <td><%= row.timedOut ? 'temps écoulé' : row.correctness === 1 ? 'juste' : row.correctness > 0 ? 'partiel' : 'faux' %></td>
+      <td><%= row.hintsUsed %></td>
+      <td><%= row.points %></td>
+    </tr>
+<% } %>
+  </tbody>
+</table>
+<p><a href="/quiz">Nouvelle partie</a></p>

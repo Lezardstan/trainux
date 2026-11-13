@@ -1,4 +1,7 @@
 <h1>Trainux</h1>
+<% if (it.canPlay) { %>
+<p><a href="/quiz">Jouer au quizz</a></p>
+<% } %>
 <% if (it.username) { %>
 <p>Connecté : <strong><%= it.username %></strong></p>
 <p><a href="/password">Changer mon mot de passe</a></p>

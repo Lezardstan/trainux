@@ -1,0 +1,66 @@
+# Exemple de fichier d'import Trainux.
+# À envoyer par la console admin (Import et export), ou à déposer dans le dossier
+# désigné par TRAINUX_CONTENT_DIR pour un import au démarrage.
+#
+# Règles :
+#   - Un texte s'écrit { fr: ..., en: ... } ou en une seule chaîne (même texte dans les deux langues).
+#   - Une catégorie inconnue est créée : son nom est alors obligatoire.
+#   - Un niveau inconnu est créé s'il est décrit en entier dans "levels".
+#   - Une question déjà présente (même catégorie, niveau, type et énoncé français) est mise à jour.
+#   - Plusieurs documents peuvent se suivre dans un même fichier, séparés par une ligne "---".
+
+category:
+  slug: conteneurs
+  name: { fr: Conteneurs, en: Containers }
+
+# Facultatif : uniquement pour ajouter un niveau qui n'existe pas encore.
+levels:
+  - slug: debutant
+    name: { fr: Débutant, en: Beginner }
+    rank: 10
+    multiplier: 0.5
+    max_hints: 3
+    seconds_per_question: 90
+
+questions:
+  - level: bac
+    type: qcm
+    text:
+      fr: Quelle commande liste les conteneurs en cours d'exécution avec Podman ?
+      en: Which command lists running containers with Podman?
+    choices:
+      - { text: "podman ps", correct: true }
+      - { text: "podman images" }
+      - { text: "podman run" }
+      - { text: "podman list" }
+    hints:
+      - { fr: "Même sous-commande que pour les processus.", en: "Same subcommand as for processes." }
+    explanation:
+      fr: "podman ps affiche les conteneurs actifs ; podman ps -a les affiche tous."
+      en: "podman ps shows running containers; podman ps -a shows all of them."
+
+  - level: bac+2
+    type: qcm
+    text:
+      fr: Quelles options de podman run lancent un conteneur en arrière-plan avec un nom ? (2 réponses)
+      en: Which podman run options start a container in the background with a name? (2 answers)
+    choices:
+      - { text: "-d", correct: true }
+      - { text: "--name", correct: true }
+      - { text: "-it" }
+      - { text: "--rm" }
+
+  - level: bac+2
+    type: free
+    text:
+      fr: Quelle commande Podman télécharge l'image "nginx" sans la lancer ?
+      en: Which Podman command downloads the "nginx" image without running it?
+    answer: podman pull nginx
+
+  - level: debutant
+    type: free
+    text:
+      fr: Quel est le nom de la commande Podman, en un mot ?
+      en: What is the name of the Podman command, in one word?
+    answer: podman
+    enabled: false

@@ -1,0 +1,17 @@
+<p><a href="/">Console admin</a></p>
+<h1>Paramètres du jeu</h1>
+<% if (it.saved) { %>
+<p role="status">Paramètres enregistrés.</p>
+<% } %>
+<% if (it.errors.length > 0) { %>
+<ul role="alert"><% for (const error of it.errors) { %><li><%= error %></li><% } %></ul>
+<% } %>
+<form method="post" action="/settings" autocomplete="off">
+  <input type="hidden" name="_csrf" value="<%= it.csrf %>">
+<% for (const field of it.fields) { %>
+  <p><label><%= field.label %> (<%= field.min %> à <%= field.max %>)
+    <input type="text" name="<%= field.key %>" size="5" maxlength="4" required value="<%= field.value %>"></label></p>
+<% } %>
+  <p><button type="submit">Enregistrer</button></p>
+</form>
+<p>Le multiplicateur, le nombre d'indices et le temps par question se règlent par niveau, dans <a href="/levels">Niveaux</a>.</p>

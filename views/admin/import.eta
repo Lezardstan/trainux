@@ -1,0 +1,55 @@
+<p><a href="/">Console admin</a> · <a href="/content">Questions</a></p>
+<h1>Import</h1>
+<% if (it.error) { %>
+<p role="alert"><%= it.error %></p>
+<% } %>
+<% if (it.report) { %>
+<h2>Résultat<%= it.filename ? ' : ' + it.filename : '' %></h2>
+<% if (it.report.ok) { %>
+<p><%= it.report.dryRun ? 'Fichier valide. Rien n’a été enregistré (contrôle seul).' : 'Import terminé.' %></p>
+<ul>
+  <li>Questions créées : <%= it.report.questionsCreated %></li>
+  <li>Questions mises à jour : <%= it.report.questionsUpdated %></li>
+  <li>Catégories créées : <%= it.report.categoriesCreated %></li>
+  <li>Niveaux créés : <%= it.report.levelsCreated %></li>
+</ul>
+<% } else { %>
+<p role="alert">Fichier refusé : <%= it.report.errorCount %> erreur(s). Rien n'a été enregistré.</p>
+<ul>
+<% for (const error of it.report.errors) { %>
+  <li><%= error %></li>
+<% } %>
+</ul>
+<% if (it.report.errorCount > it.report.errors.length) { %>
+<p>Seules les <%= it.report.errors.length %> premières erreurs sont affichées.</p>
+<% } %>
+<% } %>
+<% } %>
+<form method="post" action="/content/import" enctype="multipart/form-data">
+  <input type="hidden" name="_csrf" value="<%= it.csrf %>">
+  <p><label>Fichier YAML ou JSON (2 Mio maximum) <input type="file" name="file" accept=".yaml,.yml,.json" required></label></p>
+  <p><label><input type="checkbox" name="dry_run" value="1"> Contrôler seulement, sans rien enregistrer</label></p>
+  <p><button type="submit">Envoyer</button></p>
+</form>
+<p>Une question déjà présente (même catégorie, niveau, type et énoncé français) est mise à jour, pas dupliquée.
+À la moindre erreur, rien n'est enregistré.</p>
+
+<h1>Export</h1>
+<form method="get" action="/content/export">
+  <label>Catégorie
+    <select name="category">
+      <option value="">toutes</option>
+<% for (const category of it.categories) { %>
+      <option value="<%= category.slug %>"><%= category.name_fr %> (<%= category.questions %>)</option>
+<% } %>
+    </select>
+  </label>
+  <label>Format
+    <select name="format">
+      <option value="yaml">YAML</option>
+      <option value="json">JSON</option>
+    </select>
+  </label>
+  <button type="submit">Télécharger</button>
+</form>
+<p>Le fichier exporté peut être réimporté tel quel.</p>

@@ -163,6 +163,24 @@ export function findSession(db: Db, scope: Scope, token: string, at: number = no
   return session;
 }
 
+/**
+ * Relit les données de la session en base. À appeler au début d'un traitement qui les
+ * modifie : deux requêtes simultanées ne peuvent alors pas partir du même état périmé
+ * (par exemple pour compter deux fois la même bonne réponse).
+ */
+export function reloadSessionData(db: Db, session: Session): boolean {
+  const row = db.prepare('SELECT data FROM sessions WHERE id_hash = ?').get(session.idHash) as
+    | { data: string }
+    | undefined;
+  if (row === undefined) return false;
+  try {
+    session.data = JSON.parse(row.data) as SessionData;
+    return typeof session.data.csrf === 'string';
+  } catch {
+    return false;
+  }
+}
+
 export function saveSessionData(db: Db, session: Session): void {
   db.prepare('UPDATE sessions SET data = ? WHERE id_hash = ?').run(
     JSON.stringify(session.data),

@@ -1,0 +1,36 @@
+<p>Question <%= it.number %> sur <%= it.total %> · Score <%= it.score %></p>
+<% if (!it.record) { %>
+<p>Aucune réponse enregistrée.</p>
+<% } else if (it.record.timedOut) { %>
+<h1>Temps écoulé</h1>
+<% } else if (it.record.correctness === 1) { %>
+<h1>Bonne réponse</h1>
+<% } else if (it.record.correctness > 0) { %>
+<h1>Réponse partiellement juste</h1>
+<% } else { %>
+<h1>Mauvaise réponse</h1>
+<% } %>
+<% if (it.record) { %>
+<p>Points gagnés : <strong><%= it.record.points %></strong><%= it.record.hintsUsed > 0 ? ' (indices utilisés : ' + it.record.hintsUsed + ')' : '' %></p>
+<% } %>
+<% if (it.question) { %>
+<pre><%= it.question.text %></pre>
+<% if (it.question.type === 'qcm') { %>
+<ul>
+<% for (const choice of it.question.choices) { %>
+  <li><%= choice.text %> : <%= choice.correct ? 'juste' : 'fausse' %><%= choice.chosen ? ', cochée' : '' %></li>
+<% } %>
+</ul>
+<% } else { %>
+<p>Votre réponse : <code><%= it.record ? it.record.text : '' %></code></p>
+<p>Réponse attendue : <code><%= it.question.answer %></code></p>
+<% } %>
+<% if (it.question.explanation) { %>
+<h2>Explication</h2>
+<pre><%= it.question.explanation %></pre>
+<% } %>
+<% } %>
+<form method="post" action="/quiz/next">
+  <input type="hidden" name="_csrf" value="<%= it.csrf %>">
+  <button type="submit" autofocus><%= it.last ? 'Voir le bilan' : 'Question suivante' %></button>
+</form>

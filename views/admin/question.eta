@@ -1,0 +1,80 @@
+<p><a href="/content">Questions</a></p>
+<h1><%= it.title %></h1>
+<% if (it.errors.length > 0) { %>
+<ul role="alert">
+<% for (const error of it.errors) { %>
+  <li><%= error %></li>
+<% } %>
+</ul>
+<% } %>
+<form method="post" action="/content/<%= it.id === null ? 'new' : it.id %>" autocomplete="off">
+  <input type="hidden" name="_csrf" value="<%= it.csrf %>">
+  <p><label>Catégorie
+    <select name="category" required>
+<% for (const category of it.categories) { %>
+      <option value="<%= category.id %>"<%= String(category.id) === it.form.categoryId ? ' selected' : '' %>><%= category.name_fr %></option>
+<% } %>
+    </select>
+  </label>
+  <label>Niveau
+    <select name="level" required>
+<% for (const level of it.levels) { %>
+      <option value="<%= level.slug %>"<%= level.slug === it.form.level ? ' selected' : '' %>><%= level.name_fr %></option>
+<% } %>
+    </select>
+  </label>
+  <label>Type
+    <select name="type">
+      <option value="qcm"<%= it.form.type === 'qcm' ? ' selected' : '' %>>QCM</option>
+      <option value="free"<%= it.form.type === 'free' ? ' selected' : '' %>>Réponse libre</option>
+    </select>
+  </label>
+  <label><input type="checkbox" name="enabled" value="1"<%= it.form.enabled ? ' checked' : '' %>> Active</label></p>
+
+  <p><label>Énoncé (français)<br><textarea name="text_fr" rows="4" cols="80" maxlength="2000" required><%= it.form.text_fr %></textarea></label></p>
+  <p><label>Énoncé (anglais ; vide = même texte)<br><textarea name="text_en" rows="4" cols="80" maxlength="2000"><%= it.form.text_en %></textarea></label></p>
+
+  <h2>QCM : réponses proposées</h2>
+  <p>Laisser vides les lignes inutiles. Cocher la ou les bonnes réponses.</p>
+  <table>
+    <thead><tr><th>Bonne</th><th>Français</th><th>Anglais</th></tr></thead>
+    <tbody>
+<% it.form.choices.forEach((choice, index) => { %>
+      <tr>
+        <td><input type="checkbox" name="choice_ok_<%= index + 1 %>" value="1"<%= choice.ok ? ' checked' : '' %>></td>
+        <td><input type="text" name="choice_fr_<%= index + 1 %>" size="45" maxlength="2000" value="<%= choice.fr %>"></td>
+        <td><input type="text" name="choice_en_<%= index + 1 %>" size="45" maxlength="2000" value="<%= choice.en %>"></td>
+      </tr>
+<% }) %>
+    </tbody>
+  </table>
+
+  <h2>Réponse libre : réponse attendue</h2>
+  <p><label>Réponse exacte <input type="text" name="answer" size="60" maxlength="200" value="<%= it.form.answer %>"></label></p>
+
+  <h2>Indices</h2>
+  <table>
+    <thead><tr><th>N°</th><th>Français</th><th>Anglais</th></tr></thead>
+    <tbody>
+<% it.form.hints.forEach((hint, index) => { %>
+      <tr>
+        <td><%= index + 1 %></td>
+        <td><input type="text" name="hint_fr_<%= index + 1 %>" size="45" maxlength="2000" value="<%= hint.fr %>"></td>
+        <td><input type="text" name="hint_en_<%= index + 1 %>" size="45" maxlength="2000" value="<%= hint.en %>"></td>
+      </tr>
+<% }) %>
+    </tbody>
+  </table>
+
+  <h2>Explication affichée après la réponse</h2>
+  <p><label>Français<br><textarea name="explanation_fr" rows="3" cols="80" maxlength="2000"><%= it.form.explanation_fr %></textarea></label></p>
+  <p><label>Anglais<br><textarea name="explanation_en" rows="3" cols="80" maxlength="2000"><%= it.form.explanation_en %></textarea></label></p>
+
+  <p><button type="submit" name="action" value="save">Enregistrer</button></p>
+</form>
+<% if (it.id !== null) { %>
+<form method="post" action="/content/<%= it.id %>">
+  <input type="hidden" name="_csrf" value="<%= it.csrf %>">
+  <button type="submit" name="action" value="delete">Supprimer cette question</button>
+</form>
+<% } %>
