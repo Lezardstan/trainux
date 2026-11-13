@@ -1,0 +1,111 @@
+// Configuration lue dans les variables d'environnement (fichier /etc/trainux/trainux.env
+// chargé par systemd). Toute valeur invalide arrête le démarrage avec un message clair.
+
+import path from 'node:path';
+import { parseCidrList, type Cidr } from './cidr.js';
+
+export type Env = 'production' | 'development' | 'test';
+
+export interface Config {
+  readonly env: Env;
+  readonly dbPath: string;
+  readonly bindHost: string;
+  readonly webPort: number;
+  readonly adminPort: number;
+  readonly adminAllowedCidrs: readonly Cidr[];
+  readonly publicOrigin: string;
+}
+
+export class ConfigError extends Error {
+  constructor(message: string) {
+    super(`Configuration invalide : ${message}`);
+    this.name = 'ConfigError';
+  }
+}
+
+// Les services Node n'écoutent que sur une adresse locale : seul nginx est exposé.
+const LOOPBACK_HOSTS = new Set(['127.0.0.1', '::1']);
+
+function readPort(source: NodeJS.ProcessEnv, name: string, fallback: number): number {
+  const raw = source[name];
+  if (raw === undefined || raw === '') return fallback;
+  if (!/^[0-9]{1,5}$/.test(raw)) throw new ConfigError(`${name} doit être un numéro de port`);
+  const port = Number(raw);
+  if (port < 1024 || port > 65535) {
+    throw new ConfigError(`${name} doit être entre 1024 et 65535`);
+  }
+  return port;
+}
+
+function readEnv(source: NodeJS.ProcessEnv): Env {
+  const raw = source['TRAINUX_ENV'] ?? 'production';
+  if (raw === 'production' || raw === 'development' || raw === 'test') return raw;
+  throw new ConfigError('TRAINUX_ENV doit valoir production, development ou test');
+}
+
+function readOrigin(source: NodeJS.ProcessEnv, env: Env): string {
+  const raw = source['TRAINUX_PUBLIC_ORIGIN'] ?? 'https://trainux.glld.zip';
+  let url: URL;
+  try {
+    url = new URL(raw);
+  } catch {
+    throw new ConfigError('TRAINUX_PUBLIC_ORIGIN doit être une adresse valide');
+  }
+  if (url.origin !== raw) {
+    throw new ConfigError('TRAINUX_PUBLIC_ORIGIN ne doit contenir ni chemin ni barre finale');
+  }
+  if (env === 'production' && url.protocol !== 'https:') {
+    throw new ConfigError('TRAINUX_PUBLIC_ORIGIN doit être en https en production');
+  }
+  return raw;
+}
+
+export function loadConfig(source: NodeJS.ProcessEnv = process.env): Config {
+  const env = readEnv(source);
+
+  const dbPath = source['TRAINUX_DB_PATH'] ?? '';
+  if (dbPath === '') throw new ConfigError('TRAINUX_DB_PATH est obligatoire');
+  if (dbPath !== ':memory:' && !path.isAbsolute(dbPath)) {
+    throw new ConfigError('TRAINUX_DB_PATH doit être un chemin absolu');
+  }
+  if (dbPath === ':memory:' && env === 'production') {
+    throw new ConfigError('TRAINUX_DB_PATH ne peut pas être :memory: en production');
+  }
+
+  const bindHost = source['TRAINUX_BIND_HOST'] ?? '127.0.0.1';
+  if (!LOOPBACK_HOSTS.has(bindHost)) {
+    throw new ConfigError('TRAINUX_BIND_HOST doit être 127.0.0.1 ou ::1 (nginx est en frontal)');
+  }
+
+  const webPort = readPort(source, 'TRAINUX_WEB_PORT', 3000);
+  const adminPort = readPort(source, 'TRAINUX_ADMIN_PORT', 3001);
+  if (webPort === adminPort) {
+    throw new ConfigError('TRAINUX_WEB_PORT et TRAINUX_ADMIN_PORT doivent être différents');
+  }
+
+  let adminAllowedCidrs: Cidr[];
+  try {
+    adminAllowedCidrs = parseCidrList(source['TRAINUX_ADMIN_ALLOWED_CIDRS'] ?? '192.168.1.0/24');
+  } catch (err) {
+    throw new ConfigError(`TRAINUX_ADMIN_ALLOWED_CIDRS : ${(err as Error).message}`);
+  }
+  // Garde-fou : une plage trop large (ex. 0.0.0.0/0) ouvrirait la console à tout Internet.
+  for (const cidr of adminAllowedCidrs) {
+    const prefix = 32 - Math.log2((~cidr.mask >>> 0) + 1);
+    if (prefix < 16) {
+      throw new ConfigError(
+        `TRAINUX_ADMIN_ALLOWED_CIDRS : plage trop large (${cidr.text}), préfixe minimal /16`,
+      );
+    }
+  }
+
+  return {
+    env,
+    dbPath,
+    bindHost,
+    webPort,
+    adminPort,
+    adminAllowedCidrs,
+    publicOrigin: readOrigin(source, env),
+  };
+}

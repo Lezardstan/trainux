@@ -1,0 +1,49 @@
+// Démarrage commun : configuration, base, migrations, écoute, arrêt propre.
+
+import type { FastifyInstance } from 'fastify';
+import { loadConfig, type Config } from './config.js';
+import { openDb, type Db } from './db.js';
+import { defaultMigrationsDir, migrate, readMigrations } from './migrate.js';
+
+export async function startService(
+  name: string,
+  build: (config: Config, db: Db) => FastifyInstance,
+  pickPort: (config: Config) => number,
+): Promise<void> {
+  let config: Config;
+  let db: Db;
+  try {
+    config = loadConfig();
+    db = openDb(config.dbPath);
+    migrate(db, readMigrations(defaultMigrationsDir()));
+  } catch (err) {
+    console.error(`${name} : démarrage impossible. ${(err as Error).message}`);
+    process.exit(1);
+  }
+
+  const app = build(config, db);
+
+  let stopping = false;
+  const stop = (signal: string): void => {
+    if (stopping) return;
+    stopping = true;
+    app.log.info(`${name} : arrêt (${signal})`);
+    app
+      .close()
+      .catch((err: unknown) => app.log.error({ err }, 'erreur à la fermeture'))
+      .finally(() => {
+        db.close();
+        process.exit(0);
+      });
+  };
+  process.on('SIGTERM', () => stop('SIGTERM'));
+  process.on('SIGINT', () => stop('SIGINT'));
+
+  try {
+    await app.listen({ host: config.bindHost, port: pickPort(config) });
+  } catch (err) {
+    app.log.error({ err }, `${name} : écoute impossible`);
+    db.close();
+    process.exit(1);
+  }
+}
