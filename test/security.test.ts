@@ -54,7 +54,7 @@ test('en-têtes de sécurité présents sur toutes les réponses, erreurs compri
     assert.ok(!csp.includes('unsafe-inline') && !csp.includes('unsafe-eval'));
     assert.equal(res.headers['x-content-type-options'], 'nosniff');
     assert.equal(res.headers['x-frame-options'], 'DENY');
-    assert.equal(res.headers['referrer-policy'], 'no-referrer');
+    assert.equal(res.headers['referrer-policy'], 'same-origin');
     assert.equal(res.headers['cache-control'], 'no-store');
     assert.equal(res.headers['x-powered-by'], undefined);
   }
@@ -64,7 +64,7 @@ test('en-têtes de sécurité présents sur toutes les réponses, erreurs compri
 test('production : HSTS, cookie __Host- et Secure', async () => {
   const db = freshDb();
   await addUser(db, 'alice');
-  const app = buildWebApp({ ...config, env: 'production' }, db);
+  const app = buildWebApp({ ...config, env: 'production' }, db, { logger: false });
   const client = new Client(app);
   const res = await client.get('/login');
   assert.match(res.headers['strict-transport-security'] as string, /max-age=31536000/);
@@ -230,6 +230,35 @@ test('CSRF : requête venant d’un autre site refusée, même avec un jeton val
   }
   const ok = await client.post('/login', form, { origin: ORIGIN, 'sec-fetch-site': 'same-origin' });
   assert.equal(ok.statusCode, 303);
+  await app.close();
+});
+
+test('origine masquée (« Origin: null ») : acceptée seulement si le navigateur certifie same-origin', async () => {
+  const { app, client } = await web();
+  const _csrf = await client.csrf();
+  const form = { username: 'alice', password: USER_PASSWORD, _csrf };
+  // Sans certification du navigateur, ou avec une certification contraire : refus.
+  assert.equal((await client.post('/login', form, { origin: 'null' })).statusCode, 403);
+  for (const site of ['cross-site', 'same-site', 'none']) {
+    const res = await client.post('/login', form, { origin: 'null', 'sec-fetch-site': site });
+    assert.equal(res.statusCode, 403, site);
+  }
+  // Une origine externe reste refusée même si l'en-tête Sec-Fetch-Site dit same-origin.
+  const mixed = await client.post('/login', form, {
+    origin: 'https://evil.example',
+    'sec-fetch-site': 'same-origin',
+  });
+  assert.equal(mixed.statusCode, 403);
+  const ok = await client.post('/login', form, { origin: 'null', 'sec-fetch-site': 'same-origin' });
+  assert.equal(ok.statusCode, 303);
+  await app.close();
+});
+
+test('la politique de référent ne masque pas l’origine de nos propres formulaires', async () => {
+  const { app, client } = await web();
+  const policy = (await client.get('/login')).headers['referrer-policy'];
+  assert.notEqual(policy, 'no-referrer');
+  assert.equal(policy, 'same-origin');
   await app.close();
 });
 

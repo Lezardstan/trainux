@@ -11,11 +11,18 @@ import { createViews } from '../core/views.js';
 export interface AppOverrides {
   readonly globalRate?: RateSetting;
   readonly loginRate?: RateSetting;
+  readonly logger?: boolean;
 }
 
 export function buildWebApp(config: Config, db: Db, overrides: AppOverrides = {}): FastifyInstance {
-  const app = createBaseApp({ config, bodyLimit: 64 * 1024 });
-  const security = registerSecurity(app, { config, db, scope: 'web', ...overrides });
+  const app = createBaseApp({ config, bodyLimit: 64 * 1024, logger: overrides.logger });
+  const security = registerSecurity(app, {
+    config,
+    db,
+    scope: 'web',
+    ...(overrides.globalRate ? { globalRate: overrides.globalRate } : {}),
+    ...(overrides.loginRate ? { loginRate: overrides.loginRate } : {}),
+  });
   const views = createViews(config);
 
   const ping = db.prepare('SELECT 1 AS ok');

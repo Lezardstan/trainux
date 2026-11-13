@@ -7,6 +7,8 @@ export interface BaseAppOptions {
   readonly config: Config;
   /** Taille maximale d'un corps de requête, en octets. */
   readonly bodyLimit: number;
+  /** Faux pour couper le journal (tests). */
+  readonly logger?: boolean | undefined;
 }
 
 // Politique de contenu : rien n'est autorisé par défaut. Seuls les fichiers servis par le
@@ -46,10 +48,10 @@ export function parseForm(raw: string): FormBody {
   return result;
 }
 
-export function createBaseApp({ config, bodyLimit }: BaseAppOptions): FastifyInstance {
+export function createBaseApp({ config, bodyLimit, logger }: BaseAppOptions): FastifyInstance {
   const app = Fastify({
     logger:
-      config.env === 'test'
+      config.env === 'test' || logger === false
         ? false
         : {
             level: 'info',
@@ -73,7 +75,9 @@ export function createBaseApp({ config, bodyLimit }: BaseAppOptions): FastifyIns
     reply.header('Content-Security-Policy', CSP);
     reply.header('X-Content-Type-Options', 'nosniff');
     reply.header('X-Frame-Options', 'DENY');
-    reply.header('Referrer-Policy', 'no-referrer');
+    // same-origin : rien n'est envoyé aux autres sites. Ne pas mettre no-referrer : le
+    // navigateur enverrait alors « Origin: null » sur nos propres formulaires.
+    reply.header('Referrer-Policy', 'same-origin');
     reply.header('Cross-Origin-Opener-Policy', 'same-origin');
     reply.header('Cross-Origin-Resource-Policy', 'same-origin');
     reply.header('Permissions-Policy', 'camera=(), geolocation=(), microphone=()');

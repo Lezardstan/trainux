@@ -50,7 +50,9 @@ function checkOrigin(name: string, raw: string, env: Env): string {
   try {
     url = new URL(raw);
   } catch {
-    throw new ConfigError(`${name} doit être une adresse valide`);
+    throw new ConfigError(
+      `${name} doit être une adresse complète avec http:// ou https://, par exemple http://127.0.0.1:3000`,
+    );
   }
   if (url.origin !== raw) {
     throw new ConfigError(`${name} ne doit contenir ni chemin ni barre finale`);

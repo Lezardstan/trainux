@@ -115,9 +115,14 @@ export function registerSecurity(app: FastifyInstance, options: SecurityOptions)
     if (SAFE_METHODS.has(request.method)) return;
     const fetchSite = request.headers['sec-fetch-site'];
     const origin = request.headers.origin;
+    // Sec-Fetch-Site est posé par le navigateur et ne peut pas être modifié par une page.
     const badFetchSite =
       fetchSite !== undefined && fetchSite !== 'same-origin' && fetchSite !== 'none';
-    const badOrigin = origin !== undefined && !allowedOrigins.has(origin);
+    // Certains réglages du navigateur masquent l'origine (« null ») : on ne l'accepte que
+    // si le navigateur certifie par ailleurs que la requête vient du site lui-même.
+    const badOrigin =
+      origin !== undefined &&
+      (origin === 'null' ? fetchSite !== 'same-origin' : !allowedOrigins.has(origin));
     if (badFetchSite || badOrigin) {
       request.log.warn({ ip: request.ip, origin, fetchSite }, 'requête refusée : origine externe');
       return reply.code(403).send({ error: 'Accès refusé' });

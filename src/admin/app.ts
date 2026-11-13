@@ -12,10 +12,11 @@ import { createViews } from '../core/views.js';
 export interface AppOverrides {
   readonly globalRate?: RateSetting;
   readonly loginRate?: RateSetting;
+  readonly logger?: boolean;
 }
 
 export function buildAdminApp(config: Config, db: Db, overrides: AppOverrides = {}): FastifyInstance {
-  const app = createBaseApp({ config, bodyLimit: 64 * 1024 });
+  const app = createBaseApp({ config, bodyLimit: 64 * 1024, logger: overrides.logger });
 
   // Troisième barrière après firewalld et nginx : toute adresse hors du réseau local
   // autorisé est refusée avant le moindre traitement.
@@ -26,7 +27,13 @@ export function buildAdminApp(config: Config, db: Db, overrides: AppOverrides = 
     }
   });
 
-  const security = registerSecurity(app, { config, db, scope: 'admin', ...overrides });
+  const security = registerSecurity(app, {
+    config,
+    db,
+    scope: 'admin',
+    ...(overrides.globalRate ? { globalRate: overrides.globalRate } : {}),
+    ...(overrides.loginRate ? { loginRate: overrides.loginRate } : {}),
+  });
   const views = createViews(config);
 
   const ping = db.prepare('SELECT 1 AS ok');
