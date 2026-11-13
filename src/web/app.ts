@@ -7,7 +7,8 @@ import type { Db } from '../core/db.js';
 import { createBaseApp } from '../core/http.js';
 import { registerSecurity, type RateSetting } from '../core/security.js';
 import { registerStatic } from '../core/static.js';
-import { createViews } from '../core/views.js';
+import { isLocale } from '../core/i18n.js';
+import { createViews, LANG_COOKIE } from '../core/views.js';
 import { registerProfileRoutes } from './profile-routes.js';
 import { registerQuizRoutes } from './quiz-routes.js';
 
@@ -26,7 +27,7 @@ export function buildWebApp(config: Config, db: Db, overrides: AppOverrides = {}
     ...(overrides.globalRate ? { globalRate: overrides.globalRate } : {}),
     ...(overrides.loginRate ? { loginRate: overrides.loginRate } : {}),
   });
-  const views = createViews(config);
+  const views = createViews(config, 'web');
 
   const ping = db.prepare('SELECT 1 AS ok');
 
@@ -38,12 +39,29 @@ export function buildWebApp(config: Config, db: Db, overrides: AppOverrides = {}
 
   app.get('/', (request, reply) => {
     return views.send(reply, 'web/home', {
-      title: 'Accueil',
-      username: request.user?.username ?? null,
-      guest: request.session?.kind === 'guest',
+      titleKey: 'nav.home',
       canPlay: request.user !== null || request.session?.kind === 'guest',
-      csrf: request.session?.data.csrf ?? null,
     });
+  });
+
+  // Sélecteur de langue pour les visiteurs et les invités : un simple cookie de préférence.
+  // Pour un compte, la langue se règle dans le profil.
+  app.get<{ Params: { code: string } }>('/lang/:code', (request, reply) => {
+    if (!isLocale(request.params.code)) return reply.code(404).send({ error: 'Page introuvable' });
+    const attributes = [`${LANG_COOKIE}=${request.params.code}`, 'Path=/', 'HttpOnly', 'SameSite=Lax', 'Max-Age=31536000'];
+    if (config.env === 'production') attributes.push('Secure');
+    // Retour à la page d'où l'on vient, seulement si elle appartient au site.
+    let target = '/';
+    try {
+      const referer = new URL(request.headers.referer ?? '');
+      // Un chemin commençant par « // » serait lu par le navigateur comme une autre adresse.
+      if (referer.origin === config.publicOrigin && !referer.pathname.startsWith('//')) {
+        target = referer.pathname;
+      }
+    } catch {
+      // en-tête absent ou invalide : retour à l'accueil
+    }
+    return reply.header('Set-Cookie', attributes.join('; ')).redirect(target, 303);
   });
 
   registerAuthRoutes(app, { db, scope: 'web', security, views, allowGuest: true });

@@ -43,7 +43,7 @@ function idList(form: Form, name: string): number[] {
 }
 
 export function registerQuizRoutes(app: FastifyInstance, db: Db, views: Views): void {
-  const locale = (request: FastifyRequest): Locale => request.user?.locale ?? 'fr';
+  const locale = (request: FastifyRequest): Locale => views.locale(request);
   const csrf = (request: FastifyRequest): string => request.session?.data.csrf ?? '';
 
   /** Vrai si la requête vient d'un compte connecté ou d'un invité. */
@@ -75,12 +75,16 @@ export function registerQuizRoutes(app: FastifyInstance, db: Db, views: Views): 
   const setupPage = (request: FastifyRequest, error: string | null) => {
     const settings = getSettings(db);
     const state = getState(request);
+    const english = locale(request) === 'en';
     return {
-      title: 'Quizz',
+      titleKey: 'quiz.title',
       csrf: csrf(request),
       error,
-      levels: listLevels(db),
-      categories: listCategories(db),
+      levels: listLevels(db).map((level) => ({ ...level, name: english ? level.name_en : level.name_fr })),
+      categories: listCategories(db).map((category) => ({
+        ...category,
+        name: english ? category.name_en : category.name_fr,
+      })),
       settings,
       inProgress: state !== null && state.phase !== 'done',
       guest: request.user === null,
@@ -108,7 +112,10 @@ export function registerQuizRoutes(app: FastifyInstance, db: Db, views: Views): 
       },
       request.user?.id ?? null,
     );
-    if (!result.ok) return views.send(reply.code(400), 'web/quiz-setup', setupPage(request, result.error));
+    if (!result.ok) {
+      const message = views.t(request, result.error, result.vars);
+      return views.send(reply.code(400), 'web/quiz-setup', setupPage(request, message));
+    }
     // Une seule partie à la fois : l'ancienne, si elle était en cours, est arrêtée.
     if (previous !== null) abandonGame(db, previous);
     save(request, result.state);
@@ -126,7 +133,7 @@ export function registerQuizRoutes(app: FastifyInstance, db: Db, views: Views): 
       const question = record === undefined ? null : loadQuestion(db, record.questionId, locale(request));
       const chosen = new Set(record?.selected ?? []);
       return views.send(reply, 'web/quiz-feedback', {
-        title: 'Correction',
+        titleKey: 'feedback.title',
         csrf: csrf(request),
         number: state.index + 1,
         total: state.questionIds.length,
@@ -155,13 +162,13 @@ export function registerQuizRoutes(app: FastifyInstance, db: Db, views: Views): 
     save(request, state);
     if (question === null) return reply.redirect('/quiz/result', 303);
     return views.send(reply, 'web/quiz-question', {
-      title: 'Quizz',
+      titleKey: 'quiz.title',
       csrf: csrf(request),
       number: state.index + 1,
       total: state.questionIds.length,
       score: state.score,
       streak: state.streak,
-      level: state.levelName,
+      level: locale(request) === 'en' ? (state.levelNameEn ?? state.levelName) : state.levelName,
       remaining: remainingSeconds(state, nowMs),
       hints: question.hints.slice(0, state.hintsUsed),
       hintsLeft: hintsLeft(state, question),
@@ -236,7 +243,7 @@ export function registerQuizRoutes(app: FastifyInstance, db: Db, views: Views): 
     if (state.phase !== 'done') return reply.redirect('/quiz/play', 303);
     const rows = state.answers.map((record, index) => ({
       number: index + 1,
-      text: loadQuestion(db, record.questionId, locale(request))?.text ?? '(question retirée)',
+      text: loadQuestion(db, record.questionId, locale(request))?.text ?? views.t(request, 'result.removed'),
       correctness: record.correctness,
       points: record.points,
       hintsUsed: record.hintsUsed,
@@ -245,7 +252,7 @@ export function registerQuizRoutes(app: FastifyInstance, db: Db, views: Views): 
     const levelUp =
       state.levelBefore !== null && state.levelAfter !== null && state.levelAfter > state.levelBefore;
     return views.send(reply, 'web/quiz-result', {
-      title: 'Bilan',
+      titleKey: 'result.title',
       rows,
       score: state.score,
       answered: state.answers.length,

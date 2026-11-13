@@ -1,13 +1,44 @@
 <!doctype html>
-<html lang="fr">
+<html lang="<%= it.locale %>">
 <head>
   <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="robots" content="noindex">
   <title><%= it.title %> · Trainux</title>
+  <link rel="stylesheet" href="/static/base.css">
+  <link rel="stylesheet" href="/static/site.css">
+  <link rel="icon" href="/static/favicon.svg">
 </head>
 <body>
-  <main>
+  <div class="wrapper">
+    <header class="welcome-box"><a href="/">Trainux</a></header>
+    <nav class="menu-box">
+<% if (it.session.username) { %>
+      <span class="who"><%= it.t('nav.connected') %> <strong><%= it.session.username %></strong></span>
+      <a href="/quiz"><%= it.t('nav.quiz') %></a>
+      <a href="/profile"><%= it.t('nav.profile') %></a>
+      <a href="/achievements"><%= it.t('nav.achievements') %></a>
+      <a href="/leaderboard"><%= it.t('nav.leaderboard') %></a>
+<% } else if (it.session.guest) { %>
+      <span class="who"><%= it.t('nav.guest') %></span>
+      <a href="/quiz"><%= it.t('nav.quiz') %></a>
+<% } else { %>
+      <a href="/login"><%= it.t('nav.login') %></a>
+<% } %>
+<% if (!it.session.username) { %>
+      <span class="lang" title="<%= it.t('nav.language') %>"><a href="/lang/fr">FR</a> · <a href="/lang/en">EN</a></span>
+<% } %>
+<% if (it.session.csrf && (it.session.username || it.session.guest)) { %>
+      <form method="post" action="/logout">
+        <input type="hidden" name="_csrf" value="<%= it.session.csrf %>">
+        <button type="submit"><%= it.t('nav.quit') %></button>
+      </form>
+<% } %>
+    </nav>
+    <main class="card">
 <%~ it.body %>
-  </main>
+    </main>
+  </div>
+  <footer><%= it.t('nav.footer') %></footer>
 </body>
 </html>

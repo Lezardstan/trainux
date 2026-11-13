@@ -37,15 +37,15 @@
 <h2>Progression</h2>
 <ul>
   <li>Points : <%= it.profile.points %> · Niveau : <%= it.profile.level %> · Rang : <%= it.profile.rank === null ? 'non classé' : it.profile.rank %></li>
-  <li>Parties : <%= it.profile.games %> · Réponses : <%= it.profile.answers %> · Bonnes réponses : <%= it.profile.correct %></li>
+  <li>Parties : <%= it.profile.games %> · Réponses : <%= it.profile.answers %> · Bonnes : <%= it.profile.correct %> · Partielles : <%= it.profile.partial %></li>
   <li>Meilleure série : <%= it.profile.bestStreak %></li>
 </ul>
 <h3>Dernières parties</h3>
 <table>
-  <thead><tr><th>Début</th><th>Score</th><th>Réponses</th><th>Bonnes</th><th>État</th></tr></thead>
+  <thead><tr><th>Début</th><th>Score</th><th>Réponses</th><th>Bonnes</th><th>Partielles</th><th>État</th></tr></thead>
   <tbody>
 <% for (const game of it.recent) { %>
-    <tr><td><%= game.startedText %></td><td><%= game.score %></td><td><%= game.answers %></td><td><%= game.correct %></td><td><%= game.finished ? 'terminée' : 'en cours' %></td></tr>
+    <tr><td><%= game.startedText %></td><td><%= game.score %></td><td><%= game.answers %></td><td><%= game.correct %></td><td><%= game.partial %></td><td><%= game.finished ? 'terminée' : 'en cours' %></td></tr>
 <% } %>
   </tbody>
 </table>

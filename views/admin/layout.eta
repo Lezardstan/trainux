@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <title><%= it.title %> · Trainux admin</title>
+  <link rel="stylesheet" href="/static/base.css">
+  <link rel="stylesheet" href="/static/admin.css">
+  <link rel="icon" href="/static/favicon.svg">
+</head>
+<body>
+  <div class="wrapper">
+    <header class="welcome-box"><a href="/">Trainux · console admin</a></header>
+<% if (it.session.username) { %>
+    <nav class="menu-box">
+      <span class="who">Connecté : <strong><%= it.session.username %></strong></span>
+      <a href="/users">Comptes</a>
+      <a href="/content">Questions</a>
+      <a href="/content/import">Import</a>
+      <a href="/categories">Catégories</a>
+      <a href="/levels">Niveaux</a>
+      <a href="/achievements">Succès</a>
+      <a href="/settings">Paramètres</a>
+      <a href="/logs">Journal</a>
+      <form method="post" action="/logout">
+        <input type="hidden" name="_csrf" value="<%= it.session.csrf %>">
+        <button type="submit">Se déconnecter</button>
+      </form>
+    </nav>
+<% } %>
+    <main class="card">
+<%~ it.body %>
+    </main>
+  </div>
+  <footer>Trainux · console d'administration</footer>
+</body>
+</html>

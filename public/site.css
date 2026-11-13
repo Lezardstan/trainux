@@ -1,0 +1,3 @@
+/* Site public : fond dégradé rouge de la feuille de style d'origine. */
+body { background: radial-gradient(circle, #8c0000, #300000); }
+.welcome-box { background-color: rgba(1, 1, 1, 0); }

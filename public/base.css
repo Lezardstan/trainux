@@ -1,0 +1,154 @@
+/* Trainux : mise en forme commune au site et à la console.
+   Reprend la feuille de style du site d'origine : cartes blanches arrondies, ombre douce.
+   Les couleurs propres à chaque partie sont dans site.css et admin.css. */
+
+:root {
+  --accent: #8c0000;
+  --accent-dark: #300000;
+  --text: #222;
+  --muted: #666;
+  --line: #ddd;
+  --good: #1b6e2d;
+  --bad: #a11212;
+  --partial: #8a5a00;
+}
+
+* { box-sizing: border-box; }
+
+body {
+  font-family: Arial, sans-serif;
+  margin: 0;
+  padding: 0;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  color: var(--text);
+  line-height: 1.45;
+}
+
+.wrapper {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  width: 100%;
+  max-width: 900px;
+  margin: 0 auto;
+  padding: 0 10px;
+  flex: 1;
+}
+
+.welcome-box {
+  border-radius: 12px;
+  box-shadow: 0 4px 12px rgba(1, 1, 1, 0.25);
+  text-align: center;
+  margin: 10px auto 0;
+  padding: 12px 30px;
+  font-size: 26px;
+  font-weight: bold;
+}
+.welcome-box a { color: #fff; text-decoration: none; }
+
+.menu-box, .card {
+  background: #fff;
+  border-radius: 12px;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.25);
+}
+.menu-box {
+  padding: 8px 14px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 18px;
+}
+.menu-box form { margin: 0 0 0 auto; }
+.menu-box .lang { margin-left: auto; }
+.menu-box .lang + form { margin-left: 0; }
+.card { padding: 20px 30px 26px; }
+
+footer { text-align: center; color: #fff; padding: 20px; }
+
+h1 { font-size: 24px; margin: 0 0 14px; }
+h2 { font-size: 18px; margin: 22px 0 8px; }
+h3 { font-size: 16px; margin: 18px 0 6px; }
+a { color: var(--accent); }
+.note { color: var(--muted); font-size: 14px; }
+.status { color: var(--muted); margin-top: 0; }
+.timer { font-size: 18px; }
+.good { color: var(--good); }
+.bad { color: var(--bad); }
+.partial { color: var(--partial); }
+
+[role="alert"] {
+  background: #fdecec;
+  border-left: 4px solid var(--bad);
+  color: var(--bad);
+  padding: 8px 12px;
+  border-radius: 6px;
+}
+ul[role="alert"] { padding-left: 30px; }
+[role="status"] {
+  background: #eaf6ec;
+  border-left: 4px solid var(--good);
+  color: var(--good);
+  padding: 8px 12px;
+  border-radius: 6px;
+}
+
+table { border-collapse: collapse; width: 100%; margin: 10px 0; font-size: 14px; }
+th, td { border-bottom: 1px solid var(--line); padding: 6px 8px; text-align: left; vertical-align: top; }
+th { background: #f4f4f4; }
+tr.self td { background: #fff4d6; font-weight: bold; }
+
+label { display: inline-block; margin-right: 12px; }
+input[type="text"], input[type="password"], input[type="number"], select, textarea {
+  font: inherit;
+  padding: 6px 8px;
+  border: 1px solid #bbb;
+  border-radius: 6px;
+  max-width: 100%;
+}
+textarea { width: 100%; }
+fieldset { border: 1px solid var(--line); border-radius: 8px; margin: 10px 0; }
+
+button, a.button {
+  display: inline-block;
+  font: inherit;
+  color: #fff;
+  background: var(--accent);
+  border: 0;
+  border-radius: 8px;
+  padding: 7px 16px;
+  cursor: pointer;
+  text-decoration: none;
+}
+button:hover, a.button:hover { background: var(--accent-dark); }
+button.secondary { background: #777; }
+button.secondary:hover { background: #555; }
+form { margin: 10px 0; }
+
+/* Questions et réponses : ce sont souvent des commandes, donc police à chasse fixe. */
+pre, code, .mono, .choice label {
+  font-family: "DejaVu Sans Mono", "Liberation Mono", Consolas, Menlo, monospace;
+}
+pre { white-space: pre-wrap; overflow-wrap: anywhere; margin: 10px 0; }
+pre.terminal {
+  background: #1b1b1b;
+  color: #e6e6e6;
+  padding: 14px 16px;
+  border-radius: 8px;
+  font-size: 15px;
+}
+pre.plain { background: #f4f4f4; padding: 10px 12px; border-radius: 8px; font-family: inherit; }
+code { background: #f0f0f0; padding: 1px 5px; border-radius: 4px; }
+.choice { margin: 6px 0; }
+.choice label { display: block; padding: 6px 10px; border: 1px solid var(--line); border-radius: 8px; cursor: pointer; }
+.choice label:hover { background: #f7f7f7; }
+ul.choices, ul.achievements { list-style: none; padding-left: 0; }
+ul.choices li, ul.achievements li { padding: 5px 0; border-bottom: 1px solid var(--line); }
+ul.achievements li { color: var(--text); }
+ul.achievements li.good strong { color: var(--good); }
+
+@media (max-width: 600px) {
+  .card { padding: 14px; }
+  table { display: block; overflow-x: auto; }
+}

@@ -11,8 +11,17 @@ export interface Profile {
   readonly games: number;
   readonly answers: number;
   readonly correct: number;
+  /** Réponses partiellement justes (QCM à plusieurs réponses). */
+  readonly partial: number;
   readonly rank: number | null;
-  readonly recent: Array<{ startedAt: number; score: number; answers: number; correct: number; finished: boolean }>;
+  readonly recent: Array<{
+    startedAt: number;
+    score: number;
+    answers: number;
+    correct: number;
+    partial: number;
+    finished: boolean;
+  }>;
 }
 
 export function getProfile(db: Db, userId: number): Profile {
@@ -22,18 +31,27 @@ export function getProfile(db: Db, userId: number): Profile {
   const totals = db
     .prepare(
       `SELECT COUNT(DISTINCT g.id) AS games, COUNT(a.id) AS answers,
-              COALESCE(SUM(a.correctness = 1), 0) AS correct
+              COALESCE(SUM(a.correctness = 1), 0) AS correct,
+              COALESCE(SUM(a.correctness > 0 AND a.correctness < 1), 0) AS partial
        FROM games g LEFT JOIN game_answers a ON a.game_id = g.id WHERE g.user_id = ?`,
     )
-    .get(userId) as { games: number; answers: number; correct: number };
+    .get(userId) as { games: number; answers: number; correct: number; partial: number };
   const recent = db
     .prepare(
       `SELECT g.started_at, g.score, g.ended_at, COUNT(a.id) AS answers,
-              COALESCE(SUM(a.correctness = 1), 0) AS correct
+              COALESCE(SUM(a.correctness = 1), 0) AS correct,
+              COALESCE(SUM(a.correctness > 0 AND a.correctness < 1), 0) AS partial
        FROM games g LEFT JOIN game_answers a ON a.game_id = g.id
        WHERE g.user_id = ? GROUP BY g.id ORDER BY g.id DESC LIMIT 10`,
     )
-    .all(userId) as Array<{ started_at: number; score: number; ended_at: number | null; answers: number; correct: number }>;
+    .all(userId) as Array<{
+    started_at: number;
+    score: number;
+    ended_at: number | null;
+    answers: number;
+    correct: number;
+    partial: number;
+  }>;
   return {
     points: stats.points,
     level: stats.level,
@@ -46,6 +64,7 @@ export function getProfile(db: Db, userId: number): Profile {
       score: game.score,
       answers: game.answers,
       correct: game.correct,
+      partial: game.partial,
       finished: game.ended_at !== null,
     })),
   };

@@ -1,41 +1,40 @@
-<p><a href="/">Accueil</a></p>
-<h1>Quizz</h1>
+<h1><%= it.t('quiz.title') %></h1>
 <% if (it.error) { %>
 <p role="alert"><%= it.error %></p>
 <% } %>
 <% if (it.inProgress) { %>
-<p>Une partie est en cours. <a href="/quiz/play">Reprendre</a></p>
+<p><%= it.t('quiz.running') %> <a href="/quiz/play"><%= it.t('quiz.resume') %></a></p>
 <form method="post" action="/quiz/abandon">
   <input type="hidden" name="_csrf" value="<%= it.csrf %>">
-  <button type="submit">Arrêter cette partie</button>
+  <button type="submit" class="secondary"><%= it.t('quiz.stop') %></button>
 </form>
 <% } %>
 <% if (it.guest) { %>
-<p>Mode invité : le score n'est pas enregistré.</p>
+<p class="note"><%= it.t('quiz.guest') %></p>
 <% } %>
-<h2>Nouvelle partie</h2>
+<h2><%= it.t('quiz.new') %></h2>
 <form method="post" action="/quiz">
   <input type="hidden" name="_csrf" value="<%= it.csrf %>">
-  <p><label>Niveau
+  <p><label><%= it.t('quiz.level') %>
     <select name="level" required>
 <% for (const level of it.levels) { %>
-      <option value="<%= level.id %>"><%= level.name_fr %> (points ×<%= level.multiplier %>, <%= level.max_hints %> indice(s), <%= level.seconds_per_question %> s)</option>
+      <option value="<%= level.id %>"><%= level.name %> (<%= it.t('quiz.level.detail', { multiplier: level.multiplier, hints: level.max_hints, seconds: level.seconds_per_question }) %>)</option>
 <% } %>
     </select>
   </label></p>
   <fieldset>
-    <legend>Catégories</legend>
+    <legend><%= it.t('quiz.categories') %></legend>
 <% for (const category of it.categories) { %>
-    <label><input type="checkbox" name="category" value="<%= category.id %>" checked> <%= category.name_fr %></label><br>
+    <label><input type="checkbox" name="category" value="<%= category.id %>" checked> <%= category.name %></label><br>
 <% } %>
   </fieldset>
-  <p><label>Nombre de questions (<%= it.settings.quiz_questions_min %> à <%= it.settings.quiz_questions_max %>)
+  <p><label><%= it.t('quiz.count', { min: it.settings.quiz_questions_min, max: it.settings.quiz_questions_max }) %>
     <input type="number" name="count" required min="<%= it.settings.quiz_questions_min %>" max="<%= it.settings.quiz_questions_max %>" value="<%= it.settings.quiz_questions_default %>"></label></p>
 <% if (it.settings.quiz_timer_mode === 1) { %>
-  <p><label><input type="checkbox" name="timed" value="1"> Chrono (temps limité par question)</label></p>
+  <p><label><input type="checkbox" name="timed" value="1"> <%= it.t('quiz.timer') %></label></p>
 <% } else if (it.settings.quiz_timer_mode === 2) { %>
-  <p>Chrono imposé : temps limité par question.</p>
+  <p><%= it.t('quiz.timer.forced') %></p>
 <% } %>
-  <p><label><input type="checkbox" name="random" value="1" checked> Ordre aléatoire</label></p>
-  <p><button type="submit">Commencer</button></p>
+  <p><label><input type="checkbox" name="random" value="1" checked> <%= it.t('quiz.random') %></label></p>
+  <p><button type="submit"><%= it.t('quiz.start') %></button></p>
 </form>

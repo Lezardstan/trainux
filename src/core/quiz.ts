@@ -36,6 +36,7 @@ export interface GameState {
   userId?: number | null; // compte du joueur, ou null pour un invité
   unlocked?: string[]; // succès débloqués pendant la partie
   levelName: string;
+  levelNameEn?: string;
   multiplier: number;
   maxHints: number;
   seconds: number;
@@ -174,16 +175,17 @@ export function loadQuestion(db: Db, id: number, locale: Locale): PlayableQuesti
 
 export type StartResult =
   | { readonly ok: true; readonly state: GameState }
-  | { readonly ok: false; readonly error: string };
+  | { readonly ok: false; readonly error: string; readonly vars?: Record<string, number> };
 
 export function startGame(db: Db, settings: Settings, options: QuizOptions, userId: number | null): StartResult {
   const level = db
-    .prepare('SELECT name_fr, multiplier, max_hints, seconds_per_question FROM levels WHERE id = ?')
+    .prepare('SELECT name_fr, name_en, multiplier, max_hints, seconds_per_question FROM levels WHERE id = ?')
     .get(options.levelId) as
-    | { name_fr: string; multiplier: number; max_hints: number; seconds_per_question: number }
+    | { name_fr: string; name_en: string; multiplier: number; max_hints: number; seconds_per_question: number }
     | undefined;
-  if (level === undefined) return { ok: false, error: 'Niveau inconnu.' };
-  if (options.categoryIds.length === 0) return { ok: false, error: 'Choisissez au moins une catégorie.' };
+  // Les erreurs sont des clés de traduction (locales/*.json).
+  if (level === undefined) return { ok: false, error: 'quiz.error.level' };
+  if (options.categoryIds.length === 0) return { ok: false, error: 'quiz.error.category' };
   if (
     !Number.isInteger(options.count) ||
     options.count < settings.quiz_questions_min ||
@@ -191,7 +193,8 @@ export function startGame(db: Db, settings: Settings, options: QuizOptions, user
   ) {
     return {
       ok: false,
-      error: `Nombre de questions : entre ${settings.quiz_questions_min} et ${settings.quiz_questions_max}.`,
+      error: 'quiz.error.count',
+      vars: { min: settings.quiz_questions_min, max: settings.quiz_questions_max },
     };
   }
   // Le chrono suit la règle fixée par l'admin, quel que soit le choix envoyé.
@@ -206,7 +209,7 @@ export function startGame(db: Db, settings: Settings, options: QuizOptions, user
       )
       .all(options.levelId, ...options.categoryIds) as Array<{ id: number }>
   ).map((row) => row.id);
-  if (ids.length === 0) return { ok: false, error: 'Aucune question pour ce niveau et ces catégories.' };
+  if (ids.length === 0) return { ok: false, error: 'quiz.error.empty' };
 
   // Avec moins de questions que demandé, la partie est simplement plus courte.
   // Sans ordre aléatoire, on prend les premières dans l'ordre de création.
@@ -230,6 +233,7 @@ export function startGame(db: Db, settings: Settings, options: QuizOptions, user
       userId,
       unlocked: [],
       levelName: level.name_fr,
+      levelNameEn: level.name_en,
       multiplier: level.multiplier,
       maxHints: level.max_hints,
       seconds: level.seconds_per_question,

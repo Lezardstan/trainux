@@ -60,23 +60,23 @@ interface PasswordBody {
   confirm: string;
 }
 
-const ISSUE_TEXT: Readonly<Record<PasswordIssue, string>> = {
-  too_short: 'trop court',
-  too_long: 'trop long',
-  needs_lowercase: 'il manque une minuscule',
-  needs_uppercase: 'il manque une majuscule',
-  needs_digit: 'il manque un chiffre',
-  needs_special: 'il manque un caractère spécial',
+const ISSUE_KEY: Readonly<Record<PasswordIssue, string>> = {
+  too_short: 'password.issue.short',
+  too_long: 'password.issue.long',
+  needs_lowercase: 'password.issue.lowercase',
+  needs_uppercase: 'password.issue.uppercase',
+  needs_digit: 'password.issue.digit',
+  needs_special: 'password.issue.special',
 };
 
 export function registerAuthRoutes(app: FastifyInstance, options: AuthRoutesOptions): void {
   const { db, scope, security, views, allowGuest } = options;
-  const title = scope === 'admin' ? 'Console admin' : 'Connexion';
+  const titleKey = scope === 'admin' ? 'login.title.admin' : 'login.title';
 
   app.get('/login', (request, reply) => {
     if (request.user !== null) return reply.redirect('/', 303);
     const session = security.ensureSession(request, reply);
-    return views.send(reply, 'login', { title, csrf: session.data.csrf, allowGuest, error: null });
+    return views.send(reply, 'login', { titleKey, csrf: session.data.csrf, allowGuest, error: null });
   });
 
   app.post<{ Body: LoginBody }>(
@@ -84,15 +84,20 @@ export function registerAuthRoutes(app: FastifyInstance, options: AuthRoutesOpti
     { schema: loginSchema, attachValidation: true },
     async (request, reply) => {
       const session = security.ensureSession(request, reply);
-      const refuse = (status: number, error: string) =>
-        views.send(reply.code(status), 'login', { title, csrf: session.data.csrf, allowGuest, error });
+      const refuse = (status: number, key: string) =>
+        views.send(reply.code(status), 'login', {
+          titleKey,
+          csrf: session.data.csrf,
+          allowGuest,
+          error: views.t(request, key),
+        });
 
       if (!security.allowLoginAttempt(request, reply)) {
-        return refuse(429, 'Trop de tentatives. Réessayez dans une minute.');
+        return refuse(429, 'error.too_many');
       }
       // Même message pour un format invalide, un compte inconnu, bloqué ou un mauvais mot
       // de passe : on ne révèle pas quels pseudos existent.
-      const generic = 'Identifiant ou mot de passe incorrect.';
+      const generic = 'login.error';
       if (request.validationError) return refuse(401, generic);
 
       const user = await login(db, {
@@ -116,7 +121,7 @@ export function registerAuthRoutes(app: FastifyInstance, options: AuthRoutesOpti
   // --- Changement de mot de passe par son propriétaire ---
 
   const passwordPage = (request: FastifyRequest, error: string | null) => ({
-    title: 'Mot de passe',
+    titleKey: 'password.title',
     csrf: request.session?.data.csrf ?? '',
     forced: request.user?.mustChangePassword === true,
     admin: scope === 'admin',
@@ -135,16 +140,14 @@ export function registerAuthRoutes(app: FastifyInstance, options: AuthRoutesOpti
     async (request, reply) => {
       const user = request.user;
       if (user === null) return reply.code(403).send({ error: 'Accès refusé' });
-      const refuse = (status: number, error: string) =>
-        views.send(reply.code(status), 'password', passwordPage(request, error));
+      const refuse = (status: number, key: string, vars?: Record<string, string>) =>
+        views.send(reply.code(status), 'password', passwordPage(request, views.t(request, key, vars)));
 
-      if (request.validationError) return refuse(400, 'Formulaire incomplet ou mot de passe trop long.');
-      if (request.body.next !== request.body.confirm) {
-        return refuse(400, 'Les deux saisies du nouveau mot de passe sont différentes.');
-      }
+      if (request.validationError) return refuse(400, 'password.error.form');
+      if (request.body.next !== request.body.confirm) return refuse(400, 'password.error.mismatch');
       // Même limite que la connexion : on ne peut pas deviner le mot de passe actuel en rafale.
       if (!security.allowLoginAttempt(request, reply)) {
-        return refuse(429, 'Trop de tentatives. Réessayez dans une minute.');
+        return refuse(429, 'error.too_many');
       }
       const result = await changePassword(
         db,
@@ -155,12 +158,10 @@ export function registerAuthRoutes(app: FastifyInstance, options: AuthRoutesOpti
         request.body.next,
       );
       if (!result.ok) {
-        if (result.error === 'wrong_current') return refuse(401, 'Mot de passe actuel incorrect.');
-        if (result.error === 'same') {
-          return refuse(400, 'Le nouveau mot de passe doit être différent de l’actuel.');
-        }
-        const details = (result.issues ?? []).map((issue) => ISSUE_TEXT[issue]).join(', ');
-        return refuse(400, `Nouveau mot de passe refusé : ${details}.`);
+        if (result.error === 'wrong_current') return refuse(401, 'password.error.current');
+        if (result.error === 'same') return refuse(400, 'password.error.same');
+        const details = (result.issues ?? []).map((issue) => views.t(request, ISSUE_KEY[issue])).join(', ');
+        return refuse(400, 'password.error.policy', { details });
       }
       // Toutes les sessions du compte sont fermées ; on en ouvre une nouvelle pour celle-ci.
       security.startSession(request, reply, scope === 'admin' ? 'admin' : 'user', user.id);

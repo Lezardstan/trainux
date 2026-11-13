@@ -1,13 +1,12 @@
-<p><a href="/">Accueil</a> · <a href="/profile">Profil</a></p>
-<h1>Succès</h1>
-<h2>Débloqués (<%= it.unlocked.length %>)</h2>
-<ul>
+<h1><%= it.t('nav.achievements') %></h1>
+<h2><%= it.t('achievements.unlocked', { count: it.unlocked.length }) %></h2>
+<ul class="achievements">
 <% for (const item of it.unlocked) { %>
-  <li><strong><%= item.name %></strong> : <%= item.description %> (<%= item.unlockedText %>)</li>
+  <li class="good"><strong><%= item.name %></strong> : <%= item.description %> <span class="note">(<%= item.unlockedText %>)</span></li>
 <% } %>
 </ul>
-<h2>À débloquer (<%= it.locked.length %>)</h2>
-<ul>
+<h2><%= it.t('achievements.locked', { count: it.locked.length }) %></h2>
+<ul class="achievements">
 <% for (const item of it.locked) { %>
   <li><strong><%= item.name %></strong> : <%= item.description %></li>
 <% } %>

@@ -1,0 +1,5 @@
+/* Console admin : même structure que le site, fond uni et teinte sobre pour la distinguer. */
+:root { --accent: #2f4a66; --accent-dark: #1d3147; }
+body { background: #2b2f36; }
+.welcome-box { background: #1d3147; font-size: 20px; }
+.wrapper { max-width: 1100px; }

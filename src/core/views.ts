@@ -1,16 +1,30 @@
 // Rendu des pages HTML avec Eta. Toute valeur affichée avec <%= %> est échappée.
+//
+// Chaque page reçoit, en plus de ses données :
+//   t        fonction de traduction dans la langue du visiteur
+//   locale   « fr » ou « en »
+//   session  ce qu'il faut au bandeau : pseudo, mode invité, jeton CSRF
 
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { Eta } from 'eta';
-import type { FastifyReply } from 'fastify';
+import type { FastifyReply, FastifyRequest } from 'fastify';
 import type { Config } from './config.js';
+import { isLocale, loadCatalogs, translator, type Locale, type Translate, type Vars } from './i18n.js';
+import { readCookie } from './security.js';
+import type { Scope } from './sessions.js';
 
 export type ViewData = Record<string, unknown>;
 
+export const LANG_COOKIE = 'trainux-lang';
+
 export interface Views {
-  /** Rend la page dans le gabarit commun et l'envoie. */
+  /** Rend la page dans le gabarit commun et l'envoie. titleKey est une clé de traduction. */
   send(reply: FastifyReply, name: string, data: ViewData): FastifyReply;
+  /** Langue d'affichage pour cette requête. */
+  locale(request: FastifyRequest): Locale;
+  /** Traduit un texte dans la langue de la requête. */
+  t(request: FastifyRequest, key: string, vars?: Vars): string;
 }
 
 /** Dossier views/ à la racine du projet (depuis dist/src/core/). */
@@ -18,16 +32,47 @@ export function defaultViewsDir(): string {
   return path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../../../views');
 }
 
-export function createViews(config: Config, dir: string = defaultViewsDir()): Views {
+export function createViews(config: Config, scope: Scope, dir: string = defaultViewsDir()): Views {
   const eta = new Eta({
     views: dir,
     autoEscape: true,
     cache: config.env === 'production',
   });
+  const catalogs = loadCatalogs();
+  const translators: Record<Locale, Translate> = {
+    fr: translator(catalogs, 'fr'),
+    en: translator(catalogs, 'en'),
+  };
+  const layout = scope === 'admin' ? 'admin/layout' : 'layout';
+
+  // Compte : langue du profil. Visiteur ou invité : cookie posé par le sélecteur de langue.
+  // La console admin est en français.
+  const locale = (request: FastifyRequest): Locale => {
+    if (scope === 'admin') return 'fr';
+    if (request.user !== null) return request.user.locale;
+    const chosen = readCookie(request.headers.cookie, LANG_COOKIE);
+    return isLocale(chosen) ? chosen : 'fr';
+  };
+
   return {
+    locale,
+    t: (request, key, vars) => translators[locale(request)](key, vars),
     send(reply, name, data) {
-      const body = eta.render(name, data);
-      const html = eta.render('layout', { title: 'Trainux', ...data, body });
+      const request = reply.request;
+      const current = locale(request);
+      const t = translators[current];
+      const common = {
+        t,
+        locale: current,
+        session: {
+          username: request.user?.username ?? null,
+          guest: request.session?.kind === 'guest',
+          csrf: request.session?.data.csrf ?? null,
+        },
+      };
+      const title = typeof data['titleKey'] === 'string' ? t(data['titleKey']) : (data['title'] ?? 'Trainux');
+      const body = eta.render(name, { ...common, ...data, title });
+      const html = eta.render(layout, { ...common, ...data, title, body });
       return reply.type('text/html; charset=utf-8').send(html);
     },
   };

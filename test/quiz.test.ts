@@ -137,7 +137,8 @@ test('réponse libre : exacte, espaces de bord ignorés, casse respectée', () =
 test('démarrage : réglages contrôlés', () => {
   const db = seeded();
   const start = (extra: Record<string, unknown>) => startGame(db, getSettings(db), options(extra), null);
-  assert.deepEqual(start({ levelId: 99 }), { ok: false, error: 'Niveau inconnu.' });
+  assert.deepEqual(start({ levelId: 99 }), { ok: false, error: 'quiz.error.level' });
+  assert.deepEqual(start({ count: 0 }), { ok: false, error: 'quiz.error.count', vars: { min: 1, max: 50 } });
   assert.equal(start({ categoryIds: [] }).ok, false);
   assert.equal(start({ count: 0 }).ok, false);
   assert.equal(start({ count: 51 }).ok, false);
@@ -423,7 +424,8 @@ test('site : partie d’un invité, sans trace en base', async () => {
   }
   const result = (await client.get('/quiz/result')).body;
   assert.match(result, /Score : <strong>21<\/strong>/);
-  assert.match(result, /ce score n'est pas enregistré/);
+  // L'apostrophe est échappée dans la page (&#39;), comme tout texte affiché.
+  assert.match(result, /ce score n&#39;est pas enregistré/);
   for (const table of ['games', 'game_answers', 'user_stats']) assert.equal(count(db, table), 0, table);
   await app.close();
 });
@@ -432,14 +434,16 @@ test('site : la page de question ne contient jamais la réponse', async () => {
   const { db, app } = await site();
   const { client, csrf } = await asUser(app);
   await client.post('/quiz', setup(csrf));
-  const free = (await client.get('/quiz/play')).body;
+  // Les jetons CSRF sont aléatoires : on les retire, ils pourraient contenir « r1 » par hasard.
+  const withoutTokens = (html: string) => html.replace(/name="_csrf" value="[^"]*"/g, '');
+  const free = withoutTokens((await client.get('/quiz/play')).body);
   assert.ok(!/r1|explication/.test(free), 'ni la réponse attendue ni l’explication');
   assert.ok(!free.includes('indice A'), 'aucun indice avant de le demander');
 
   await client.post('/quiz', setup(csrf, { level: '5', count: '2' }));
   for (let i = 0; i < 2; i++) {
     const page = (await client.get('/quiz/play')).body;
-    assert.ok(!/juste|fausse|correct/i.test(page.replace('Plusieurs réponses sont justes.', '')), 'aucune marque de bonne réponse');
+    assert.ok(!/juste|fausse|correct/i.test(withoutTokens(page).replace('Plusieurs réponses sont justes.', '')), 'aucune marque de bonne réponse');
     assert.match(page, /type="(radio|checkbox)" name="choice"/);
     await client.post('/quiz/answer', { _csrf: csrf, q: questionId(page) });
     await client.post('/quiz/next', { _csrf: csrf });

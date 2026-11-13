@@ -1,17 +1,11 @@
 <h1>Console admin</h1>
-<p>Connecté : <strong><%= it.username %></strong></p>
 <ul>
-  <li><a href="/users">Comptes</a></li>
-  <li><a href="/content">Questions</a></li>
-  <li><a href="/content/import">Import et export</a></li>
-  <li><a href="/categories">Catégories</a></li>
-  <li><a href="/levels">Niveaux</a></li>
+  <li><a href="/users">Comptes</a> : création, blocage, progression des joueurs</li>
+  <li><a href="/content">Questions</a> : tableau de suivi, édition</li>
+  <li><a href="/content/import">Import et export</a> des questions</li>
+  <li><a href="/categories">Catégories</a> et <a href="/levels">niveaux</a></li>
   <li><a href="/achievements">Succès</a></li>
   <li><a href="/settings">Paramètres du jeu</a></li>
   <li><a href="/logs">Journal</a></li>
   <li><a href="/password">Changer mon mot de passe</a></li>
 </ul>
-<form method="post" action="/logout">
-  <input type="hidden" name="_csrf" value="<%= it.csrf %>">
-  <button type="submit">Se déconnecter</button>
-</form>

@@ -27,7 +27,7 @@ export function registerProfileRoutes(app: FastifyInstance, db: Db, views: Views
     if (user === null) return reply;
     const profile = getProfile(db, user.id);
     return views.send(reply, 'web/profile', {
-      title: 'Profil',
+      titleKey: 'nav.profile',
       csrf: request.session?.data.csrf ?? '',
       username: user.username,
       locale: user.locale,
@@ -51,7 +51,7 @@ export function registerProfileRoutes(app: FastifyInstance, db: Db, views: Views
     if (user === null) return reply;
     const items = listForPlayer(db, user.id, user.locale);
     return views.send(reply, 'web/achievements', {
-      title: 'Succès',
+      titleKey: 'nav.achievements',
       unlocked: items
         .filter((item) => item.unlockedAt !== null)
         .map((item) => ({ ...item, unlockedText: formatDate(item.unlockedAt) })),
@@ -63,7 +63,7 @@ export function registerProfileRoutes(app: FastifyInstance, db: Db, views: Views
     const user = account(request, reply);
     if (user === null) return reply;
     return views.send(reply, 'web/leaderboard', {
-      title: 'Classement',
+      titleKey: 'nav.leaderboard',
       rows: leaderboard(db).map((row) => ({ ...row, self: row.userId === user.id })),
       ownRank: rankOf(db, user.id),
     });

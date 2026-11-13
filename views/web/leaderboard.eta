@@ -1,13 +1,12 @@
-<p><a href="/">Accueil</a> · <a href="/profile">Profil</a></p>
-<h1>Classement</h1>
-<p>Votre rang : <%= it.ownRank === null ? 'non classé (aucun point pour l’instant)' : it.ownRank %></p>
+<h1><%= it.t('nav.leaderboard') %></h1>
+<p><%= it.t('leaderboard.own', { rank: it.ownRank === null ? it.t('leaderboard.unranked') : it.ownRank }) %></p>
 <table>
-  <thead><tr><th>Rang</th><th>Joueur</th><th>Niveau</th><th>Points</th><th>Meilleure série</th></tr></thead>
+  <thead><tr><th><%= it.t('leaderboard.col.rank') %></th><th><%= it.t('leaderboard.col.player') %></th><th><%= it.t('leaderboard.col.level') %></th><th><%= it.t('leaderboard.col.points') %></th><th><%= it.t('leaderboard.col.streak') %></th></tr></thead>
   <tbody>
 <% for (const row of it.rows) { %>
-    <tr>
+    <tr<%~ row.self ? ' class="self"' : '' %>>
       <td><%= row.rank %></td>
-      <td><%= row.username %><%= row.self ? ' (vous)' : '' %></td>
+      <td><%= row.username %><%= row.self ? ' ' + it.t('leaderboard.you') : '' %></td>
       <td><%= row.level %></td>
       <td><%= row.points %></td>
       <td><%= row.bestStreak %></td>
@@ -16,5 +15,5 @@
   </tbody>
 </table>
 <% if (it.rows.length === 0) { %>
-<p>Personne n'a encore marqué de points.</p>
+<p><%= it.t('leaderboard.empty') %></p>
 <% } %>

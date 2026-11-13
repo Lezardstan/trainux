@@ -1,39 +1,39 @@
-<p>Question <%= it.number %> sur <%= it.total %> · Score <%= it.score %></p>
+<p class="status"><%= it.t('question.progress', { n: it.number, total: it.total }) %> · <%= it.t('question.score', { score: it.score }) %></p>
 <% if (!it.record) { %>
-<p>Aucune réponse enregistrée.</p>
+<p><%= it.t('feedback.none') %></p>
 <% } else if (it.record.timedOut) { %>
-<h1>Temps écoulé</h1>
+<h1 class="bad"><%= it.t('feedback.timeout') %></h1>
 <% } else if (it.record.correctness === 1) { %>
-<h1>Bonne réponse</h1>
+<h1 class="good"><%= it.t('feedback.right') %></h1>
 <% } else if (it.record.correctness > 0) { %>
-<h1>Réponse partiellement juste</h1>
+<h1 class="partial"><%= it.t('feedback.partial') %></h1>
 <% } else { %>
-<h1>Mauvaise réponse</h1>
+<h1 class="bad"><%= it.t('feedback.wrong') %></h1>
 <% } %>
 <% if (it.record) { %>
-<p>Points gagnés : <strong><%= it.record.points %></strong><%= it.record.hintsUsed > 0 ? ' (indices utilisés : ' + it.record.hintsUsed + ')' : '' %></p>
+<p><%= it.t('feedback.points') %> <strong><%= it.record.points %></strong><%= it.record.hintsUsed > 0 ? ' ' + it.t('feedback.hints', { count: it.record.hintsUsed }) : '' %></p>
 <% } %>
 <% for (const name of it.unlocked) { %>
-<p role="status">Succès débloqué : <strong><%= name %></strong></p>
+<p role="status"><%= it.t('feedback.unlocked') %> <strong><%= name %></strong></p>
 <% } %>
 <% if (it.question) { %>
-<pre><%= it.question.text %></pre>
+<pre class="terminal"><%= it.question.text %></pre>
 <% if (it.question.type === 'qcm') { %>
-<ul>
+<ul class="choices">
 <% for (const choice of it.question.choices) { %>
-  <li><%= choice.text %> : <%= choice.correct ? 'juste' : 'fausse' %><%= choice.chosen ? ', cochée' : '' %></li>
+  <li class="<%= choice.correct ? 'good' : 'bad' %>"><%= choice.text %> : <%= it.t(choice.correct ? 'feedback.choice.right' : 'feedback.choice.wrong') %><%= choice.chosen ? ', ' + it.t('feedback.choice.chosen') : '' %></li>
 <% } %>
 </ul>
 <% } else { %>
-<p>Votre réponse : <code><%= it.record ? it.record.text : '' %></code></p>
-<p>Réponse attendue : <code><%= it.question.answer %></code></p>
+<p><%= it.t('feedback.given') %> <code><%= it.record ? it.record.text : '' %></code></p>
+<p><%= it.t('feedback.expected') %> <code><%= it.question.answer %></code></p>
 <% } %>
 <% if (it.question.explanation) { %>
-<h2>Explication</h2>
-<pre><%= it.question.explanation %></pre>
+<h2><%= it.t('feedback.explanation') %></h2>
+<pre class="plain"><%= it.question.explanation %></pre>
 <% } %>
 <% } %>
 <form method="post" action="/quiz/next">
   <input type="hidden" name="_csrf" value="<%= it.csrf %>">
-  <button type="submit" autofocus><%= it.last ? 'Voir le bilan' : 'Question suivante' %></button>
+  <button type="submit" autofocus><%= it.t(it.last ? 'feedback.result' : 'feedback.next') %></button>
 </form>

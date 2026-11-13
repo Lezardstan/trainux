@@ -8,6 +8,7 @@ import type { Db } from '../core/db.js';
 import { createBaseApp } from '../core/http.js';
 import { parseMultipart } from '../core/multipart.js';
 import { registerSecurity, type RateSetting } from '../core/security.js';
+import { registerStatic, STATIC_ROUTE } from '../core/static.js';
 import { createViews } from '../core/views.js';
 import { registerAchievementRoutes } from './achievements-routes.js';
 import { registerContentRoutes } from './content-routes.js';
@@ -38,11 +39,11 @@ export function buildAdminApp(config: Config, db: Db, overrides: AppOverrides = 
     scope: 'admin',
     // Toute la console exige un compte admin connecté, sauf la page de connexion.
     requireUser: true,
-    publicPaths: ['/login', '/healthz'],
+    publicPaths: ['/login', '/healthz', STATIC_ROUTE],
     ...(overrides.globalRate ? { globalRate: overrides.globalRate } : {}),
     ...(overrides.loginRate ? { loginRate: overrides.loginRate } : {}),
   });
-  const views = createViews(config);
+  const views = createViews(config, 'admin');
 
   // Formulaires avec fichier (import de questions). Lus en mémoire, jamais écrits sur disque.
   // Le contrôle d'accès a déjà eu lieu : un visiteur non connecté n'arrive pas jusqu'ici.
@@ -75,6 +76,7 @@ export function buildAdminApp(config: Config, db: Db, overrides: AppOverrides = 
   registerContentRoutes(app, db, views);
   registerSettingsRoutes(app, db, views);
   registerAchievementRoutes(app, db, views);
+  registerStatic(app);
 
   return app;
 }

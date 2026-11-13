@@ -43,9 +43,12 @@ Utiliser `127.0.0.1` dans le navigateur, pas `localhost`. Depuis un autre poste 
 - [x] Étape 4 : contenu (catégories, niveaux, questions, import/export)
 - [x] Étape 5 : moteur de quizz, score, niveaux
 - [x] Étape 6 : profil, classement, succès
-- [ ] Étape 7 : traductions FR/EN, mise en forme
-- [ ] Étapes 8 à 10 : voir le document d'architecture
+- [x] Étape 7 : traductions FR/EN, mise en forme
+- [ ] Étape 8 : sauvegardes et restauration
+- [ ] Étapes 9 et 10 : voir le document d'architecture
 
 Format des fichiers de questions : voir `examples/import.yaml`. Format des fichiers de succès : voir `examples/succes.yaml`.
+
+Textes de l'interface : `locales/fr.json` et `locales/en.json` (mêmes clés dans les deux ; un test le vérifie). Mise en forme : `public/base.css`, `public/site.css`, `public/admin.css`.
 
 Ajouter un type de règle de succès : créer un fichier dans `src/core/achievements/rules/` (modèle : `streak.ts`), l'ajouter à la liste de `src/core/achievements/registry.ts`, et écrire son test.
