@@ -10,6 +10,8 @@ export async function startService(
   name: string,
   build: (config: Config, db: Db) => FastifyInstance,
   pickPort: (config: Config) => number,
+  /** Préparation facultative avant l'écoute. Retourne un message à journaliser. */
+  prepare?: (db: Db) => Promise<string | null>,
 ): Promise<void> {
   let config: Config;
   let db: Db;
@@ -53,6 +55,8 @@ export async function startService(
   process.on('SIGINT', () => stop('SIGINT'));
 
   try {
+    const message = prepare ? await prepare(db) : null;
+    if (message !== null) app.log.warn(`${name} : ${message}`);
     await app.listen({ host: config.bindHost, port: pickPort(config) });
   } catch (err) {
     app.log.error({ err }, `${name} : écoute impossible`);

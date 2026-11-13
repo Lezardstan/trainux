@@ -1,0 +1,35 @@
+<p><a href="/users">Comptes</a></p>
+<h1><%= it.user.username %></h1>
+<% if (it.error) { %>
+<p role="alert"><%= it.error %></p>
+<% } %>
+<ul>
+  <li>Rôle : <%= it.user.role %></li>
+  <li>État : <%= it.user.disabled ? 'désactivé' : 'actif' %><%= it.user.locked ? ', bloqué après échecs de connexion' : '' %><%= it.user.mustChangePassword ? ', mot de passe provisoire' : '' %></li>
+  <li>Créé le : <%= it.user.createdText %></li>
+  <li>Dernière connexion : <%= it.user.lastLoginText %></li>
+</ul>
+<% if (it.self) { %>
+<p>C'est votre compte : utilisez <a href="/password">Changer mon mot de passe</a>.</p>
+<% } else { %>
+<form method="post" action="/users/<%= it.user.id %>">
+  <input type="hidden" name="_csrf" value="<%= it.csrf %>">
+  <button type="submit" name="action" value="reset_password">Réinitialiser le mot de passe</button>
+<% if (it.user.locked) { %>
+  <button type="submit" name="action" value="unlock">Débloquer</button>
+<% } %>
+<% if (it.user.disabled) { %>
+  <button type="submit" name="action" value="enable">Réactiver</button>
+<% } else { %>
+  <button type="submit" name="action" value="disable">Désactiver</button>
+<% } %>
+</form>
+<h2>Supprimer</h2>
+<p>Supprime le compte, sa progression et ses succès. Action définitive.</p>
+<form method="post" action="/users/<%= it.user.id %>" autocomplete="off">
+  <input type="hidden" name="_csrf" value="<%= it.csrf %>">
+  <input type="hidden" name="action" value="delete">
+  <p><label>Retapez l'identifiant pour confirmer <input type="text" name="confirm" required maxlength="32"></label></p>
+  <p><button type="submit">Supprimer définitivement</button></p>
+</form>
+<% } %>

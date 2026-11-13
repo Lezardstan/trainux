@@ -39,6 +39,10 @@ export interface SecurityOptions {
   readonly globalRate?: RateSetting;
   /** Tentatives de connexion, par adresse IP. */
   readonly loginRate?: RateSetting;
+  /** Vrai : toute page hors publicPaths exige un compte connecté (console admin). */
+  readonly requireUser?: boolean;
+  /** Routes accessibles sans compte quand requireUser est vrai. */
+  readonly publicPaths?: readonly string[];
 }
 
 export interface Security {
@@ -57,6 +61,8 @@ export interface Security {
 }
 
 const SAFE_METHODS = new Set(['GET', 'HEAD', 'OPTIONS']);
+// Seules pages permises tant qu'un mot de passe provisoire n'a pas été changé.
+const PASSWORD_PATHS = new Set(['/password', '/logout', '/healthz']);
 
 export function cookieName(config: Config, scope: Scope): string {
   const base = scope === 'admin' ? 'trainux-admin' : 'trainux';
@@ -151,7 +157,23 @@ export function registerSecurity(app: FastifyInstance, options: SecurityOptions)
     request.session = session;
   });
 
-  // 4. Jeton CSRF : exigé pour toute requête qui modifie quelque chose.
+  // 4. Contrôle d'accès général.
+  const requireUser = options.requireUser === true;
+  const publicPaths = new Set(options.publicPaths ?? []);
+  app.addHook('onRequest', async (request, reply) => {
+    const path = request.routeOptions.url ?? '';
+    const safe = SAFE_METHODS.has(request.method);
+    const deny = (target: string): FastifyReply =>
+      safe ? reply.redirect(target, 303) : reply.code(403).send({ error: 'Accès refusé' });
+    if (request.user === null) {
+      if (requireUser && !publicPaths.has(path)) return deny('/login');
+      return;
+    }
+    // Mot de passe provisoire : rien d'autre n'est accessible avant de l'avoir changé.
+    if (request.user.mustChangePassword && !PASSWORD_PATHS.has(path)) return deny('/password');
+  });
+
+  // 5. Jeton CSRF : exigé pour toute requête qui modifie quelque chose.
   app.addHook('preValidation', async (request, reply) => {
     if (SAFE_METHODS.has(request.method)) return;
     const body = request.body as Record<string, unknown> | null | undefined;

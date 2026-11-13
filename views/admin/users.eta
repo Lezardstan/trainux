@@ -1,0 +1,34 @@
+<p><a href="/">Console admin</a></p>
+<h1>Comptes</h1>
+<% if (it.error) { %>
+<p role="alert"><%= it.error %></p>
+<% } %>
+<table>
+  <thead>
+    <tr><th>Identifiant</th><th>Rôle</th><th>État</th><th>Créé le</th><th>Dernière connexion</th></tr>
+  </thead>
+  <tbody>
+<% for (const user of it.users) { %>
+    <tr>
+      <td><a href="/users/<%= user.id %>"><%= user.username %></a></td>
+      <td><%= user.role %></td>
+      <td><%= user.disabled ? 'désactivé' : user.locked ? 'bloqué' : user.mustChangePassword ? 'mot de passe provisoire' : 'actif' %></td>
+      <td><%= user.createdText %></td>
+      <td><%= user.lastLoginText %></td>
+    </tr>
+<% } %>
+  </tbody>
+</table>
+<h2>Créer un compte</h2>
+<form method="post" action="/users" autocomplete="off">
+  <input type="hidden" name="_csrf" value="<%= it.csrf %>">
+  <p><label>Identifiant <input type="text" name="username" required minlength="3" maxlength="32"></label></p>
+  <p><label>Rôle
+    <select name="role">
+      <option value="user">utilisateur</option>
+      <option value="admin">admin</option>
+    </select>
+  </label></p>
+  <p><button type="submit">Créer</button></p>
+</form>
+<p>Un mot de passe provisoire est généré et affiché une seule fois.</p>

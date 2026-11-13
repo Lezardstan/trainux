@@ -1,5 +1,10 @@
 <h1>Console admin</h1>
 <p>Connecté : <strong><%= it.username %></strong></p>
+<ul>
+  <li><a href="/users">Comptes</a></li>
+  <li><a href="/logs">Journal</a></li>
+  <li><a href="/password">Changer mon mot de passe</a></li>
+</ul>
 <form method="post" action="/logout">
   <input type="hidden" name="_csrf" value="<%= it.csrf %>">
   <button type="submit">Se déconnecter</button>

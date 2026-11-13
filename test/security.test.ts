@@ -365,7 +365,7 @@ test('admin : pas de mode invité', async () => {
   const page = await client.get('/login');
   assert.ok(!page.body.includes('invité'));
   const res = await client.post('/guest', { _csrf: extractCsrf(page.body) });
-  assert.equal(res.statusCode, 404);
+  assert.equal(res.statusCode, 403);
   await app.close();
 });
 

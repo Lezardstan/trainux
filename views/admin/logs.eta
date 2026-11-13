@@ -1,0 +1,38 @@
+<p><a href="/">Console admin</a></p>
+<h1>Journal</h1>
+<form method="get" action="/logs">
+  <label>Action
+    <select name="action">
+      <option value="">toutes</option>
+<% for (const name of it.actions) { %>
+      <option value="<%= name %>"<%= name === it.action ? ' selected' : '' %>><%= name %></option>
+<% } %>
+    </select>
+  </label>
+  <button type="submit">Filtrer</button>
+</form>
+<table>
+  <thead>
+    <tr><th>Date</th><th>Service</th><th>Compte</th><th>Adresse</th><th>Action</th><th>Détail</th></tr>
+  </thead>
+  <tbody>
+<% for (const entry of it.entries) { %>
+    <tr>
+      <td><%= entry.atText %></td>
+      <td><%= entry.scope %></td>
+      <td><%= entry.actor_name ?? '' %></td>
+      <td><%= entry.ip ?? '' %></td>
+      <td><%= entry.action %></td>
+      <td><%= entry.detail %></td>
+    </tr>
+<% } %>
+  </tbody>
+</table>
+<p>
+<% if (it.page > 1) { %>
+  <a href="/logs?page=<%= it.page - 1 %><%= it.action ? '&action=' + it.action : '' %>">Plus récent</a>
+<% } %>
+<% if (it.hasNext) { %>
+  <a href="/logs?page=<%= it.page + 1 %><%= it.action ? '&action=' + it.action : '' %>">Plus ancien</a>
+<% } %>
+</p>

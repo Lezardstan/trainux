@@ -1,6 +1,7 @@
 <h1>Trainux</h1>
 <% if (it.username) { %>
 <p>Connecté : <strong><%= it.username %></strong></p>
+<p><a href="/password">Changer mon mot de passe</a></p>
 <% } else if (it.guest) { %>
 <p>Mode invité : la progression n'est pas enregistrée.</p>
 <% } else { %>

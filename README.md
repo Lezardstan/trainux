@@ -17,11 +17,28 @@ npm run start:admin  # console admin (127.0.0.1:3001)
 
 Configuration : variables d'environnement, voir `trainux.env.example`.
 
+## Essai en local (sans nginx)
+
+```
+export TRAINUX_ENV=development
+export TRAINUX_DB_PATH="$PWD/dev.db"
+export TRAINUX_PUBLIC_ORIGIN=http://127.0.0.1:3000
+export TRAINUX_ADMIN_ORIGINS=http://127.0.0.1:3001
+export TRAINUX_ADMIN_ALLOWED_CIDRS=127.0.0.1/32
+export TRAINUX_ADMIN_USER=root1
+export TRAINUX_ADMIN_PASSWORD='Un-Mot-De-Passe-Provisoire-1!'
+npm run build
+npm run start:admin    # console : http://127.0.0.1:3001
+npm run start:web      # site : http://127.0.0.1:3000 (autre terminal, mêmes variables)
+```
+
+Utiliser `127.0.0.1` dans le navigateur, pas `localhost`. Depuis un autre poste :
+`ssh -L 3000:127.0.0.1:3000 -L 3001:127.0.0.1:3001 utilisateur@serveur`.
+
 ## État
 
 - [x] Étape 1 : squelette, configuration, base, migrations
 - [x] Étape 2 : sessions, connexion, CSRF, limitation de débit, en-têtes
-- [ ] Étape 3 : console admin (comptes, premier admin, journal)
-- [ ] Étapes 4 à 10 : voir le document d'architecture
-
-Tant que l'étape 3 n'est pas faite, aucun compte ne peut être créé par l'interface.
+- [x] Étape 3 : console admin (premier admin, comptes, mot de passe, journal)
+- [ ] Étape 4 : contenu (catégories, niveaux, questions, import/export)
+- [ ] Étapes 5 à 10 : voir le document d'architecture

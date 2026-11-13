@@ -8,6 +8,7 @@ import type { Db } from '../core/db.js';
 import { createBaseApp } from '../core/http.js';
 import { registerSecurity, type RateSetting } from '../core/security.js';
 import { createViews } from '../core/views.js';
+import { registerAdminRoutes } from './routes.js';
 
 export interface AppOverrides {
   readonly globalRate?: RateSetting;
@@ -31,6 +32,9 @@ export function buildAdminApp(config: Config, db: Db, overrides: AppOverrides = 
     config,
     db,
     scope: 'admin',
+    // Toute la console exige un compte admin connecté, sauf la page de connexion.
+    requireUser: true,
+    publicPaths: ['/login', '/healthz'],
     ...(overrides.globalRate ? { globalRate: overrides.globalRate } : {}),
     ...(overrides.loginRate ? { loginRate: overrides.loginRate } : {}),
   });
@@ -45,15 +49,15 @@ export function buildAdminApp(config: Config, db: Db, overrides: AppOverrides = 
 
   registerAuthRoutes(app, { db, scope: 'admin', security, views, allowGuest: false });
 
-  // Tout le reste de la console exige un compte admin connecté.
   app.get('/', (request, reply) => {
-    if (request.user === null) return reply.redirect('/login', 303);
     return views.send(reply, 'admin/home', {
       title: 'Console admin',
-      username: request.user.username,
-      csrf: request.session?.data.csrf ?? null,
+      username: request.user?.username ?? '',
+      csrf: request.session?.data.csrf ?? '',
     });
   });
+
+  registerAdminRoutes(app, db, views);
 
   return app;
 }
