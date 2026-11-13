@@ -6,6 +6,7 @@
 // Pour un invité, rien n'est écrit en base.
 
 import { randomInt } from 'node:crypto';
+import { processEvent } from './achievements/engine.js';
 import { now, type Db } from './db.js';
 import type { Settings } from './settings.js';
 
@@ -27,10 +28,13 @@ export interface AnswerRecord {
   timedOut: boolean;
   selected: number[]; // identifiants des réponses cochées (QCM)
   text: string; // réponse saisie (libre)
+  unlocked?: string[]; // succès débloqués par cette réponse
 }
 
 export interface GameState {
   gameId: number | null; // ligne de la table games (compte) ou null (invité)
+  userId?: number | null; // compte du joueur, ou null pour un invité
+  unlocked?: string[]; // succès débloqués pendant la partie
   levelName: string;
   multiplier: number;
   maxHints: number;
@@ -121,6 +125,7 @@ export interface PlayableChoice {
 export interface PlayableQuestion {
   readonly id: number;
   readonly type: 'qcm' | 'free';
+  readonly categoryId: number;
   readonly category: string;
   readonly text: string;
   readonly explanation: string;
@@ -136,12 +141,14 @@ export function loadQuestion(db: Db, id: number, locale: Locale): PlayableQuesti
   const column = locale === 'en' ? 'en' : 'fr';
   const row = db
     .prepare(
-      `SELECT q.id, q.type, q.text_${column} AS text, q.explanation_${column} AS explanation,
-              c.name_${column} AS category
+      `SELECT q.id, q.type, q.category_id AS categoryId, q.text_${column} AS text,
+              q.explanation_${column} AS explanation, c.name_${column} AS category
        FROM questions q JOIN categories c ON c.id = q.category_id
        WHERE q.id = ? AND q.enabled = 1`,
     )
-    .get(id) as { id: number; type: 'qcm' | 'free'; text: string; explanation: string; category: string } | undefined;
+    .get(id) as
+    | { id: number; type: 'qcm' | 'free'; categoryId: number; text: string; explanation: string; category: string }
+    | undefined;
   if (row === undefined) return null;
   const choices = db
     .prepare(`SELECT id, text_${column} AS text, is_correct FROM choices WHERE question_id = ? ORDER BY position`)
@@ -220,6 +227,8 @@ export function startGame(db: Db, settings: Settings, options: QuizOptions, user
     ok: true,
     state: {
       gameId,
+      userId,
+      unlocked: [],
       levelName: level.name_fr,
       multiplier: level.multiplier,
       maxHints: level.max_hints,
@@ -241,7 +250,7 @@ export function startGame(db: Db, settings: Settings, options: QuizOptions, user
   };
 }
 
-function finish(db: Db, state: GameState): void {
+function finish(db: Db, state: GameState, abandoned: boolean): void {
   state.phase = 'done';
   if (state.gameId !== null) {
     db.prepare('UPDATE games SET ended_at = ?, score = ? WHERE id = ? AND ended_at IS NULL').run(
@@ -249,6 +258,17 @@ function finish(db: Db, state: GameState): void {
       state.score,
       state.gameId,
     );
+  }
+  if (state.userId !== null && state.userId !== undefined) {
+    const unlocked = processEvent(db, state.userId, {
+      type: 'game_end',
+      answered: state.answers.length,
+      total: state.questionIds.length,
+      correct: state.answers.filter((record) => record.correctness === 1).length,
+      score: state.score,
+      abandoned,
+    });
+    state.unlocked = [...(state.unlocked ?? []), ...unlocked];
   }
 }
 
@@ -277,7 +297,7 @@ function advance(db: Db, state: GameState): void {
   state.shownAt = null;
   state.hintsUsed = 0;
   state.choiceOrder = [];
-  if (state.index >= state.questionIds.length) finish(db, state);
+  if (state.index >= state.questionIds.length) finish(db, state, false);
   else state.phase = 'question';
 }
 
@@ -385,6 +405,15 @@ export function submitAnswer(
       state.levelAfter = levelForPoints(stats.points);
       db.prepare('UPDATE user_stats SET level = ? WHERE user_id = ?').run(state.levelAfter, userId);
     }).immediate();
+    record.unlocked = processEvent(db, userId, {
+      type: 'answer',
+      correctness,
+      hintsUsed: record.hintsUsed,
+      durationMs: Math.max(0, Math.round(elapsed)),
+      streak: state.streak,
+      categoryId: question.categoryId,
+    });
+    state.unlocked = [...(state.unlocked ?? []), ...record.unlocked];
   }
   return record;
 }
@@ -396,7 +425,7 @@ export function nextQuestion(db: Db, state: GameState): void {
 
 /** Arrête la partie. Les réponses déjà données restent acquises. */
 export function abandonGame(db: Db, state: GameState): void {
-  if (state.phase !== 'done') finish(db, state);
+  if (state.phase !== 'done') finish(db, state, true);
 }
 
 /** Vérifie qu'un objet lu dans la session a bien la forme d'une partie. */

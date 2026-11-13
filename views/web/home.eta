@@ -4,7 +4,7 @@
 <% } %>
 <% if (it.username) { %>
 <p>Connecté : <strong><%= it.username %></strong></p>
-<p><a href="/password">Changer mon mot de passe</a></p>
+<p><a href="/profile">Profil</a> · <a href="/achievements">Succès</a> · <a href="/leaderboard">Classement</a> · <a href="/password">Changer mon mot de passe</a></p>
 <% } else if (it.guest) { %>
 <p>Mode invité : la progression n'est pas enregistrée.</p>
 <% } else { %>

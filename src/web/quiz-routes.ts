@@ -2,6 +2,7 @@
 // Le joueur est un compte connecté ou un invité. L'état de la partie est dans la session.
 
 import type { FastifyInstance, FastifyReply, FastifyRequest } from 'fastify';
+import { achievementNames } from '../core/achievements/engine.js';
 import { listCategories, listLevels } from '../core/content.js';
 import type { Db } from '../core/db.js';
 import {
@@ -132,6 +133,7 @@ export function registerQuizRoutes(app: FastifyInstance, db: Db, views: Views): 
         last: state.index + 1 >= state.questionIds.length,
         score: state.score,
         record,
+        unlocked: achievementNames(db, record?.unlocked ?? [], locale(request)),
         question:
           question === null
             ? null
@@ -251,6 +253,7 @@ export function registerQuizRoutes(app: FastifyInstance, db: Db, views: Views): 
       correct: state.answers.filter((record) => record.correctness === 1).length,
       bestStreak: state.bestStreak,
       guest: request.user === null,
+      unlocked: achievementNames(db, state.unlocked ?? [], locale(request)),
       level: state.levelAfter,
       levelUp,
       nextLevelAt: state.levelAfter === null ? null : pointsForLevel(state.levelAfter + 1),

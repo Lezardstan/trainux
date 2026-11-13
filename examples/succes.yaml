@@ -1,0 +1,25 @@
+# Exemple de fichier de succès. À envoyer par la console admin (Succès > Import et export).
+#
+# Un succès associe une règle existante à des paramètres. Les règles disponibles et leurs
+# paramètres sont listés dans la console, page « Succès ».
+# Un succès déjà présent (même identifiant) est mis à jour.
+
+achievements:
+  - slug: serie-3
+    name: { fr: "Trois de suite", en: "Three in a row" }
+    description: { fr: "3 bonnes réponses de suite dans une partie.", en: "3 correct answers in a row in one game." }
+    rule: streak
+    params: { min: 3 }
+
+  - slug: points-10000
+    name: { fr: "Dix mille points", en: "Ten thousand" }
+    description: { fr: "Atteindre 10000 points.", en: "Reach 10000 points." }
+    rule: points_total
+    params: { min: 10000 }
+
+  - slug: marathon
+    name: Marathon
+    description: { fr: "Jouer 100 parties.", en: "Play 100 games." }
+    rule: games_played
+    params: { count: 100 }
+    hidden: true

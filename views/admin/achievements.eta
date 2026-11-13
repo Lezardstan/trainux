@@ -1,0 +1,59 @@
+<p><a href="/">Console admin</a></p>
+<h1>Succès</h1>
+<% if (it.message) { %>
+<p role="status"><%= it.message %></p>
+<% } %>
+<% if (it.errors.length > 0) { %>
+<ul role="alert"><% for (const error of it.errors) { %><li><%= error %></li><% } %></ul>
+<% } %>
+<table>
+  <thead><tr><th>Identifiant</th><th>Nom</th><th>Règle</th><th>Paramètres</th><th>État</th><th>Débloqué par</th></tr></thead>
+  <tbody>
+<% for (const item of it.items) { %>
+    <tr>
+      <td><a href="/achievements/<%= item.id %>"><%= item.slug %></a></td>
+      <td><%= item.name.fr %></td>
+      <td><%= item.rule %></td>
+      <td><%= item.paramsText %></td>
+      <td><%= !item.valid ? 'invalide (ignoré)' : !item.enabled ? 'désactivé' : item.hidden ? 'actif, caché' : 'actif' %></td>
+      <td><%= item.unlockedBy %></td>
+    </tr>
+<% } %>
+  </tbody>
+</table>
+<h2>Nouveau succès</h2>
+<form method="post" action="/achievements" autocomplete="off">
+  <input type="hidden" name="_csrf" value="<%= it.csrf %>">
+  <p><label>Identifiant (minuscules, chiffres, tirets) <input type="text" name="slug" required maxlength="40"></label></p>
+  <p><label>Nom français <input type="text" name="name_fr" required maxlength="80"></label>
+     <label>Nom anglais <input type="text" name="name_en" maxlength="80"></label></p>
+  <p><label>Description française <input type="text" name="description_fr" required size="60" maxlength="300"></label></p>
+  <p><label>Description anglaise <input type="text" name="description_en" size="60" maxlength="300"></label></p>
+  <p><label>Règle
+    <select name="rule">
+<% for (const rule of it.rules) { %>
+      <option value="<%= rule.name %>"><%= rule.name %> : <%= rule.label %></option>
+<% } %>
+    </select>
+  </label></p>
+  <p><label>Paramètres (ex. min=500) <input type="text" name="params" size="40" maxlength="200"></label></p>
+  <p><label><input type="checkbox" name="hidden" value="1"> Caché tant qu'il n'est pas débloqué</label>
+     <label><input type="checkbox" name="enabled" value="1" checked> Actif</label></p>
+  <p><button type="submit">Créer</button></p>
+</form>
+<h2>Règles disponibles</h2>
+<table>
+  <thead><tr><th>Règle</th><th>Condition</th><th>Paramètres attendus</th></tr></thead>
+  <tbody>
+<% for (const rule of it.rules) { %>
+    <tr><td><%= rule.name %></td><td><%= rule.label %></td><td><%= rule.params || 'aucun' %></td></tr>
+<% } %>
+  </tbody>
+</table>
+<h2>Import et export</h2>
+<form method="post" action="/achievements/import" enctype="multipart/form-data">
+  <input type="hidden" name="_csrf" value="<%= it.csrf %>">
+  <label>Fichier YAML ou JSON <input type="file" name="file" accept=".yaml,.yml,.json" required></label>
+  <button type="submit">Importer</button>
+</form>
+<p><a href="/achievements/export">Exporter tous les succès (JSON)</a>. Le fichier exporté peut être réimporté tel quel.</p>

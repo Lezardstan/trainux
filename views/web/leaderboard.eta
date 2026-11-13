@@ -1,0 +1,20 @@
+<p><a href="/">Accueil</a> · <a href="/profile">Profil</a></p>
+<h1>Classement</h1>
+<p>Votre rang : <%= it.ownRank === null ? 'non classé (aucun point pour l’instant)' : it.ownRank %></p>
+<table>
+  <thead><tr><th>Rang</th><th>Joueur</th><th>Niveau</th><th>Points</th><th>Meilleure série</th></tr></thead>
+  <tbody>
+<% for (const row of it.rows) { %>
+    <tr>
+      <td><%= row.rank %></td>
+      <td><%= row.username %><%= row.self ? ' (vous)' : '' %></td>
+      <td><%= row.level %></td>
+      <td><%= row.points %></td>
+      <td><%= row.bestStreak %></td>
+    </tr>
+<% } %>
+  </tbody>
+</table>
+<% if (it.rows.length === 0) { %>
+<p>Personne n'a encore marqué de points.</p>
+<% } %>

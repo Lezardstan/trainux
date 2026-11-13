@@ -10,6 +10,14 @@
 <% } else if (it.level !== null) { %>
 <p><%= it.levelUp ? 'Niveau supérieur atteint ! ' : '' %>Vous êtes au niveau <strong><%= it.level %></strong>. Niveau suivant à <%= it.nextLevelAt %> points.</p>
 <% } %>
+<% if (it.unlocked.length > 0) { %>
+<h2>Succès débloqués</h2>
+<ul>
+<% for (const name of it.unlocked) { %>
+  <li><%= name %></li>
+<% } %>
+</ul>
+<% } %>
 <table>
   <thead><tr><th>N°</th><th>Question</th><th>Résultat</th><th>Indices</th><th>Points</th></tr></thead>
   <tbody>

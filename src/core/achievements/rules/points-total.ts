@@ -1,0 +1,9 @@
+import type { Rule } from '../types.js';
+
+export const pointsTotal: Rule = {
+  name: 'points_total',
+  label: 'Total de points atteint',
+  events: ['answer'],
+  params: { min: { label: 'points', min: 1, max: 100_000_000 } },
+  check: ({ stats, params }) => stats.points >= (params['min'] as number),
+};

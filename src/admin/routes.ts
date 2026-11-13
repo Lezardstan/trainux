@@ -4,7 +4,9 @@
 
 import type { FastifyInstance, FastifyRequest } from 'fastify';
 import { USERNAME_PATTERN } from '../core/auth.js';
+import { listForPlayer } from '../core/achievements/engine.js';
 import type { Db } from '../core/db.js';
+import { getProfile } from '../core/profile.js';
 import {
   adminAction,
   createUser,
@@ -79,6 +81,19 @@ function actorOf(request: FastifyRequest): Actor {
 export function registerAdminRoutes(app: FastifyInstance, db: Db, views: Views): void {
   const csrf = (request: FastifyRequest): string => request.session?.data.csrf ?? '';
 
+  /** Progression d'un compte joueur, pour la fiche du compte. */
+  const statsOf = (user: UserSummary) => {
+    if (user.role !== 'user') return { profile: null, recent: [], achievements: [] };
+    const profile = getProfile(db, user.id);
+    return {
+      profile,
+      recent: profile.recent.map((game) => ({ ...game, startedText: formatDate(game.startedAt) })),
+      achievements: listForPlayer(db, user.id, 'fr')
+        .filter((item) => item.unlockedAt !== null)
+        .map((item) => ({ name: item.name, unlockedText: formatDate(item.unlockedAt) })),
+    };
+  };
+
   const usersPage = (request: FastifyRequest, error: string | null) => ({
     title: 'Comptes',
     csrf: csrf(request),
@@ -117,6 +132,7 @@ export function registerAdminRoutes(app: FastifyInstance, db: Db, views: Views):
       user: describe(user),
       self: user.id === request.user?.id,
       error: null,
+      ...statsOf(user),
     });
   });
 
@@ -134,6 +150,7 @@ export function registerAdminRoutes(app: FastifyInstance, db: Db, views: Views):
           user: describe(target),
           self: target.id === request.user?.id,
           error,
+          ...statsOf(target),
         });
 
       // Suppression : il faut retaper l'identifiant, pour éviter un clic malheureux.

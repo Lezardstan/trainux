@@ -1,0 +1,32 @@
+<p><a href="/">Accueil</a></p>
+<h1>Profil de <%= it.username %></h1>
+<ul>
+  <li>Niveau : <strong><%= it.profile.level %></strong> (niveau suivant à <%= it.profile.nextLevelAt %> points)</li>
+  <li>Points : <strong><%= it.profile.points %></strong></li>
+  <li>Rang : <%= it.profile.rank === null ? 'non classé' : it.profile.rank %></li>
+  <li>Meilleure série : <%= it.profile.bestStreak %></li>
+  <li>Parties : <%= it.profile.games %> · Réponses : <%= it.profile.answers %> · Bonnes réponses : <%= it.profile.correct %></li>
+</ul>
+<p><a href="/achievements">Succès</a> · <a href="/leaderboard">Classement</a> · <a href="/password">Changer mon mot de passe</a></p>
+<h2>Langue des questions</h2>
+<form method="post" action="/profile/prefs">
+  <input type="hidden" name="_csrf" value="<%= it.csrf %>">
+  <select name="locale">
+    <option value="fr"<%= it.locale === 'fr' ? ' selected' : '' %>>Français</option>
+    <option value="en"<%= it.locale === 'en' ? ' selected' : '' %>>English</option>
+  </select>
+  <button type="submit">Enregistrer</button>
+</form>
+<h2>Dernières parties</h2>
+<% if (it.recent.length === 0) { %>
+<p>Aucune partie pour l'instant.</p>
+<% } else { %>
+<table>
+  <thead><tr><th>Début</th><th>Score</th><th>Réponses</th><th>Bonnes</th><th>État</th></tr></thead>
+  <tbody>
+<% for (const game of it.recent) { %>
+    <tr><td><%= game.startedText %></td><td><%= game.score %></td><td><%= game.answers %></td><td><%= game.correct %></td><td><%= game.finished ? 'terminée' : 'en cours' %></td></tr>
+<% } %>
+  </tbody>
+</table>
+<% } %>

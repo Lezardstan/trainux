@@ -1,0 +1,28 @@
+<p><a href="/achievements">Succès</a></p>
+<h1><%= it.item.name.fr %></h1>
+<% if (it.errors.length > 0) { %>
+<ul role="alert"><% for (const error of it.errors) { %><li><%= error %></li><% } %></ul>
+<% } %>
+<p>Identifiant : <%= it.item.slug %> (non modifiable) · Débloqué par <%= it.item.unlockedBy %> compte(s)</p>
+<form method="post" action="/achievements/<%= it.item.id %>" autocomplete="off">
+  <input type="hidden" name="_csrf" value="<%= it.csrf %>">
+  <p><label>Nom français <input type="text" name="name_fr" required maxlength="80" value="<%= it.item.name.fr %>"></label>
+     <label>Nom anglais <input type="text" name="name_en" maxlength="80" value="<%= it.item.name.en %>"></label></p>
+  <p><label>Description française <input type="text" name="description_fr" required size="60" maxlength="300" value="<%= it.item.description.fr %>"></label></p>
+  <p><label>Description anglaise <input type="text" name="description_en" size="60" maxlength="300" value="<%= it.item.description.en %>"></label></p>
+  <p><label>Règle
+    <select name="rule">
+<% for (const rule of it.rules) { %>
+      <option value="<%= rule.name %>"<%= rule.name === it.item.rule ? ' selected' : '' %>><%= rule.name %> : <%= rule.label %></option>
+<% } %>
+    </select>
+  </label></p>
+  <p><label>Paramètres (ex. min=500) <input type="text" name="params" size="40" maxlength="200" value="<%= it.item.paramsText %>"></label></p>
+  <p><label><input type="checkbox" name="hidden" value="1"<%= it.item.hidden ? ' checked' : '' %>> Caché tant qu'il n'est pas débloqué</label>
+     <label><input type="checkbox" name="enabled" value="1"<%= it.item.enabled ? ' checked' : '' %>> Actif</label></p>
+  <p><button type="submit" name="action" value="save">Enregistrer</button></p>
+</form>
+<form method="post" action="/achievements/<%= it.item.id %>">
+  <input type="hidden" name="_csrf" value="<%= it.csrf %>">
+  <button type="submit" name="action" value="delete">Supprimer</button> (retire aussi ce succès aux comptes qui l'ont débloqué)
+</form>

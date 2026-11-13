@@ -8,6 +8,7 @@ import { createBaseApp } from '../core/http.js';
 import { registerSecurity, type RateSetting } from '../core/security.js';
 import { registerStatic } from '../core/static.js';
 import { createViews } from '../core/views.js';
+import { registerProfileRoutes } from './profile-routes.js';
 import { registerQuizRoutes } from './quiz-routes.js';
 
 export interface AppOverrides {
@@ -47,6 +48,7 @@ export function buildWebApp(config: Config, db: Db, overrides: AppOverrides = {}
 
   registerAuthRoutes(app, { db, scope: 'web', security, views, allowGuest: true });
   registerQuizRoutes(app, db, views);
+  registerProfileRoutes(app, db, views);
   registerStatic(app);
 
   return app;

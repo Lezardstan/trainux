@@ -13,6 +13,9 @@
 <% if (it.record) { %>
 <p>Points gagnés : <strong><%= it.record.points %></strong><%= it.record.hintsUsed > 0 ? ' (indices utilisés : ' + it.record.hintsUsed + ')' : '' %></p>
 <% } %>
+<% for (const name of it.unlocked) { %>
+<p role="status">Succès débloqué : <strong><%= name %></strong></p>
+<% } %>
 <% if (it.question) { %>
 <pre><%= it.question.text %></pre>
 <% if (it.question.type === 'qcm') { %>

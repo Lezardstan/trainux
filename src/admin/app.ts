@@ -9,6 +9,7 @@ import { createBaseApp } from '../core/http.js';
 import { parseMultipart } from '../core/multipart.js';
 import { registerSecurity, type RateSetting } from '../core/security.js';
 import { createViews } from '../core/views.js';
+import { registerAchievementRoutes } from './achievements-routes.js';
 import { registerContentRoutes } from './content-routes.js';
 import { registerAdminRoutes } from './routes.js';
 import { registerSettingsRoutes } from './settings-routes.js';
@@ -73,6 +74,7 @@ export function buildAdminApp(config: Config, db: Db, overrides: AppOverrides = 
   registerAdminRoutes(app, db, views);
   registerContentRoutes(app, db, views);
   registerSettingsRoutes(app, db, views);
+  registerAchievementRoutes(app, db, views);
 
   return app;
 }
