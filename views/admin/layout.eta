@@ -9,31 +9,63 @@
   <link rel="stylesheet" href="/static/admin.css?v=<%= it.v %>">
   <link rel="icon" href="/static/favicon.svg?v=<%= it.v %>">
 </head>
-<body>
+<body<%~ it.bare ? ' class="bare"' : '' %>>
+<%
+  const menu = [
+    { title: null, links: [['/', 'Accueil'], ['/users', 'Comptes']] },
+    { title: 'Quizz', links: [['/content', 'Questions'], ['/content/import', 'Import et export']] },
+    { title: 'Shell', links: [['/exercises', 'Exercices'], ['/exercises/import', 'Import et export']] },
+    { title: 'Commun', links: [['/categories', 'Catégories'], ['/levels', 'Niveaux'], ['/achievements', 'Succès']] },
+    { title: 'Serveur', links: [['/settings', 'Paramètres'], ['/backups', 'Sauvegardes'], ['/logs', 'Journal'], ['/password', 'Mon mot de passe']] },
+  ];
+  // Lien en cours : le plus long préfixe qui correspond à l'adresse de la page.
+  const all = menu.flatMap((group) => group.links.map((link) => link[0]));
+  const matches = all.filter((href) => href === '/' ? it.pathname === '/' : it.pathname === href || it.pathname.startsWith(href + '/'));
+  const current = matches.sort((a, b) => b.length - a.length)[0] ?? null;
+%>
   <div class="wrapper">
-    <header class="welcome-box"><a href="/"><img src="/static/logo.png?v=<%= it.v %>" alt="Trainux" width="170" height="34"><span>Console admin</span></a></header>
+<% if (it.bare) { %>
+    <header class="welcome-box big"><img src="/static/logo.png?v=<%= it.v %>" alt="Trainux" width="480" height="95"><span class="console-name">Console admin</span></header>
+    <main class="card narrow">
+<%~ it.body %>
+    </main>
+<% } else { %>
+    <div class="topbar">
+      <header class="welcome-box"><a href="/"><img src="/static/logo.png?v=<%= it.v %>" alt="Trainux" width="170" height="34"><span>Console admin</span></a></header>
 <% if (it.session.username) { %>
-    <nav class="menu-box">
-      <span class="who">Connecté : <strong><%= it.session.username %></strong></span>
-      <a class="button" href="/users">Comptes</a>
-      <a class="button" href="/content">Questions</a>
-      <a class="button" href="/content/import">Import</a>
-      <a class="button" href="/exercises">Exercices</a>
-      <a class="button" href="/categories">Catégories</a>
-      <a class="button" href="/levels">Niveaux</a>
-      <a class="button" href="/achievements">Succès</a>
-      <a class="button" href="/settings">Paramètres</a>
-      <a class="button" href="/backups">Sauvegardes</a>
-      <a class="button" href="/logs">Journal</a>
-      <form method="post" action="/logout">
-        <input type="hidden" name="_csrf" value="<%= it.session.csrf %>">
-        <button type="submit" class="secondary">Se déconnecter</button>
-      </form>
-    </nav>
+      <nav class="menu-box account">
+        <span class="who">Connecté : <strong><%= it.session.username %></strong></span>
+        <form method="post" action="/logout">
+          <input type="hidden" name="_csrf" value="<%= it.session.csrf %>">
+          <button type="submit" class="secondary">Se déconnecter</button>
+        </form>
+      </nav>
 <% } %>
+    </div>
+<% if (it.session.username) { %>
+    <div class="admin-body">
+      <nav class="sidebar" aria-label="Menu de la console">
+<% for (const group of menu) { %>
+<% if (group.title) { %>
+        <h2><%= group.title %></h2>
+<% } %>
+        <ul>
+<% for (const [href, label] of group.links) { %>
+          <li><a href="<%= href %>"<%~ href === current ? ' class="current" aria-current="page"' : '' %>><%= label %></a></li>
+<% } %>
+        </ul>
+<% } %>
+      </nav>
+      <main class="card">
+<%~ it.body %>
+      </main>
+    </div>
+<% } else { %>
     <main class="card">
 <%~ it.body %>
     </main>
+<% } %>
+<% } %>
   </div>
   <footer>Trainux · console d'administration · Site réalisé avec Claude</footer>
 </body>

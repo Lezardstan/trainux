@@ -30,7 +30,7 @@ Si `npm ci` doit compiler un module (pas de binaire prêt pour cette machine) : 
 ## 2. Installer et régler
 
 ```
-sudo dnf install ./rpm/trainux-0.1.0-1*.rpm
+sudo dnf install ./rpm/trainux-*.rpm      # le paquet le plus récent du dossier rpm/
 sudo trainux-setup init 192.168.1.50 192.168.1.250
 ```
 
@@ -90,7 +90,7 @@ Le site refuse les formulaires qui n'arrivent pas par `https://trainux.glld.zip`
 
 ```
 systemctl status trainux-web trainux-admin
-journalctl -u trainux-admin -n 30          # au premier démarrage : « exercices de départ : 38 créé(s) »
+journalctl -u trainux-admin -n 30          # au premier démarrage : « exercices de départ : 38 créé(s) », « exercices lot2.yaml : 37 créé(s) »
 curl -s http://192.168.1.50:3000/healthz   # depuis la VM : {"status":"ok"}
 curl -sk https://192.168.1.50:3001/healthz
 sudo firewall-cmd --list-rich-rules
@@ -102,7 +102,7 @@ Puis, depuis un navigateur : `https://trainux.glld.zip` (site) et `https://192.1
 
 | Besoin | Commande |
 |---|---|
-| Mettre à jour | `git pull`, `packaging/build-rpm.sh`, `sudo dnf upgrade ./rpm/trainux-*.rpm` (les services sont relancés, la base est mise à niveau au démarrage) |
+| Mettre à jour | `git pull`, `packaging/build-rpm.sh`, puis `sudo dnf upgrade` avec le paquet indiqué à la fin du script (les services sont relancés, la base est mise à niveau au démarrage). Chaque construction reçoit un numéro plus récent (date et heure). Pour réinstaller un paquet de même numéro : `sudo dnf reinstall` |
 | Changer un réglage | `sudoedit /etc/trainux/trainux.env`, puis `sudo systemctl restart trainux-web trainux-admin` |
 | Changer d'adresse ou de réseau local | `sudo trainux-setup init <ip> <proxy> 192.168.0.0/24`, puis relancer les deux services |
 | Refaire le certificat | `sudo trainux-setup cert <ip>`, puis `sudo systemctl restart trainux-admin` |

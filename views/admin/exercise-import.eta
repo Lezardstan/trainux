@@ -1,4 +1,4 @@
-<p><a href="/">Console admin</a> · <a href="/exercises">Exercices</a></p>
+<p><a href="/exercises">← Exercices</a></p>
 <h1>Import des exercices</h1>
 <% if (it.error) { %>
 <p role="alert"><%= it.error %></p>

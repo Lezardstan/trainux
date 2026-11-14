@@ -76,11 +76,19 @@ export function buildAdminApp(config: Config, db: Db, overrides: AppOverrides = 
 
   registerAuthRoutes(app, { db, scope: 'admin', security, views, allowGuest: false });
 
+  // Accueil : un état rapide ; la navigation se fait par le menu latéral.
+  const totals = db.prepare(
+    `SELECT (SELECT COUNT(*) FROM users WHERE role = 'user') AS players,
+            (SELECT COUNT(*) FROM questions) AS questions,
+            (SELECT COUNT(*) FROM exercises) AS exercises,
+            (SELECT COUNT(*) FROM achievements) AS achievements`,
+  );
   app.get('/', (request, reply) => {
     return views.send(reply, 'admin/home', {
       title: 'Console admin',
       username: request.user?.username ?? '',
       csrf: request.session?.data.csrf ?? '',
+      totals: totals.get(),
     });
   });
 

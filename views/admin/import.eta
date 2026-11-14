@@ -1,5 +1,5 @@
-<p><a href="/">Console admin</a> · <a href="/content">Questions</a></p>
-<h1>Import</h1>
+<p><a href="/content">← Questions</a></p>
+<h1>Import des questions</h1>
 <% if (it.error) { %>
 <p role="alert"><%= it.error %></p>
 <% } %>
@@ -34,7 +34,7 @@
 <p>Une question déjà présente (même catégorie, niveau, type et énoncé français) est mise à jour, pas dupliquée.
 À la moindre erreur, rien n'est enregistré.</p>
 
-<h1>Export</h1>
+<h1>Export des questions</h1>
 <form method="get" action="/content/export">
   <label>Catégorie
     <select name="category">

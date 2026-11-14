@@ -1,4 +1,3 @@
-<p><a href="/">Console admin</a></p>
 <h1>Comptes</h1>
 <% if (it.error) { %>
 <p role="alert"><%= it.error %></p>

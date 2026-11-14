@@ -122,3 +122,55 @@ ul.checks li.ok .mark { color: var(--good); }
 .term .solved p { margin: 6px 0; }
 .actions { display: flex; flex-wrap: wrap; gap: 6px 12px; align-items: center; }
 .actions form { margin: 4px 0; }
+
+/* --- Accueil : deux gros boutons carrés, Quizz et Shell --- */
+.modes { display: flex; justify-content: center; flex-wrap: wrap; gap: 32px; margin: 26px 0 10px; }
+a.mode {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  width: 190px;
+  height: 190px;
+  border-radius: 18px;
+  background: var(--accent);
+  color: #fff;
+  font-size: 26px;
+  font-weight: bold;
+  text-decoration: none;
+  box-shadow: 0 6px 16px rgba(0, 0, 0, 0.3);
+  transition: transform 0.12s, background 0.12s;
+}
+a.mode:hover, a.mode:focus-visible { background: var(--accent-dark); transform: translateY(-3px); }
+.mode-icon { font-family: "DejaVu Sans Mono", "Liberation Mono", Consolas, Menlo, monospace; font-size: 46px; line-height: 1; opacity: 0.9; }
+
+/* --- Réglages d'une partie (Quizz, Shell) : contenu centré --- */
+.setup { text-align: center; }
+.setup fieldset.toggles { justify-content: center; }
+.setup fieldset legend { margin: 0 auto; padding: 0 6px; }
+
+/* --- Pendant une partie : état à gauche, menu « Options » à droite --- */
+.game-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 6px; }
+.game-head .status { margin: 0; }
+.game-menu summary { padding: 4px 30px 4px 12px; }
+.game-menu .dropdown { min-width: 230px; }
+
+/* Bouton « Indice » : discret, dans le coin haut droit du terminal ou de la question. */
+.panel { position: relative; }
+.term { position: relative; }
+.hint-corner { position: absolute; top: 8px; right: 8px; margin: 0; z-index: 2; }
+button.hint {
+  background: rgba(255, 255, 255, 0.08);
+  color: #ddd;
+  border: 1px solid rgba(255, 255, 255, 0.35);
+  border-radius: 6px;
+  padding: 2px 10px;
+  font-family: Arial, sans-serif;
+  font-size: 13px;
+}
+button.hint:hover { background: rgba(255, 255, 255, 0.2); color: #fff; }
+.panel .hint-corner + pre.terminal, .term .hint-corner + .screen { padding-right: 80px; }
+.term .solved ul.unlocked { list-style: none; padding: 0; margin: 6px 0; }
+.term .solved ul.unlocked li { color: #ffd76a; }
+.term .solved form { margin: 8px 0 2px; }

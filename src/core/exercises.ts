@@ -755,3 +755,49 @@ export function seedExercises(db: Db, parse: (text: string) => unknown[], file: 
   db.prepare('INSERT INTO settings (key, value, updated_at) VALUES (?, ?, ?)').run(SEED_FLAG, '1', Date.now());
   return `exercices de départ : ${report.created} créé(s)`;
 }
+
+// --- Lots d'exercices supplémentaires (data/exercices/) ----------------------------------------------
+
+const LOT_FILE = /^[a-z0-9][a-z0-9_-]{0,40}\.yaml$/;
+
+export function exerciseLotsDir(): string {
+  return path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../../../data/exercices');
+}
+
+/**
+ * Lots livrés après les exercices de départ : chaque fichier de data/exercices/ est importé une
+ * seule fois, au premier démarrage qui le trouve (drapeau « exercises_seeded:<nom> »). Un lot
+ * livré avec une mise à jour arrive donc aussi sur une base existante. Ensuite, l'admin est libre
+ * de modifier ou supprimer ces exercices : ils ne reviennent pas. Un fichier refusé est signalé et
+ * réessayé au démarrage suivant. Retourne un message par fichier traité.
+ */
+export function seedExerciseLots(db: Db, parse: (text: string) => unknown[], dir: string = exerciseLotsDir()): string[] {
+  let names: string[];
+  try {
+    names = fs.readdirSync(dir).filter((name) => LOT_FILE.test(name)).sort();
+  } catch {
+    return [];
+  }
+  const messages: string[] = [];
+  for (const name of names) {
+    const flag = `exercises_seeded:${name}`;
+    if (db.prepare('SELECT 1 FROM settings WHERE key = ?').get(flag) !== undefined) continue;
+    const file = path.join(dir, name);
+    // Fichier ordinaire seulement : un lien symbolique déposé là est ignoré.
+    if (!fs.lstatSync(file).isFile()) continue;
+    let report: ExerciseReport;
+    try {
+      report = importExercises(db, parse(fs.readFileSync(file, 'utf8')), { source: 'seed', dryRun: false });
+    } catch (err) {
+      messages.push(`exercices ${name} illisibles : ${(err as Error).message}`);
+      continue;
+    }
+    if (!report.ok) {
+      messages.push(`exercices ${name} refusés (${report.errorCount} erreur(s)) : ${report.errors[0] ?? ''}`);
+      continue;
+    }
+    db.prepare('INSERT INTO settings (key, value, updated_at) VALUES (?, ?, ?)').run(flag, '1', Date.now());
+    messages.push(`exercices ${name} : ${report.created} créé(s), ${report.updated} mis à jour`);
+  }
+  return messages;
+}

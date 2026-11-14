@@ -1,9 +1,28 @@
-<p class="status"><%= it.t('question.progress', { n: it.number, total: it.total }) %> · <%= it.t('question.level', { level: it.level }) %> · <%= it.t('question.score', { score: it.score }) %> · <%= it.t('question.streak', { streak: it.streak }) %></p>
+<div class="game-head">
+  <p class="status"><%= it.t('question.progress', { n: it.number, total: it.total }) %> · <%= it.t('question.level', { level: it.level }) %> · <%= it.t('question.score', { score: it.score }) %> · <%= it.t('question.streak', { streak: it.streak }) %></p>
+  <details class="badge game-menu">
+    <summary aria-label="<%= it.t('game.menu.label') %>"><strong><%= it.t('game.menu') %></strong></summary>
+    <div class="dropdown">
+      <form method="post" action="/quiz/abandon">
+        <input type="hidden" name="_csrf" value="<%= it.csrf %>">
+        <button type="submit" class="item"><%= it.t('question.abandon') %></button>
+      </form>
+    </div>
+  </details>
+</div>
 <% if (it.remaining !== null) { %>
 <p class="timer"><%= it.t('question.time') %> <strong id="timer" data-remaining="<%= it.remaining %>"><%= it.remaining %></strong> s</p>
 <% } %>
 <h1><%= it.question.category %></h1>
-<pre class="terminal"><%= it.question.text %></pre>
+<div class="panel">
+<% if (it.hintsLeft > 0) { %>
+  <form method="post" action="/quiz/hint" class="hint-corner">
+    <input type="hidden" name="_csrf" value="<%= it.csrf %>">
+    <button type="submit" class="hint" title="<%= it.t('question.hint.note', { left: it.hintsLeft }) %>"><%= it.t('question.hint') %></button>
+  </form>
+<% } %>
+  <pre class="terminal"><%= it.question.text %></pre>
+</div>
 <% if (it.hints.length > 0) { %>
 <h2><%= it.t('question.hints') %></h2>
 <ol>
@@ -26,16 +45,6 @@
   <p><label><%= it.t('question.answer') %> <input type="text" class="mono" name="answer" size="60" maxlength="200" autofocus spellcheck="false" autocapitalize="off"></label></p>
 <% } %>
   <p><button type="submit"><%= it.t('question.submit') %></button></p>
-</form>
-<% if (it.hintsLeft > 0) { %>
-<form method="post" action="/quiz/hint">
-  <input type="hidden" name="_csrf" value="<%= it.csrf %>">
-  <button type="submit" class="secondary"><%= it.t('question.hint') %></button> <span class="note"><%= it.t('question.hint.note', { left: it.hintsLeft }) %></span>
-</form>
-<% } %>
-<form method="post" action="/quiz/abandon">
-  <input type="hidden" name="_csrf" value="<%= it.csrf %>">
-  <button type="submit" class="secondary"><%= it.t('question.abandon') %></button>
 </form>
 <% if (it.remaining !== null) { %>
 <script src="/static/quiz.js?v=<%= it.v %>" defer></script>

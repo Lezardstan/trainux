@@ -1,0 +1,655 @@
+# Exercices du Test live, lot 2 (37 exercices).
+# Avec data/exercices.yaml, chaque catégorie a au moins 2 exercices à chaque niveau.
+# Chargés une seule fois, au premier démarrage de trainux-admin qui trouve ce fichier.
+# Ensuite, l'admin peut les modifier ou les supprimer dans la console : ils ne reviennent pas.
+# Format : celui de data/exercices.yaml (voir les règles en tête de ce fichier).
+
+exercises:
+  # ------------------------------------------------------------------ Niveau bac
+  - slug: lecture-seule
+    category: droits
+    level: bac
+    title: { fr: Fichier en lecture seule, en: Read-only file }
+    statement:
+      fr: Faites en sorte que « consignes.txt » soit lisible par tout le monde et modifiable par personne.
+      en: Make "consignes.txt" readable by everyone and writable by nobody.
+    setup:
+      files:
+        - { path: /home/eleve/consignes.txt, content: "Ne pas modifier.\n", mode: "644" }
+    checks:
+      - { type: mode, path: /home/eleve/consignes.txt, mode: "444" }
+    hints:
+      - { fr: "La commande qui change les droits est chmod.", en: "The command that changes permissions is chmod." }
+      - { fr: "r = 4, w = 2, x = 1 : lecture seule vaut 4.", en: "r = 4, w = 2, x = 1: read only is 4." }
+    solution: ["chmod 444 consignes.txt"]
+
+  - slug: lire-droits
+    category: droits
+    level: bac
+    title: { fr: Lire les droits d'un fichier, en: Read a file's permissions }
+    statement:
+      fr: Affichez la liste détaillée du fichier « budget.ods », avec ses droits, son propriétaire et son groupe.
+      en: Show the detailed listing of the file "budget.ods", with its permissions, owner and group.
+    setup:
+      files:
+        - { path: /home/eleve/budget.ods, content: "chiffres\n", mode: "640" }
+    checks:
+      - { type: output, command: ls, contains: "-rw-r----- 1 eleve eleve", label: { fr: les droits sont affichés, en: permissions are shown } }
+    hints:
+      - { fr: "ls a une option pour l'affichage long.", en: "ls has an option for the long listing." }
+    solution: ["ls -l budget.ods"]
+
+  - slug: lister-processus
+    category: processus
+    level: bac
+    title: { fr: Voir tous les processus, en: See every process }
+    statement:
+      fr: Affichez la liste de tous les processus de la machine, y compris ceux des autres comptes.
+      en: Show the list of every process on the machine, including other accounts' ones.
+    checks:
+      - { type: output, command: ps, contains: /usr/lib/systemd/systemd, label: { fr: le processus 1 apparaît, en: process 1 is shown } }
+    hints:
+      - { fr: "La commande est ps.", en: "The command is ps." }
+      - { fr: "Sans option, ps ne montre que vos processus du terminal.", en: "Without options, ps only shows your terminal's processes." }
+    solution: ["ps aux"]
+
+  - slug: arreter-service
+    category: processus
+    level: bac
+    title: { fr: Arrêter un service, en: Stop a service }
+    statement:
+      fr: Le service nginx tourne alors qu'il ne sert à rien. Arrêtez-le.
+      en: The nginx service is running although it is useless. Stop it.
+    setup:
+      services:
+        - { name: nginx, active: true }
+    checks:
+      - { type: service, name: nginx, active: false }
+    hints:
+      - { fr: "Les services se gèrent avec systemctl.", en: "Services are managed with systemctl." }
+      - { fr: "Il faut les droits root : sudo.", en: "You need root rights: sudo." }
+    solution: ["sudo systemctl stop nginx"]
+
+  - slug: tester-ping
+    category: reseau
+    level: bac
+    title: { fr: Tester une machine, en: Test a machine }
+    statement:
+      fr: Vérifiez que la machine « serveur-web » répond sur le réseau, en lui envoyant exactement 3 paquets.
+      en: Check that the machine "serveur-web" answers on the network, by sending it exactly 3 packets.
+    checks:
+      - { type: output, command: ping, contains: "3 packets transmitted, 3 received", label: { fr: 3 paquets reçus, en: 3 packets received } }
+    hints:
+      - { fr: "La commande est ping.", en: "The command is ping." }
+      - { fr: "Une option fixe le nombre d'envois (count).", en: "An option sets the number of packets (count)." }
+    solution: ["ping -c 3 serveur-web"]
+
+  - slug: lire-nom-machine
+    category: reseau
+    level: bac
+    title: { fr: Nom de la machine, en: Machine name }
+    statement:
+      fr: Écrivez le nom de cette machine dans le fichier « nom.txt », à l'aide d'une commande qui l'affiche.
+      en: Write this machine's name to the file "nom.txt", using a command that prints it.
+    setup:
+      hostname: srv-compta
+    checks:
+      - { type: content, path: /home/eleve/nom.txt, equals: srv-compta }
+    hints:
+      - { fr: "La commande porte le nom anglais de « nom d'hôte ».", en: "The command is named after \"host name\"." }
+      - { fr: "« > fichier » envoie la sortie dans un fichier.", en: "\"> file\" sends the output to a file." }
+    solution: ["hostname > nom.txt"]
+
+  - slug: mes-groupes
+    category: securite
+    level: bac
+    title: { fr: Mes groupes, en: My groups }
+    statement:
+      fr: Écrivez dans « groupes.txt » la liste des groupes de votre compte, telle qu'une commande l'affiche.
+      en: Write to "groupes.txt" the list of your account's groups, as a command prints it.
+    checks:
+      - { type: content, path: /home/eleve/groupes.txt, equals: eleve wheel }
+    hints:
+      - { fr: "La commande porte le nom anglais de « groupes ».", en: "The command is simply called \"groups\"." }
+    solution: ["groups > groupes.txt"]
+
+  - slug: place-dossier
+    category: stockage
+    level: bac
+    title: { fr: Place occupée par un dossier, en: Space used by a directory }
+    statement:
+      fr: Affichez la place totale occupée par le dossier /srv/photos, sur une seule ligne et en taille lisible (K, M, G).
+      en: Show the total space used by the directory /srv/photos, on a single line and in readable size (K, M, G).
+    setup:
+      files:
+        - { path: /srv/photos/vacances/plage.jpg, content: "image\n" }
+        - { path: /srv/photos/vacances/montagne.jpg, content: "image\n" }
+        - { path: /srv/photos/portrait.jpg, content: "image\n" }
+    checks:
+      - { type: output, command: du, matches: "^[0-9.]+[KMG]\t/srv/photos$", label: { fr: une ligne lisible pour /srv/photos, en: one readable line for /srv/photos } }
+    hints:
+      - { fr: "La commande est du (disk usage).", en: "The command is du (disk usage)." }
+      - { fr: "-s donne le total, -h la taille lisible.", en: "-s gives the total, -h the readable size." }
+    solution: ["du -sh /srv/photos"]
+
+  - slug: espace-lisible
+    category: stockage
+    level: bac
+    title: { fr: Espace disque lisible, en: Readable disk space }
+    statement:
+      fr: Affichez l'espace utilisé et libre de chaque système de fichiers, en tailles lisibles (M, G).
+      en: Show the used and free space of every file system, in readable sizes (M, G).
+    checks:
+      - { type: output, command: df, matches: "^/dev/mapper/rl-root +[0-9.]+G", label: { fr: tailles en G, en: sizes in G } }
+    hints:
+      - { fr: "La commande est df (disk free).", en: "The command is df (disk free)." }
+      - { fr: "Ajoutez l'option des tailles « humaines ».", en: "Add the \"human\" sizes option." }
+    solution: ["df -h"]
+
+  - slug: premieres-lignes
+    category: texte
+    level: bac
+    title: { fr: Début d'un journal, en: Start of a log }
+    statement:
+      fr: Écrivez dans « debut.txt » les 3 premières lignes du fichier /var/log/messages.
+      en: Write to "debut.txt" the first 3 lines of the file /var/log/messages.
+    setup:
+      files:
+        - path: /var/log/messages
+          content: "Nov 14 08:00:01 trainux systemd[1]: Starting...\nNov 14 08:00:02 trainux kernel: eth0 up\nNov 14 08:00:03 trainux sshd[700]: Server listening\nNov 14 08:05:00 trainux crond[701]: job ok\nNov 14 08:10:00 trainux chronyd[702]: synced\n"
+    checks:
+      - { type: content, path: /home/eleve/debut.txt, equals: "Nov 14 08:00:01 trainux systemd[1]: Starting...\nNov 14 08:00:02 trainux kernel: eth0 up\nNov 14 08:00:03 trainux sshd[700]: Server listening" }
+    hints:
+      - { fr: "La commande s'appelle « tête » en anglais.", en: "The command is named after the top of the body." }
+      - { fr: "-n fixe le nombre de lignes.", en: "-n sets the number of lines." }
+    solution: ["head -n 3 /var/log/messages > debut.txt"]
+
+  # ---------------------------------------------------------------- Niveau bac+2
+  - slug: desactiver-service
+    category: processus
+    level: bac+2
+    title: { fr: Désactiver un service, en: Disable a service }
+    statement:
+      fr: Le service crond doit être arrêté maintenant et ne plus démarrer avec la machine.
+      en: The crond service must be stopped now and no longer start with the machine.
+    checks:
+      - { type: service, name: crond, active: false, label: { fr: crond est arrêté, en: crond is stopped } }
+      - { type: service, name: crond, enabled: false, label: { fr: crond est désactivé, en: crond is disabled } }
+    hints:
+      - { fr: "disable retire le démarrage automatique.", en: "disable removes automatic start." }
+      - { fr: "--now fait aussi l'arrêt immédiat.", en: "--now also stops it right away." }
+    solution: ["sudo systemctl disable --now crond"]
+
+  - slug: ports-ouverts
+    category: reseau
+    level: bac+2
+    title: { fr: Ports en écoute, en: Listening ports }
+    statement:
+      fr: Affichez les ports TCP en écoute sur cette machine, avec les numéros de port en chiffres.
+      en: Show the TCP ports listening on this machine, with port numbers as digits.
+    checks:
+      - { type: output, command: ss, contains: "0.0.0.0:22", label: { fr: le port 22 apparaît en chiffres, en: port 22 is shown as a number } }
+      - { type: output, command: ss, not_contains: ESTAB, label: { fr: seulement les ports en écoute, en: listening ports only } }
+    hints:
+      - { fr: "La commande est ss.", en: "The command is ss." }
+      - { fr: "-t TCP, -l en écoute, -n en chiffres.", en: "-t TCP, -l listening, -n numeric." }
+    solution: ["ss -tln"]
+
+  - slug: shell-interdit
+    category: securite
+    level: bac+2
+    title: { fr: Compte sans session, en: Account without login }
+    statement:
+      fr: Le compte « service-web » sert à un logiciel et ne doit pas pouvoir ouvrir de session. Donnez-lui le shell /sbin/nologin.
+      en: The "service-web" account is used by software and must not be able to log in. Give it the /sbin/nologin shell.
+    setup:
+      users: [service-web]
+    checks:
+      - { type: user, name: service-web, shell: /sbin/nologin }
+    hints:
+      - { fr: "usermod modifie un compte.", en: "usermod changes an account." }
+      - { fr: "L'option -s change le shell.", en: "The -s option changes the shell." }
+    solution: ["sudo usermod -s /sbin/nologin service-web"]
+
+  - slug: cle-ssh-privee
+    category: securite
+    level: bac+2
+    title: { fr: Protéger une clé SSH, en: Protect an SSH key }
+    statement:
+      fr: Votre clé SSH privée ~/.ssh/id_ed25519 est lisible par tous. Seul vous devez pouvoir la lire et la modifier, et le dossier ~/.ssh ne doit être accessible qu'à vous.
+      en: Your private SSH key ~/.ssh/id_ed25519 is readable by everyone. Only you must be able to read and modify it, and the ~/.ssh directory must be accessible to you only.
+    setup:
+      files:
+        - { path: /home/eleve/.ssh, dir: true, mode: "755" }
+        - { path: /home/eleve/.ssh/id_ed25519, content: "-----BEGIN OPENSSH PRIVATE KEY-----\nfausse-cle\n-----END OPENSSH PRIVATE KEY-----\n", mode: "644" }
+        - { path: /home/eleve/.ssh/id_ed25519.pub, content: "ssh-ed25519 AAAAfausse eleve@trainux\n", mode: "644" }
+    checks:
+      - { type: mode, path: /home/eleve/.ssh/id_ed25519, mode: "600", label: { fr: clé privée en 600, en: private key 600 } }
+      - { type: mode, path: /home/eleve/.ssh, mode: "700", label: { fr: dossier .ssh en 700, en: .ssh directory 700 } }
+    hints:
+      - { fr: "Deux chmod : un pour la clé, un pour le dossier.", en: "Two chmod: one for the key, one for the directory." }
+      - { fr: "600 pour le fichier, 700 pour le dossier.", en: "600 for the file, 700 for the directory." }
+    solution: ["chmod 600 .ssh/id_ed25519", "chmod 700 .ssh"]
+
+  - slug: point-de-montage
+    category: stockage
+    level: bac+2
+    title: { fr: Point de montage, en: Mount point }
+    statement:
+      fr: Écrivez dans « montage.txt » le dossier où est monté le périphérique /dev/sda1 (le chemin seul).
+      en: Write to "montage.txt" the directory where the device /dev/sda1 is mounted (the path alone).
+    checks:
+      - { type: content, path: /home/eleve/montage.txt, equals: /boot }
+    hints:
+      - { fr: "df affiche le point de montage dans sa dernière colonne.", en: "df shows the mount point in its last column." }
+      - { fr: "grep garde la ligne, tr -s et cut extraient la colonne.", en: "grep keeps the line, tr -s and cut extract the column." }
+    solution: ['df | grep /dev/sda1 | tr -s " " | cut -d" " -f6 > montage.txt']
+
+  - slug: plus-gros-dossier
+    category: stockage
+    level: bac+2
+    title: { fr: Le dossier le plus lourd, en: The heaviest directory }
+    statement:
+      fr: Écrivez dans « gros.txt » le chemin du sous-dossier de /srv/data qui occupe le plus de place (le chemin seul).
+      en: Write to "gros.txt" the path of the /srv/data subdirectory that uses the most space (the path alone).
+    setup:
+      files:
+        - { path: /srv/data/textes/a.txt, content: "court\n" }
+        - { path: /srv/data/videos/film1.raw, content: "0123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789\n" }
+        - { path: /srv/data/videos/film2.raw, content: "0123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789\n" }
+        - { path: /srv/data/videos/film3.raw, content: "0123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789\n" }
+        - { path: /srv/data/images/b.png, content: "png\n" }
+        - { path: /srv/data/images/c.png, content: "png\n" }
+    checks:
+      - { type: content, path: /home/eleve/gros.txt, equals: /srv/data/videos }
+    hints:
+      - { fr: "du -s donne la taille de chaque argument ; /srv/data/* les liste tous.", en: "du -s gives each argument's size; /srv/data/* lists them all." }
+      - { fr: "sort -n trie les nombres, tail -1 garde le dernier, cut -f2 garde le chemin.", en: "sort -n sorts numbers, tail -1 keeps the last, cut -f2 keeps the path." }
+    solution: ["du -s /srv/data/* | sort -n | tail -1 | cut -f2 > gros.txt"]
+
+  # ---------------------------------------------------------------- Niveau bac+3
+  - slug: proprietaire-site
+    category: droits
+    level: bac+3
+    title: { fr: Donner un site à son compte, en: Hand a site to its account }
+    statement:
+      fr: Le dossier /srv/web et tout son contenu doivent appartenir au compte « web » et au groupe « web ».
+      en: The directory /srv/web and all its content must belong to the account "web" and the group "web".
+    setup:
+      users: [web]
+      files:
+        - { path: /srv/web, dir: true }
+        - { path: /srv/web/index.html, content: "<h1>Accueil</h1>\n" }
+        - { path: /srv/web/css, dir: true }
+        - { path: /srv/web/css/style.css, content: "body {}\n" }
+    checks:
+      - { type: owner, path: /srv/web, owner: web, group: web, label: /srv/web }
+      - { type: owner, path: /srv/web/index.html, owner: web, group: web, label: index.html }
+      - { type: owner, path: /srv/web/css/style.css, owner: web, group: web, label: css/style.css }
+    hints:
+      - { fr: "chown accepte « compte:groupe ».", en: "chown accepts \"account:group\"." }
+      - { fr: "-R applique la commande à tout le contenu.", en: "-R applies the command to all the content." }
+    solution: ["sudo chown -R web:web /srv/web"]
+
+  - slug: lien-physique
+    category: fichiers
+    level: bac+3
+    title: { fr: Créer un lien physique, en: Create a hard link }
+    statement:
+      fr: Créez dans votre dossier personnel « copie.dat », un lien physique (pas une copie, pas un lien symbolique) vers data/origine.dat.
+      en: In your home directory, create "copie.dat", a hard link (not a copy, not a symbolic link) to data/origine.dat.
+    setup:
+      files:
+        - { path: /home/eleve/data/origine.dat, content: "données importantes\n" }
+    checks:
+      - { type: same_file, path: /home/eleve/copie.dat, other: /home/eleve/data/origine.dat }
+    hints:
+      - { fr: "ln sans option crée un lien physique.", en: "ln without options creates a hard link." }
+      - { fr: "Les deux noms auront le même numéro d'inode (ls -i).", en: "Both names will have the same inode number (ls -i)." }
+    solution: ["ln data/origine.dat copie.dat"]
+
+  - slug: ranger-images
+    category: fichiers
+    level: bac+3
+    title: { fr: Ranger des images, en: Tidy up pictures }
+    statement:
+      fr: Créez un dossier « images » et déplacez-y tous les fichiers .jpg du dossier « telechargements ». Les autres fichiers restent où ils sont.
+      en: Create a directory "images" and move into it every .jpg file from the "telechargements" directory. The other files stay where they are.
+    setup:
+      files:
+        - { path: /home/eleve/telechargements/chat.jpg, content: "jpg\n" }
+        - { path: /home/eleve/telechargements/chien.jpg, content: "jpg\n" }
+        - { path: /home/eleve/telechargements/facture.pdf, content: "pdf\n" }
+    checks:
+      - { type: exists, path: /home/eleve/images/chat.jpg, label: images/chat.jpg }
+      - { type: exists, path: /home/eleve/images/chien.jpg, label: images/chien.jpg }
+      - { type: absent, path: /home/eleve/telechargements/chat.jpg, label: { fr: chat.jpg déplacé, en: chat.jpg moved } }
+      - { type: absent, path: /home/eleve/telechargements/chien.jpg, label: { fr: chien.jpg déplacé, en: chien.jpg moved } }
+      - { type: exists, path: /home/eleve/telechargements/facture.pdf, label: { fr: facture.pdf reste en place, en: facture.pdf stays } }
+    hints:
+      - { fr: "Le joker *.jpg désigne tous les fichiers .jpg.", en: "The *.jpg wildcard means every .jpg file." }
+      - { fr: "mv accepte plusieurs fichiers et un dossier de destination.", en: "mv accepts several files and a destination directory." }
+    solution: ["mkdir images", "mv telechargements/*.jpg images/"]
+
+  - slug: ajouter-hote
+    category: reseau
+    level: bac+3
+    title: { fr: Ajouter un nom d'hôte, en: Add a host name }
+    statement:
+      fr: Ajoutez à la fin de /etc/hosts la ligne « 192.168.1.30 base-donnees », sans effacer les lignes déjà présentes.
+      en: Append the line "192.168.1.30 base-donnees" to /etc/hosts, without erasing the lines already there.
+    checks:
+      - { type: content, path: /etc/hosts, matches: "^192\\.168\\.1\\.30[[:space:]]+base-donnees$", label: { fr: nouvelle ligne présente, en: new line present } }
+      - { type: content, path: /etc/hosts, contains: localhost, label: { fr: anciennes lignes gardées, en: old lines kept } }
+    hints:
+      - { fr: "sudo echo … >> fichier ne marche pas : la redirection est faite par votre shell, sans droits root.", en: "sudo echo … >> file does not work: the redirection is done by your shell, without root rights." }
+      - { fr: "tee -a ajoute à un fichier ; il peut être lancé avec sudo.", en: "tee -a appends to a file; it can be run with sudo." }
+    solution: ['echo "192.168.1.30 base-donnees" | sudo tee -a /etc/hosts']
+
+  - slug: supprimer-compte
+    category: securite
+    level: bac+3
+    title: { fr: Supprimer un compte, en: Delete an account }
+    statement:
+      fr: Le stage est fini. Supprimez le compte « stagiaire » ainsi que son dossier personnel.
+      en: The internship is over. Delete the account "stagiaire" and its home directory.
+    setup:
+      users: [stagiaire]
+    checks:
+      - { type: user, name: stagiaire, exists: false, label: { fr: compte supprimé, en: account deleted } }
+      - { type: absent, path: /home/stagiaire, label: { fr: dossier personnel supprimé, en: home directory deleted } }
+    hints:
+      - { fr: "La commande est userdel.", en: "The command is userdel." }
+      - { fr: "Une option supprime aussi le dossier personnel.", en: "An option also removes the home directory." }
+    solution: ["sudo userdel -r stagiaire"]
+
+  # ------------------------------------------------------------------ Niveau pro
+  - slug: fermer-aux-autres
+    category: droits
+    level: pro
+    title: { fr: Fermer un projet aux autres, en: Close a project to others }
+    statement:
+      fr: Retirez tous les droits aux « autres » sur /srv/projet et sur tout son contenu, sans changer les droits du propriétaire ni du groupe.
+      en: Remove every permission for "others" on /srv/projet and all its content, without changing owner or group permissions.
+    setup:
+      files:
+        - { path: /srv/projet, dir: true, owner: eleve, mode: "755" }
+        - { path: /srv/projet/plan.txt, content: "plan\n", owner: eleve, mode: "644" }
+        - { path: /srv/projet/src, dir: true, owner: eleve, mode: "775" }
+        - { path: /srv/projet/src/main.c, content: "int main(void) { return 0; }\n", owner: eleve, mode: "664" }
+    checks:
+      - { type: mode, path: /srv/projet, mode: "750", label: /srv/projet }
+      - { type: mode, path: /srv/projet/plan.txt, mode: "640", label: plan.txt }
+      - { type: mode, path: /srv/projet/src, mode: "770", label: src }
+      - { type: mode, path: /srv/projet/src/main.c, mode: "660", label: src/main.c }
+    hints:
+      - { fr: "Un chmod symbolique (o-…) ne touche qu'à une catégorie ; -R descend dans les dossiers.", en: "A symbolic chmod (o-…) only touches one class; -R goes down into directories." }
+    solution: ["chmod -R o-rwx /srv/projet"]
+
+  - slug: groupe-en-plus
+    category: droits
+    level: pro
+    title: { fr: Ajouter un groupe à un compte, en: Add a group to an account }
+    statement:
+      fr: Créez le groupe « audit » et ajoutez-y le compte alice. Elle doit rester membre du groupe « dev ».
+      en: Create the group "audit" and add the account alice to it. She must stay a member of the "dev" group.
+    setup:
+      groups: [dev]
+      users:
+        - { name: alice, groups: [dev] }
+    checks:
+      - { type: group, name: audit, label: { fr: le groupe audit existe, en: the audit group exists } }
+      - { type: user, name: alice, groups: [dev, audit], label: { fr: alice dans dev et audit, en: alice in dev and audit } }
+    hints:
+      - { fr: "usermod -G seul remplace la liste ; -a ajoute.", en: "usermod -G alone replaces the list; -a appends." }
+    solution: ["sudo groupadd audit", "sudo usermod -aG audit alice"]
+
+  - slug: fichiers-vides
+    category: fichiers
+    level: pro
+    title: { fr: Supprimer les fichiers vides, en: Delete empty files }
+    statement:
+      fr: Supprimez tous les fichiers vides situés sous /srv/import, quel que soit le sous-dossier. Les fichiers non vides doivent rester.
+      en: Delete every empty file under /srv/import, whatever the subdirectory. Non-empty files must stay.
+    setup:
+      files:
+        - { path: /srv/import, dir: true, owner: eleve }
+        - { path: /srv/import/a.csv, owner: eleve }
+        - { path: /srv/import/b.csv, content: "1;2\n", owner: eleve }
+        - { path: /srv/import/2025, dir: true, owner: eleve }
+        - { path: /srv/import/2025/c.csv, owner: eleve }
+        - { path: /srv/import/2025/d.csv, content: "3;4\n", owner: eleve }
+    checks:
+      - { type: absent, path: /srv/import/a.csv, label: a.csv }
+      - { type: absent, path: /srv/import/2025/c.csv, label: 2025/c.csv }
+      - { type: exists, path: /srv/import/b.csv, label: { fr: b.csv reste, en: b.csv stays } }
+      - { type: exists, path: /srv/import/2025/d.csv, label: { fr: 2025/d.csv reste, en: 2025/d.csv stays } }
+    hints:
+      - { fr: "find sait repérer les fichiers vides et les supprimer.", en: "find can spot empty files and delete them." }
+    solution: ["find /srv/import -type f -empty -delete"]
+
+  - slug: copier-modele
+    category: fichiers
+    level: pro
+    title: { fr: Partir d'un modèle, en: Start from a template }
+    statement:
+      fr: Copiez le dossier /opt/modele et tout son contenu dans votre dossier personnel, sous le nom « projet ». Supprimez ensuite le dossier « cache » de la copie (pas celui de l'original).
+      en: Copy the directory /opt/modele and all its content into your home directory, under the name "projet". Then delete the "cache" directory of the copy (not the original's).
+    setup:
+      files:
+        - { path: /opt/modele/LISEZMOI, content: "Modèle de projet\n" }
+        - { path: /opt/modele/src/main.c, content: "int main(void) { return 0; }\n" }
+        - { path: /opt/modele/cache/objets.tmp, content: "temp\n" }
+    checks:
+      - { type: content, path: /home/eleve/projet/src/main.c, contains: "int main", label: { fr: projet/src/main.c copié, en: projet/src/main.c copied } }
+      - { type: exists, path: /home/eleve/projet/LISEZMOI, label: projet/LISEZMOI }
+      - { type: absent, path: /home/eleve/projet/cache, label: { fr: pas de cache dans la copie, en: no cache in the copy } }
+      - { type: exists, path: /opt/modele/cache/objets.tmp, label: { fr: original intact, en: original untouched } }
+    hints:
+      - { fr: "cp -r copie un dossier entier ; rm -r en supprime un.", en: "cp -r copies a whole directory; rm -r deletes one." }
+    solution: ["cp -r /opt/modele projet", "rm -r projet/cache"]
+
+  - slug: processus-de-bob
+    category: processus
+    level: pro
+    title: { fr: Arrêter les processus d'un compte, en: Stop an account's processes }
+    statement:
+      fr: Arrêtez tous les processus du compte bob, et seulement les siens.
+      en: Stop every process of the account bob, and only his.
+    setup:
+      users: [bob]
+      processes:
+        - { command: /usr/bin/python3 robot.py, user: bob }
+        - { command: /usr/bin/rsync -a /data /sauvegarde, user: bob }
+        - { command: /usr/bin/python3 rapport.py, user: eleve }
+    checks:
+      - { type: process, command: robot.py, running: false, label: { fr: robot.py de bob arrêté, en: bob's robot.py stopped } }
+      - { type: process, command: rsync, running: false, label: { fr: rsync de bob arrêté, en: bob's rsync stopped } }
+      - { type: process, command: rapport.py, running: true, label: { fr: rapport.py d'eleve tourne toujours, en: eleve's rapport.py still runs } }
+    hints:
+      - { fr: "pkill peut choisir les processus par compte (-u) ; il faut sudo.", en: "pkill can select processes by account (-u); sudo is needed." }
+    solution: ["sudo pkill -u bob"]
+
+  - slug: compter-processus
+    category: processus
+    level: pro
+    title: { fr: Compter les processus d'un compte, en: Count an account's processes }
+    statement:
+      fr: Écrivez dans « nb.txt » le nombre de processus qui appartiennent au compte alice (le nombre seul).
+      en: Write to "nb.txt" the number of processes owned by the account alice (the number alone).
+    setup:
+      users: [alice]
+      processes:
+        - { command: /usr/bin/vim notes.txt, user: alice }
+        - { command: /usr/bin/python3 calcul.py, user: alice }
+        - { command: /usr/bin/sleep 600, user: alice }
+        - { command: /usr/bin/top, user: eleve }
+    checks:
+      - { type: content, path: /home/eleve/nb.txt, equals: "3" }
+    hints:
+      - { fr: "pgrep -u liste les PID d'un compte, un par ligne ; wc -l compte les lignes.", en: "pgrep -u lists an account's PIDs, one per line; wc -l counts lines." }
+    solution: ["pgrep -u alice | wc -l > nb.txt"]
+
+  - slug: adresse-et-prefixe
+    category: reseau
+    level: pro
+    title: { fr: Adresse et préfixe, en: Address and prefix }
+    statement:
+      fr: Écrivez dans « reseau.txt » l'adresse IPv4 de eth0 avec son préfixe, telle que ip l'affiche (par exemple 10.0.0.5/8).
+      en: Write to "reseau.txt" the IPv4 address of eth0 with its prefix, as ip prints it (for example 10.0.0.5/8).
+    checks:
+      - { type: content, path: /home/eleve/reseau.txt, equals: 192.168.1.10/24 }
+    hints:
+      - { fr: "ip a, puis grep sur « inet » et eth0 ; tr -s et cut isolent la colonne.", en: "ip a, then grep on \"inet\" and eth0; tr -s and cut isolate the column." }
+    solution: ['ip a | grep eth0 | grep "inet " | tr -s " " | cut -d" " -f3 > reseau.txt']
+
+  - slug: setuid-suspect
+    category: securite
+    level: pro
+    title: { fr: Bit setuid suspect, en: Suspicious setuid bit }
+    statement:
+      fr: Un des programmes de /usr/local/bin a reçu le bit setuid sans raison. Trouvez-le et retirez ce bit, sans changer ses autres droits.
+      en: One of the programs in /usr/local/bin was given the setuid bit for no reason. Find it and remove that bit, without changing its other permissions.
+    setup:
+      files:
+        - { path: /usr/local/bin/sauver, content: "#!/bin/bash\n", mode: "755" }
+        - { path: /usr/local/bin/nettoyer, content: "#!/bin/bash\n", mode: "4755" }
+        - { path: /usr/local/bin/rapport, content: "#!/bin/bash\n", mode: "755" }
+    checks:
+      - { type: mode, path: /usr/local/bin/nettoyer, mode: "755", label: { fr: setuid retiré, en: setuid removed } }
+      - { type: mode, path: /usr/local/bin/sauver, mode: "755", label: { fr: les autres sont inchangés, en: the others are unchanged } }
+    hints:
+      - { fr: "find -perm -4000 repère le bit setuid ; chmod u-s le retire.", en: "find -perm -4000 spots the setuid bit; chmod u-s removes it." }
+    solution: ["find /usr/local/bin -perm -4000", "sudo chmod u-s /usr/local/bin/nettoyer"]
+
+  - slug: taux-racine
+    category: stockage
+    level: pro
+    title: { fr: Taux d'occupation, en: Usage rate }
+    statement:
+      fr: Écrivez dans « usage.txt » le taux d'occupation du système de fichiers monté sur « / », tel que df l'affiche (par exemple 42%).
+      en: Write to "usage.txt" the usage rate of the file system mounted on "/", as df prints it (for example 42%).
+    checks:
+      - { type: content, path: /home/eleve/usage.txt, equals: 13% }
+    hints:
+      - { fr: "grep \" /$\" garde la ligne de la racine ; la colonne Use% est la 5e.", en: "grep \" /$\" keeps the root's line; the Use% column is the 5th." }
+    solution: ['df | grep " /$" | tr -s " " | cut -d" " -f5 > usage.txt']
+
+  # --------------------------------------------------------------- Niveau expert
+  - slug: fichier-mot-de-passe
+    category: fichiers
+    level: expert
+    title: { fr: Mot de passe oublié dans un fichier, en: Password left in a file }
+    statement:
+      fr: Un fichier sous /opt/appli contient la chaîne « mot_de_passe= ». Écrivez son chemin complet dans « trouve.txt », et rien d'autre.
+      en: A file under /opt/appli contains the string "mot_de_passe=". Write its full path to "trouve.txt", and nothing else.
+    setup:
+      files:
+        - { path: /opt/appli/appli.conf, content: "port=8080\nutilisateur=appli\n" }
+        - { path: /opt/appli/modules/cache.conf, content: "taille=64\n" }
+        - { path: /opt/appli/modules/base/acces.conf, content: "hote=db\nmot_de_passe=Secret123\n" }
+        - { path: /opt/appli/LISEZMOI, content: "Ne jamais écrire de mot de passe ici.\n" }
+    checks:
+      - { type: content, path: /home/eleve/trouve.txt, equals: /opt/appli/modules/base/acces.conf }
+    solution: ['grep -rl "mot_de_passe=" /opt/appli > trouve.txt']
+
+  - slug: copier-arborescence
+    category: fichiers
+    level: expert
+    title: { fr: Copier une arborescence vide, en: Copy an empty tree }
+    statement:
+      fr: Recréez dans votre dossier personnel, sous le nom « copie », tous les dossiers de /opt/gabarit, sans aucun fichier.
+      en: Recreate in your home directory, under the name "copie", every directory of /opt/gabarit, without any file.
+    setup:
+      files:
+        - { path: /opt/gabarit/docs/a.txt, content: "a\n" }
+        - { path: /opt/gabarit/src/web/index.html, content: "<p>x</p>\n" }
+        - { path: /opt/gabarit/src/api, dir: true }
+    checks:
+      - { type: exists, path: /home/eleve/copie/docs, kind: dir, label: copie/docs }
+      - { type: exists, path: /home/eleve/copie/src/web, kind: dir, label: copie/src/web }
+      - { type: exists, path: /home/eleve/copie/src/api, kind: dir, label: copie/src/api }
+      - { type: absent, path: /home/eleve/copie/docs/a.txt, label: { fr: aucun fichier copié, en: no file copied } }
+      - { type: absent, path: /home/eleve/copie/src/web/index.html, label: { fr: aucun fichier copié (src/web), en: no file copied (src/web) } }
+    solution: ['find /opt/gabarit -type d | sed "s#^/opt/gabarit#/home/eleve/copie#" | xargs mkdir -p']
+
+  - slug: services-actifs
+    category: processus
+    level: expert
+    title: { fr: Liste des services actifs, en: List of active services }
+    statement:
+      fr: Écrivez dans « actifs.txt » le nom des services qui tournent, sans le suffixe « .service », un par ligne, triés.
+      en: Write to "actifs.txt" the names of the running services, without the ".service" suffix, one per line, sorted.
+    setup:
+      services:
+        - { name: appli-web, description: Application web interne, active: true, enabled: true, port: 8080 }
+    checks:
+      - { type: content, path: /home/eleve/actifs.txt, equals: "appli-web\nchronyd\ncrond\nfirewalld\nrsyslog\nsshd" }
+    solution: ['systemctl list-units --type=service | grep running | tr -s " " | cut -d" " -f2 | sed "s/.service//" | sort > actifs.txt']
+
+  - slug: service-oublie
+    category: processus
+    level: expert
+    title: { fr: Service oublié, en: Forgotten service }
+    statement:
+      fr: Un service est activé au démarrage mais ne tourne pas. Trouvez-le et démarrez-le, sans démarrer les services désactivés.
+      en: A service is enabled at boot but is not running. Find it and start it, without starting disabled services.
+    setup:
+      services:
+        - { name: sauvegarde, description: Sauvegarde nocturne, active: false, enabled: true }
+    checks:
+      - { type: service, name: sauvegarde, active: true, label: { fr: le service oublié tourne, en: the forgotten service runs } }
+      - { type: service, name: nginx, active: false, label: { fr: nginx (désactivé) reste arrêté, en: nginx (disabled) stays stopped } }
+    solution: ["systemctl list-unit-files", "systemctl list-units --type=service --all", "sudo systemctl start sauvegarde"]
+
+  - slug: service-sur-port
+    category: reseau
+    level: expert
+    title: { fr: Qui écoute sur ce port ?, en: Who listens on this port? }
+    statement:
+      fr: Écrivez dans « service.txt » le nom du programme qui écoute sur le port TCP 5432 (le nom seul).
+      en: Write to "service.txt" the name of the program listening on TCP port 5432 (the name alone).
+    setup:
+      services:
+        - { name: bdd-interne, description: Base de données interne, active: true, enabled: true, port: 5432 }
+    checks:
+      - { type: content, path: /home/eleve/service.txt, equals: bdd-interne }
+    solution: ['sudo ss -tlnp | grep 0.0.0.0:5432 | cut -d\" -f2 > service.txt']
+
+  - slug: membres-wheel
+    category: securite
+    level: expert
+    title: { fr: Qui peut utiliser sudo ?, en: Who can use sudo? }
+    statement:
+      fr: Écrivez dans « admins.txt » la liste des membres du groupe wheel d'après /etc/group, un par ligne, triés.
+      en: Write to "admins.txt" the list of the wheel group's members according to /etc/group, one per line, sorted.
+    setup:
+      groups: [dev]
+      users:
+        - { name: zoe, groups: [wheel] }
+        - { name: marc, groups: [dev] }
+        - { name: bob, groups: [wheel, dev] }
+    checks:
+      - { type: content, path: /home/eleve/admins.txt, equals: "bob\neleve\nzoe" }
+    solution: ['grep "^wheel:" /etc/group | cut -d: -f4 | tr , "\n" | sort > admins.txt']
+
+  - slug: fichiers-de-bob
+    category: stockage
+    level: expert
+    title: { fr: Fichiers d'un ancien compte, en: Files of a former account }
+    statement:
+      fr: Bob est parti. Supprimez tous ses fichiers restés dans /srv/partage (ceux des autres restent), puis supprimez son compte.
+      en: Bob has left. Delete all his files left in /srv/partage (the others' stay), then delete his account.
+    setup:
+      users: [bob, zoe]
+      files:
+        - { path: /srv/partage, dir: true, mode: "1777" }
+        - { path: /srv/partage/bob-notes.txt, content: "notes\n", owner: bob, group: bob }
+        - { path: /srv/partage/plan.odt, content: "plan\n", owner: bob, group: bob }
+        - { path: /srv/partage/zoe.txt, content: "zoe\n", owner: zoe, group: zoe }
+    checks:
+      - { type: absent, path: /srv/partage/bob-notes.txt, label: bob-notes.txt }
+      - { type: absent, path: /srv/partage/plan.odt, label: plan.odt }
+      - { type: exists, path: /srv/partage/zoe.txt, label: { fr: le fichier de zoe reste, en: zoe's file stays } }
+      - { type: user, name: bob, exists: false, label: { fr: compte bob supprimé, en: bob's account deleted } }
+    solution: ["sudo find /srv/partage -user bob -delete", "sudo userdel bob"]

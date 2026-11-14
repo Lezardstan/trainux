@@ -9,14 +9,19 @@
   <link rel="stylesheet" href="/static/site.css?v=<%= it.v %>">
   <link rel="icon" href="/static/favicon.svg?v=<%= it.v %>">
 </head>
-<body>
+<body<%~ it.bare ? ' class="bare"' : '' %>>
   <div class="wrapper">
+<% if (it.bare) { %>
+    <header class="welcome-box big"><img src="/static/logo.png?v=<%= it.v %>" alt="Trainux" width="480" height="95"></header>
+<% } else { %>
     <header class="welcome-box"><a href="/"><img src="/static/logo.png?v=<%= it.v %>" alt="Trainux" width="300" height="60"></a></header>
+<% if (it.session.username || it.session.guest) { %>
     <nav class="menu-box">
+<% if (it.section) { %>
+      <a class="button<%= it.section === 'quiz' ? ' current' : '' %>" href="/quiz"<%~ it.section === 'quiz' ? ' aria-current="page"' : '' %>><%= it.t('nav.quiz') %></a>
+      <a class="button<%= it.section === 'live' ? ' current' : '' %>" href="/live"<%~ it.section === 'live' ? ' aria-current="page"' : '' %>><%= it.t('nav.live') %></a>
+<% } %>
 <% if (it.session.username) { %>
-      <a class="button" href="/quiz"><%= it.t('nav.quiz') %></a>
-      <a class="button" href="/live"><%= it.t('nav.live') %></a>
-      <a class="button" href="/leaderboard"><%= it.t('nav.leaderboard') %></a>
       <details class="badge">
         <summary aria-label="<%= it.t('nav.connected') %> <%= it.session.username %>">
           <strong class="who-name"><%= it.session.username %></strong>
@@ -25,22 +30,10 @@
 <% } %>
         </summary>
         <div class="dropdown">
+          <a class="item" href="/"><%= it.t('nav.home') %></a>
           <a class="item" href="/profile"><%= it.t('nav.profile') %></a>
           <a class="item" href="/achievements"><%= it.t('nav.achievements') %></a>
-          <form method="post" action="/logout">
-            <input type="hidden" name="_csrf" value="<%= it.session.csrf %>">
-            <button type="submit" class="item"><%= it.t('nav.quit') %></button>
-          </form>
-        </div>
-      </details>
-<% } else if (it.session.guest) { %>
-      <a class="button" href="/quiz"><%= it.t('nav.quiz') %></a>
-      <a class="button" href="/live"><%= it.t('nav.live') %></a>
-      <span class="lang" title="<%= it.t('nav.language') %>"><a class="button small" href="/lang/fr">FR</a> <a class="button small" href="/lang/en">EN</a></span>
-      <details class="badge">
-        <summary><strong class="who-name"><%= it.t('nav.guest.short') %></strong></summary>
-        <div class="dropdown">
-          <p class="note"><%= it.t('nav.guest') %></p>
+          <a class="item" href="/leaderboard"><%= it.t('nav.leaderboard') %></a>
           <form method="post" action="/logout">
             <input type="hidden" name="_csrf" value="<%= it.session.csrf %>">
             <button type="submit" class="item"><%= it.t('nav.quit') %></button>
@@ -48,11 +41,23 @@
         </div>
       </details>
 <% } else { %>
-      <a class="button" href="/login"><%= it.t('nav.login') %></a>
       <span class="lang" title="<%= it.t('nav.language') %>"><a class="button small" href="/lang/fr">FR</a> <a class="button small" href="/lang/en">EN</a></span>
+      <details class="badge">
+        <summary><strong class="who-name"><%= it.t('nav.guest.short') %></strong></summary>
+        <div class="dropdown">
+          <p class="note"><%= it.t('nav.guest') %></p>
+          <a class="item" href="/"><%= it.t('nav.home') %></a>
+          <form method="post" action="/logout">
+            <input type="hidden" name="_csrf" value="<%= it.session.csrf %>">
+            <button type="submit" class="item"><%= it.t('nav.quit') %></button>
+          </form>
+        </div>
+      </details>
 <% } %>
     </nav>
-    <main class="card">
+<% } %>
+<% } %>
+    <main class="card<%= it.bare ? ' narrow' : '' %>">
 <%~ it.body %>
     </main>
   </div>

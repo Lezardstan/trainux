@@ -78,9 +78,14 @@ export function createViews(config: Config, scope: Scope, options: ViewOptions =
       const request = reply.request;
       const current = locale(request);
       const t = translators[current];
+      // Partie du site où l'on se trouve : sert au bandeau (boutons des modes, lien en cours).
+      const pathname = (request.url.split('?')[0] ?? '/').toLowerCase();
+      const under = (prefix: string): boolean => pathname === prefix || pathname.startsWith(`${prefix}/`);
       const common = {
         t,
         locale: current,
+        pathname,
+        section: under('/quiz') ? 'quiz' : under('/live') ? 'live' : null,
         // Empreinte des fichiers statiques, ajoutée à leurs adresses (voir static.ts).
         v: version,
         session: {

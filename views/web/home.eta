@@ -1,7 +1,8 @@
-<h1>Trainux</h1>
+<div class="center">
+<h1 class="visually-hidden"><%= it.t('nav.home') %></h1>
 <p><%= it.t('home.intro') %></p>
-<% if (it.canPlay) { %>
-<p><a class="button" href="/quiz"><%= it.t('home.play') %></a> <a class="button" href="/live"><%= it.t('home.live') %></a></p>
-<% } else { %>
-<p><a class="button" href="/login"><%= it.t('nav.login') %></a></p>
-<% } %>
+<nav class="modes" aria-label="<%= it.t('nav.home') %>">
+  <a class="mode" href="/quiz"><span class="mode-icon" aria-hidden="true">?</span><%= it.t('nav.quiz') %></a>
+  <a class="mode" href="/live"><span class="mode-icon" aria-hidden="true">&gt;_</span><%= it.t('nav.live') %></a>
+</nav>
+</div>

@@ -91,7 +91,11 @@ export function buildShell(
     let current = '';
     for (const part of path.split('/').filter((p) => p !== '')) {
       current += `/${part}`;
-      if (!fs.exists(root, '/', current)) fs.mkdir(root, '/', current);
+      if (fs.exists(root, '/', current)) continue;
+      fs.mkdir(root, '/', current);
+      // Un dossier créé implicitement dans le dossier du joueur lui appartient, comme le reste
+      // de ce dossier : sinon il ne pourrait rien y déplacer ni supprimer.
+      if (current.startsWith(`/home/${PLAYER}/`)) fs.chown(root, '/', current, PLAYER, PLAYER);
     }
   };
 

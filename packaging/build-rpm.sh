@@ -16,12 +16,14 @@ major="$(node -p 'process.versions.node.split(".")[0]')"
 [ "$major" -ge 22 ] || { echo "Node 22 ou plus récent est nécessaire (trouvé : $(node --version))" >&2; exit 1; }
 
 VERSION="$(node -p "require('$SRC/package.json').version")"
+# Numéro de construction : date et heure, en UTC. Toujours croissant d'une construction à l'autre.
+RELEASE="$(date -u +%Y%m%d%H%M)"
 WORK="$(mktemp -d)"
 trap 'rm -rf "$WORK"' EXIT
 TREE="$WORK/trainux-$VERSION"
 mkdir -p "$TREE"
 
-echo "== Copie du projet (version $VERSION)"
+echo "== Copie du projet (version $VERSION, construction $RELEASE)"
 tar -C "$SRC" --exclude=./node_modules --exclude=./dist --exclude=./.git --exclude='./*.db*' --exclude=./backups -cf - . | tar -C "$TREE" -xf -
 
 cd "$TREE"
@@ -42,10 +44,11 @@ echo "== Paquet"
 TOP="$WORK/rpmbuild"
 mkdir -p "$TOP"/{BUILD,RPMS,SOURCES,SPECS,SRPMS}
 tar -C "$WORK" -czf "$TOP/SOURCES/trainux-$VERSION.tar.gz" "trainux-$VERSION"
-rpmbuild -bb "$TREE/packaging/trainux.spec" --define "_topdir $TOP" --define "trainux_version $VERSION"
+rpmbuild -bb "$TREE/packaging/trainux.spec" --define "_topdir $TOP" --define "trainux_version $VERSION" --define "trainux_release $RELEASE"
 
 OUT="$SRC/rpm"
 mkdir -p "$OUT"
 find "$TOP/RPMS" -name '*.rpm' -exec cp -v {} "$OUT/" \;
 echo "== Terminé : paquet dans $OUT/"
-echo "   Installation : sudo dnf install $OUT/trainux-$VERSION-1*.rpm"
+echo "   Première installation : sudo dnf install $OUT/trainux-$VERSION-$RELEASE.*.rpm"
+echo "   Mise à jour           : sudo dnf upgrade $OUT/trainux-$VERSION-$RELEASE.*.rpm"

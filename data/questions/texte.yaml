@@ -1,0 +1,1996 @@
+# Questions de départ : Texte et shell (100 questions, 20 par niveau).
+# Chargées une seule fois, au premier démarrage de trainux-admin qui trouve ce fichier.
+# Ensuite, l'admin peut les modifier ou les supprimer dans la console : elles ne reviennent pas.
+# Format : celui de l'import de la console (voir examples/import.yaml).
+category:
+  slug: texte
+questions:
+- level: bac
+  type: qcm
+  text:
+    fr: Que fait le caractère « | » entre deux commandes ?
+    en: What does the "|" character do between two commands?
+  choices:
+  - text:
+      fr: Il envoie la sortie de la première à l'entrée de la seconde
+      en: It sends the first one's output to the second one's input
+    correct: true
+  - text:
+      fr: Il lance les deux en même temps sans lien
+      en: It runs both at once, unrelated
+  - text:
+      fr: Il lance la seconde si la première échoue
+      en: It runs the second if the first fails
+  - text:
+      fr: Il écrit dans un fichier
+      en: It writes to a file
+  hints:
+  - fr: On l'appelle un « tube ».
+    en: It is called a "pipe".
+  explanation:
+    fr: 'C''est un tube (pipe) : ls | wc -l compte les entrées du dossier.'
+    en: 'It is a pipe: ls | wc -l counts the directory''s entries.'
+- level: bac
+  type: qcm
+  text:
+    fr: Que fait « echo bonjour > note.txt » ?
+    en: What does "echo hello > note.txt" do?
+  choices:
+  - text:
+      fr: Il écrit « bonjour » dans note.txt en remplaçant son contenu
+      en: It writes "hello" into note.txt, replacing its content
+    correct: true
+  - text:
+      fr: Il ajoute « bonjour » à la fin de note.txt
+      en: It appends "hello" to note.txt
+  - text:
+      fr: Il affiche note.txt
+      en: It shows note.txt
+  - text:
+      fr: Il compare les deux
+      en: It compares both
+  explanation:
+    fr: '>> ajoute à la fin au lieu de remplacer.'
+    en: '>> appends instead of replacing.'
+- level: bac
+  type: qcm
+  text:
+    fr: Que fait « >> » ?
+    en: What does ">>" do?
+  choices:
+  - text:
+      fr: Il ajoute la sortie à la fin d'un fichier
+      en: It appends output to the end of a file
+    correct: true
+  - text:
+      fr: Il remplace le fichier
+      en: It replaces the file
+  - text:
+      fr: Il lit le fichier
+      en: It reads the file
+  - text:
+      fr: Il compare deux fichiers
+      en: It compares two files
+  explanation:
+    fr: Le fichier est créé s'il n'existe pas.
+    en: The file is created if it does not exist.
+- level: bac
+  type: free
+  text:
+    fr: Quelle commande cherche un mot dans le contenu d'un fichier ?
+    en: Which command searches for a word inside a file's content?
+  answer: grep
+  hints:
+  - fr: Quatre lettres, commence par g.
+    en: Four letters, starts with g.
+  explanation:
+    fr: grep erreur /var/log/messages affiche les lignes qui contiennent « erreur ».
+    en: grep error /var/log/messages prints the lines containing "error".
+- level: bac
+  type: qcm
+  text:
+    fr: Que fait « grep -i erreur journal.txt » ?
+    en: What does "grep -i error log.txt" do?
+  choices:
+  - text:
+      fr: Il cherche « erreur » sans tenir compte des majuscules
+      en: It searches "error" ignoring case
+    correct: true
+  - text:
+      fr: Il cherche les lignes sans « erreur »
+      en: It searches lines without "error"
+  - text:
+      fr: Il compte les erreurs
+      en: It counts errors
+  - text:
+      fr: Il ignore le fichier
+      en: It ignores the file
+  explanation:
+    fr: -i = ignore case. Trouve Erreur, ERREUR, erreur.
+    en: -i = ignore case. Finds Error, ERROR, error.
+- level: bac
+  type: qcm
+  text:
+    fr: Que compte « wc -l fichier » ?
+    en: What does "wc -l file" count?
+  choices:
+  - text:
+      fr: Le nombre de lignes
+      en: The number of lines
+    correct: true
+  - text:
+      fr: Le nombre de mots
+      en: The number of words
+  - text:
+      fr: Le nombre de lettres
+      en: The number of letters
+  - text:
+      fr: Le nombre de fichiers
+      en: The number of files
+  explanation:
+    fr: -w compte les mots, -c les octets.
+    en: -w counts words, -c bytes.
+- level: bac
+  type: qcm
+  text:
+    fr: Que fait la commande sort ?
+    en: What does the sort command do?
+  choices:
+  - text:
+      fr: Elle trie les lignes
+      en: It sorts lines
+    correct: true
+  - text:
+      fr: Elle supprime les doublons
+      en: It removes duplicates
+  - text:
+      fr: Elle classe les fichiers par taille
+      en: It orders files by size
+  - text:
+      fr: Elle quitte le shell
+      en: It exits the shell
+  explanation:
+    fr: Par défaut, ordre alphabétique ; -r inverse.
+    en: Alphabetical order by default; -r reverses.
+- level: bac
+  type: free
+  text:
+    fr: Quelle commande affiche un texte à l'écran ?
+    en: Which command prints text on the screen?
+  answer: echo
+  hints:
+  - fr: Comme le son qui revient en montagne.
+    en: Like the sound bouncing back in the mountains.
+  explanation:
+    fr: echo "Bonjour $USER" affiche le texte avec le nom de l'utilisateur.
+    en: echo "Hello $USER" prints the text with the user's name.
+- level: bac
+  type: qcm
+  text:
+    fr: Que contient la variable $HOME ?
+    en: What does the $HOME variable contain?
+  choices:
+  - text:
+      fr: Le chemin du dossier personnel
+      en: The home directory path
+    correct: true
+  - text:
+      fr: Le nom de la machine
+      en: The machine's name
+  - text:
+      fr: La page d'accueil du navigateur
+      en: The browser's home page
+  - text:
+      fr: Le dossier courant
+      en: The current directory
+  explanation:
+    fr: 'Exemple : /home/alice. ~ en est le raccourci.'
+    en: 'Example: /home/alice. ~ is its shortcut.'
+- level: bac
+  type: free
+  text:
+    fr: Quelle commande affiche les dernières commandes tapées ?
+    en: Which command shows the last commands typed?
+  answer: history
+  hints:
+  - fr: Le mot anglais pour « historique ».
+    en: The word for a record of the past.
+  explanation:
+    fr: '!42 relance la commande numéro 42.'
+    en: '!42 runs command number 42 again.'
+- level: bac
+  type: qcm
+  text:
+    fr: Que fait la touche Tab dans le terminal ?
+    en: What does the Tab key do in the terminal?
+  choices:
+  - text:
+      fr: Elle complète un nom de commande ou de fichier
+      en: It completes a command or file name
+    correct: true
+  - text:
+      fr: Elle insère 4 espaces
+      en: It inserts 4 spaces
+  - text:
+      fr: Elle change de terminal
+      en: It switches terminal
+  - text:
+      fr: Elle valide la commande
+      en: It runs the command
+  explanation:
+    fr: Deux appuis affichent les possibilités.
+    en: Two presses show the options.
+- level: bac
+  type: qcm
+  text:
+    fr: Quel éditeur de texte simple affiche ses raccourcis en bas de l'écran ?
+    en: Which simple text editor shows its shortcuts at the bottom of the screen?
+  choices:
+  - text: nano
+    correct: true
+  - text: vi
+  - text: sed
+  - text: cat
+  explanation:
+    fr: ^O enregistre, ^X quitte (^ = Ctrl).
+    en: ^O saves, ^X quits (^ = Ctrl).
+- level: bac
+  type: qcm
+  text:
+    fr: Dans vi, comment quitter sans enregistrer ?
+    en: In vi, how do you quit without saving?
+  choices:
+  - text: :q!
+    correct: true
+  - text: :wq
+  - text: Ctrl+C
+  - text: :save
+  explanation:
+    fr: :wq enregistre et quitte. Appuyer d'abord sur Échap pour sortir du mode insertion.
+    en: :wq saves and quits. Press Escape first to leave insert mode.
+- level: bac
+  type: qcm
+  text:
+    fr: Dans vi, quelle touche passe en mode insertion ?
+    en: In vi, which key switches to insert mode?
+  choices:
+  - text: i
+    correct: true
+  - text: q
+  - text: x
+  - text: ':'
+  explanation:
+    fr: « -- INSERT -- » s'affiche en bas ; Échap revient au mode normal.
+    en: '"-- INSERT --" appears at the bottom; Escape goes back to normal mode.'
+- level: bac
+  type: qcm
+  text:
+    fr: 'Dans un script shell, que signale le caractère # en début de ligne ?'
+    en: 'In a shell script, what does # at the start of a line mean?'
+  choices:
+  - text:
+      fr: Un commentaire, ignoré à l'exécution
+      en: A comment, ignored when running
+    correct: true
+  - text:
+      fr: Une commande root
+      en: A root command
+  - text:
+      fr: Une variable
+      en: A variable
+  - text:
+      fr: La fin du script
+      en: The end of the script
+  explanation:
+    fr: 'Exception : la première ligne « #! » (shebang).'
+    en: 'Exception: the first "#!" line (shebang).'
+- level: bac
+  type: free
+  text:
+    fr: Quelle commande efface l'écran du terminal ?
+    en: Which command clears the terminal screen?
+  answer: clear
+  hints:
+  - fr: Le mot anglais pour « dégager ».
+    en: The word for "to wipe".
+  explanation:
+    fr: 'Raccourci : Ctrl+L.'
+    en: 'Shortcut: Ctrl+L.'
+- level: bac
+  type: qcm
+  text:
+    fr: Comment afficher le manuel de la commande ls ?
+    en: How do you show the manual of the ls command?
+  choices:
+  - text: man ls
+    correct: true
+  - text: help ls --all
+  - text: ls --manual
+  - text: info-ls
+  explanation:
+    fr: / cherche un mot dans le manuel, q quitte. ls --help donne un résumé.
+    en: / searches a word in the manual, q quits. ls --help gives a summary.
+- level: bac
+  type: qcm
+  text:
+    fr: Comment lancer le script script.sh du dossier courant, s'il est exécutable ?
+    en: How do you run script.sh from the current directory, if it is executable?
+  choices:
+  - text: ./script.sh
+    correct: true
+  - text: script.sh
+  - text: run script.sh
+  - text: open script.sh
+  explanation:
+    fr: 'Le dossier courant n''est pas dans PATH : il faut ./ devant.'
+    en: 'The current directory is not in PATH: ./ is needed in front.'
+- level: bac
+  type: qcm
+  text:
+    fr: Quelle commande affiche le contenu de deux fichiers à la suite ?
+    en: Which command prints the content of two files one after the other?
+  choices:
+  - text: cat a.txt b.txt
+    correct: true
+  - text: join a.txt b.txt
+  - text: echo a.txt b.txt
+  - text: ls a.txt b.txt
+  explanation:
+    fr: 'cat vient de « concaténer » : cat a.txt b.txt > tout.txt les fusionne.'
+    en: 'cat comes from "concatenate": cat a.txt b.txt > all.txt merges them.'
+- level: bac
+  type: qcm
+  text:
+    fr: Que fait « ls | sort -r » ?
+    en: What does "ls | sort -r" do?
+  choices:
+  - text:
+      fr: Il liste les fichiers triés en ordre inverse
+      en: It lists files sorted in reverse order
+    correct: true
+  - text:
+      fr: Il supprime les fichiers
+      en: It deletes the files
+  - text:
+      fr: Il trie les fichiers par taille
+      en: It sorts files by size
+  - text:
+      fr: Il affiche les fichiers cachés
+      en: It shows hidden files
+  explanation:
+    fr: ls -r fait de même directement.
+    en: ls -r does the same directly.
+- level: bac+2
+  type: qcm
+  text:
+    fr: Que fait « grep -v '^#' fichier.conf » ?
+    en: What does "grep -v '^#' file.conf" do?
+  choices:
+  - text:
+      fr: 'Il affiche les lignes qui ne commencent pas par #'
+      en: 'It prints the lines that do not start with #'
+    correct: true
+  - text:
+      fr: Il affiche les commentaires
+      en: It prints comments
+  - text:
+      fr: Il affiche la version
+      en: It prints the version
+  - text:
+      fr: Il supprime les commentaires du fichier
+      en: It removes comments from the file
+  hints:
+  - fr: -v comme « inverse ».
+    en: -v as in "invert".
+  explanation:
+    fr: -v inverse la recherche ; ^ = début de ligne.
+    en: -v inverts the match; ^ = start of line.
+- level: bac+2
+  type: qcm
+  text:
+    fr: Que fait « grep -rn TODO src/ » ?
+    en: What does "grep -rn TODO src/" do?
+  choices:
+  - text:
+      fr: Il cherche TODO dans tout src/, avec les numéros de ligne
+      en: It searches TODO through src/, with line numbers
+    correct: true
+  - text:
+      fr: Il remplace TODO
+      en: It replaces TODO
+  - text:
+      fr: Il compte les fichiers
+      en: It counts files
+  - text:
+      fr: Il trie src/
+      en: It sorts src/
+  explanation:
+    fr: -r récursif, -n numéro de ligne, -l seulement les noms de fichiers.
+    en: -r recursive, -n line number, -l file names only.
+- level: bac+2
+  type: free
+  text:
+    fr: Quelle commande extrait des colonnes, par exemple le 1er champ de /etc/passwd ?
+    en: Which command extracts columns, for example the 1st field of /etc/passwd?
+  answer: cut
+  hints:
+  - fr: Le verbe anglais « couper ».
+    en: The verb meaning to slice.
+  explanation:
+    fr: 'cut -d: -f1 /etc/passwd ; -d séparateur, -f numéro de champ.'
+    en: 'cut -d: -f1 /etc/passwd; -d delimiter, -f field number.'
+- level: bac+2
+  type: qcm
+  text:
+    fr: Pourquoi écrire « sort | uniq » plutôt que uniq seul ?
+    en: Why write "sort | uniq" rather than uniq alone?
+  choices:
+  - text:
+      fr: uniq ne supprime que les doublons qui se suivent
+      en: uniq only removes adjacent duplicates
+    correct: true
+  - text:
+      fr: uniq ne marche que sur des chiffres
+      en: uniq only works on numbers
+  - text:
+      fr: sort est obligatoire avant toute commande
+      en: sort is required before any command
+  - text:
+      fr: Pour aller plus vite
+      en: To be faster
+  explanation:
+    fr: sort -u fait les deux d'un coup ; uniq -c compte les occurrences.
+    en: sort -u does both at once; uniq -c counts occurrences.
+- level: bac+2
+  type: qcm
+  text:
+    fr: Que fait « tr 'a-z' 'A-Z' » ?
+    en: What does "tr 'a-z' 'A-Z'" do?
+  choices:
+  - text:
+      fr: Il passe le texte reçu en majuscules
+      en: It turns incoming text to upper case
+    correct: true
+  - text:
+      fr: Il trie de A à Z
+      en: It sorts from A to Z
+  - text:
+      fr: Il traduit en anglais
+      en: It translates to English
+  - text:
+      fr: Il remplace le mot a-z
+      en: It replaces the word a-z
+  explanation:
+    fr: 'tr lit l''entrée standard : echo bonjour | tr ''a-z'' ''A-Z''. tr -d supprime des caractères.'
+    en: 'tr reads standard input: echo hello | tr ''a-z'' ''A-Z''. tr -d deletes characters.'
+- level: bac+2
+  type: qcm
+  text:
+    fr: Que fait « sed 's/chat/chien/g' fichier » ?
+    en: What does "sed 's/cat/dog/g' file" do?
+  choices:
+  - text:
+      fr: Il affiche le fichier avec chaque « chat » remplacé par « chien »
+      en: It prints the file with every "cat" replaced by "dog"
+    correct: true
+  - text:
+      fr: Il modifie le fichier sur le disque
+      en: It edits the file on disk
+  - text:
+      fr: Il ne remplace que le premier du fichier
+      en: It only replaces the first in the file
+  - text:
+      fr: Il cherche « chat » sans remplacer
+      en: It searches "cat" without replacing
+  explanation:
+    fr: Sans g, seul le premier de chaque ligne est remplacé. -i modifie le fichier.
+    en: Without g, only the first per line is replaced. -i edits the file.
+- level: bac+2
+  type: qcm
+  text:
+    fr: Que fait « commande 2> erreurs.txt » ?
+    en: What does "command 2> errors.txt" do?
+  choices:
+  - text:
+      fr: Il envoie les messages d'erreur dans erreurs.txt
+      en: It sends error messages to errors.txt
+    correct: true
+  - text:
+      fr: Il lance la commande deux fois
+      en: It runs the command twice
+  - text:
+      fr: Il écrit la sortie normale dans le fichier
+      en: It writes normal output to the file
+  - text:
+      fr: Il garde les 2 dernières erreurs
+      en: It keeps the last 2 errors
+  explanation:
+    fr: 1 = sortie standard, 2 = sortie d'erreur.
+    en: 1 = standard output, 2 = standard error.
+- level: bac+2
+  type: qcm
+  text:
+    fr: Que fait « commande > tout.log 2>&1 » ?
+    en: What does "command > all.log 2>&1" do?
+  choices:
+  - text:
+      fr: Il envoie la sortie et les erreurs dans tout.log
+      en: It sends output and errors to all.log
+    correct: true
+  - text:
+      fr: Il envoie les erreurs à l'écran
+      en: It sends errors to the screen
+  - text:
+      fr: Il écrit dans un fichier nommé &1
+      en: It writes to a file named &1
+  - text:
+      fr: Il lance deux commandes
+      en: It runs two commands
+  explanation:
+    fr: 'L''ordre compte : 2>&1 doit venir après > fichier.'
+    en: 'Order matters: 2>&1 must come after > file.'
+- level: bac+2
+  type: qcm
+  text:
+    fr: À quoi sert /dev/null ?
+    en: What is /dev/null for?
+  choices:
+  - text:
+      fr: 'À jeter une sortie : tout ce qu''on y écrit disparaît'
+      en: 'Discarding output: whatever is written there vanishes'
+    correct: true
+  - text:
+      fr: À stocker les fichiers vides
+      en: Storing empty files
+  - text:
+      fr: À désigner un disque absent
+      en: Pointing to a missing disk
+  - text:
+      fr: À effacer un disque
+      en: Wiping a disk
+  explanation:
+    fr: 'Exemple : commande 2>/dev/null masque les erreurs.'
+    en: 'Example: command 2>/dev/null hides errors.'
+- level: bac+2
+  type: qcm
+  text:
+    fr: Que contient $? juste après une commande ?
+    en: What does $? contain right after a command?
+  choices:
+  - text:
+      fr: 'Son code de retour : 0 si tout s''est bien passé'
+      en: 'Its exit code: 0 if all went well'
+    correct: true
+  - text:
+      fr: Son PID
+      en: Its PID
+  - text:
+      fr: Son nombre d'arguments
+      en: Its number of arguments
+  - text:
+      fr: Sa durée
+      en: Its duration
+  explanation:
+    fr: Toute valeur différente de 0 signale une erreur.
+    en: Any value other than 0 signals an error.
+- level: bac+2
+  type: qcm
+  text:
+    fr: Que fait « mkdir test && cd test » ?
+    en: What does "mkdir test && cd test" do?
+  choices:
+  - text:
+      fr: Il n'entre dans test que si sa création a réussi
+      en: It only enters test if creating it succeeded
+    correct: true
+  - text:
+      fr: Il fait les deux, quoi qu'il arrive
+      en: It does both, whatever happens
+  - text:
+      fr: Il n'entre que si la création a échoué
+      en: It only enters if creation failed
+  - text:
+      fr: Il lance les deux en parallèle
+      en: It runs both in parallel
+  explanation:
+    fr: '|| fait l''inverse : la seconde commande ne s''exécute qu''en cas d''échec.'
+    en: '|| does the opposite: the second command only runs on failure.'
+- level: bac+2
+  type: qcm
+  text:
+    fr: Quelle différence entre 'texte $HOME' et "texte $HOME" ?
+    en: What is the difference between 'text $HOME' and "text $HOME"?
+  choices:
+  - text:
+      fr: Les guillemets doubles remplacent $HOME par sa valeur, les simples non
+      en: Double quotes replace $HOME with its value, single ones do not
+    correct: true
+  - text:
+      fr: Aucune
+      en: None
+  - text:
+      fr: Les guillemets simples remplacent les variables
+      en: Single quotes replace variables
+  - text:
+      fr: Les guillemets doubles sont interdits
+      en: Double quotes are forbidden
+  explanation:
+    fr: Les apostrophes gardent le texte tel quel.
+    en: Single quotes keep the text as is.
+- level: bac+2
+  type: qcm
+  text:
+    fr: 'À quoi sert la ligne « #!/bin/bash » en tête d''un script ?'
+    en: What is the "#!/bin/bash" line at the top of a script for?
+  choices:
+  - text:
+      fr: Elle indique quel interpréteur doit exécuter le script
+      en: It tells which interpreter must run the script
+    correct: true
+  - text:
+      fr: C'est un simple commentaire
+      en: It is a plain comment
+  - text:
+      fr: Elle donne les droits root
+      en: It gives root rights
+  - text:
+      fr: Elle rend le script exécutable
+      en: It makes the script executable
+  explanation:
+    fr: On l'appelle « shebang ». Le droit x reste nécessaire (chmod +x).
+    en: It is called a "shebang". The x right is still needed (chmod +x).
+- level: bac+2
+  type: qcm
+  text:
+    fr: Que fait « alias ll='ls -l' » ?
+    en: What does "alias ll='ls -l'" do?
+  choices:
+  - text:
+      fr: Il crée le raccourci ll pour ls -l dans le shell courant
+      en: It creates the shortcut ll for ls -l in the current shell
+    correct: true
+  - text:
+      fr: Il renomme la commande ls
+      en: It renames the ls command
+  - text:
+      fr: Il crée un fichier ll
+      en: It creates a file ll
+  - text:
+      fr: Il installe ll
+      en: It installs ll
+  explanation:
+    fr: Pour le garder, l'écrire dans ~/.bashrc.
+    en: To keep it, write it in ~/.bashrc.
+- level: bac+2
+  type: qcm
+  text:
+    fr: Que fait « export EDITOR=nano » ?
+    en: What does "export EDITOR=nano" do?
+  choices:
+  - text:
+      fr: Il définit la variable et la transmet aux programmes lancés ensuite
+      en: It sets the variable and passes it to programs started afterwards
+    correct: true
+  - text:
+      fr: Il installe nano
+      en: It installs nano
+  - text:
+      fr: Il exporte un fichier
+      en: It exports a file
+  - text:
+      fr: Il change l'éditeur de tous les utilisateurs
+      en: It changes every user's editor
+  explanation:
+    fr: Sans export, la variable reste propre au shell courant.
+    en: Without export, the variable stays local to the current shell.
+- level: bac+2
+  type: qcm
+  text:
+    fr: Que fait « diff ancien.conf nouveau.conf » ?
+    en: What does "diff old.conf new.conf" do?
+  choices:
+  - text:
+      fr: Il affiche les lignes qui diffèrent entre les deux fichiers
+      en: It shows the lines that differ between the two files
+    correct: true
+  - text:
+      fr: Il fusionne les fichiers
+      en: It merges the files
+  - text:
+      fr: Il remplace l'ancien par le nouveau
+      en: It replaces the old with the new
+  - text:
+      fr: Il compare leurs tailles
+      en: It compares their sizes
+  explanation:
+    fr: diff -u donne un format plus lisible, celui des correctifs (patch).
+    en: diff -u gives a more readable format, the patch format.
+- level: bac+2
+  type: qcm
+  text:
+    fr: Dans une expression régulière, que signifie « $ » ?
+    en: In a regular expression, what does "$" mean?
+  choices:
+  - text:
+      fr: La fin de la ligne
+      en: The end of the line
+    correct: true
+  - text:
+      fr: Une variable
+      en: A variable
+  - text:
+      fr: N'importe quel caractère
+      en: Any character
+  - text:
+      fr: Le début de la ligne
+      en: The start of the line
+  explanation:
+    fr: 'grep ''bash$'' /etc/passwd : comptes dont la ligne finit par bash.'
+    en: 'grep ''bash$'' /etc/passwd: accounts whose line ends with bash.'
+- level: bac+2
+  type: qcm
+  text:
+    fr: Dans une expression régulière, que signifie « . » ?
+    en: In a regular expression, what does "." mean?
+  choices:
+  - text:
+      fr: N'importe quel caractère, un seul
+      en: Any single character
+    correct: true
+  - text:
+      fr: Un point uniquement
+      en: A dot only
+  - text:
+      fr: La fin de la ligne
+      en: The end of the line
+  - text:
+      fr: Rien
+      en: Nothing
+  explanation:
+    fr: 'Pour un vrai point : \. ; « .* » = n''importe quelle suite.'
+    en: 'For a literal dot: \. ; ".*" = any sequence.'
+- level: bac+2
+  type: qcm
+  text:
+    fr: Que fait « head -n 5 fichier | tail -n 1 » ?
+    en: What does "head -n 5 file | tail -n 1" do?
+  choices:
+  - text:
+      fr: Il affiche la 5e ligne
+      en: It prints the 5th line
+    correct: true
+  - text:
+      fr: Il affiche les 5 dernières lignes
+      en: It prints the last 5 lines
+  - text:
+      fr: Il affiche les lignes 1 et 5
+      en: It prints lines 1 and 5
+  - text:
+      fr: Il affiche 6 lignes
+      en: It prints 6 lines
+  explanation:
+    fr: sed -n 5p fichier fait de même.
+    en: sed -n 5p file does the same.
+- level: bac+2
+  type: free
+  text:
+    fr: Quelle variable contient la liste des dossiers où le shell cherche les commandes ?
+    en: Which variable holds the list of directories where the shell looks for commands?
+  answer: PATH
+  hints:
+  - fr: Le mot anglais pour « chemin », en majuscules.
+    en: The word for "route", in capitals.
+  explanation:
+    fr: 'Dossiers séparés par « : ». echo $PATH l''affiche.'
+    en: Directories separated by ":". echo $PATH shows it.
+- level: bac+3
+  type: qcm
+  text:
+    fr: 'Que fait « awk -F: ''{print $1}'' /etc/passwd » ?'
+    en: 'What does "awk -F: ''{print $1}'' /etc/passwd" do?'
+  choices:
+  - text:
+      fr: Il affiche le premier champ de chaque ligne (les noms de comptes)
+      en: It prints each line's first field (account names)
+    correct: true
+  - text:
+      fr: Il affiche la première ligne
+      en: It prints the first line
+  - text:
+      fr: Il compte les comptes
+      en: It counts accounts
+  - text:
+      fr: Il modifie /etc/passwd
+      en: It edits /etc/passwd
+  hints:
+  - fr: $1 = champ 1.
+    en: $1 = field 1.
+  explanation:
+    fr: -F fixe le séparateur ; $NF = dernier champ.
+    en: -F sets the separator; $NF = last field.
+- level: bac+3
+  type: qcm
+  text:
+    fr: Que contient fichiers après « fichiers=$(ls /etc) » ?
+    en: What does fichiers hold after "fichiers=$(ls /etc)"?
+  choices:
+  - text:
+      fr: La sortie de ls /etc
+      en: The output of ls /etc
+    correct: true
+  - text:
+      fr: Le texte « ls /etc »
+      en: The text "ls /etc"
+  - text:
+      fr: Le code de retour de ls
+      en: ls's exit code
+  - text:
+      fr: Rien
+      en: Nothing
+  explanation:
+    fr: $( ) remplace la commande par ce qu'elle affiche. Les accents graves `…` sont l'ancienne forme.
+    en: $( ) replaces the command with its output. Backticks `…` are the old form.
+- level: bac+3
+  type: free
+  text:
+    fr: Qu'affiche « echo $((7 * 6)) » ?
+    en: What does "echo $((7 * 6))" print?
+  answer: '42'
+  hints:
+  - fr: Calcul simple.
+    en: Simple multiplication.
+  explanation:
+    fr: $(( )) fait de l'arithmétique entière.
+    en: $(( )) does integer arithmetic.
+- level: bac+3
+  type: qcm
+  text:
+    fr: Quelle boucle traite chaque fichier .log du dossier ?
+    en: Which loop handles each .log file in the directory?
+  choices:
+  - text: for f in *.log; do echo "$f"; done
+    correct: true
+  - text: for f = *.log { echo $f }
+  - text: foreach *.log echo
+  - text: while *.log; do echo; done
+  explanation:
+    fr: 'Toujours "$f" entre guillemets : un nom peut contenir des espaces.'
+    en: 'Always "$f" in quotes: a name may contain spaces.'
+- level: bac+3
+  type: qcm
+  text:
+    fr: Que teste « [ -f /etc/hosts ] » ?
+    en: What does "[ -f /etc/hosts ]" test?
+  choices:
+  - text:
+      fr: Que /etc/hosts existe et est un fichier ordinaire
+      en: That /etc/hosts exists and is a regular file
+    correct: true
+  - text:
+      fr: Que le fichier est vide
+      en: That the file is empty
+  - text:
+      fr: Que le fichier est exécutable
+      en: That the file is executable
+  - text:
+      fr: Que c'est un dossier
+      en: That it is a directory
+  explanation:
+    fr: -d dossier, -e existe, -s non vide, -x exécutable.
+    en: -d directory, -e exists, -s non-empty, -x executable.
+- level: bac+3
+  type: qcm
+  text:
+    fr: Dans un script, que contiennent $1 et $# ?
+    en: In a script, what do $1 and $# hold?
+  choices:
+  - text:
+      fr: Le premier argument, et le nombre d'arguments
+      en: The first argument, and the number of arguments
+    correct: true
+  - text:
+      fr: Le PID, et le nom du script
+      en: The PID, and the script's name
+  - text:
+      fr: La première ligne, et le nombre de lignes
+      en: The first line, and the number of lines
+  - text:
+      fr: Le code de retour, et l'utilisateur
+      en: The exit code, and the user
+  explanation:
+    fr: $0 = nom du script.
+    en: $0 = script name.
+- level: bac+3
+  type: qcm
+  text:
+    fr: Quel fichier est lu à chaque ouverture d'un shell bash interactif ?
+    en: Which file is read each time an interactive bash shell opens?
+  choices:
+  - text: ~/.bashrc
+    correct: true
+  - text: /etc/passwd
+  - text: ~/.history
+  - text: /etc/shells
+  explanation:
+    fr: ~/.bash_profile sert aux shells de connexion ; il lit souvent ~/.bashrc.
+    en: ~/.bash_profile is for login shells; it often reads ~/.bashrc.
+- level: bac+3
+  type: qcm
+  text:
+    fr: 'Que fait ce bloc ?
+
+      cat <<EOF > info.txt
+
+      Bonjour
+
+      EOF'
+    en: 'What does this block do?
+
+      cat <<EOF > info.txt
+
+      Hello
+
+      EOF'
+  choices:
+  - text:
+      fr: Il écrit « Bonjour » dans info.txt (document en ligne)
+      en: It writes "Hello" into info.txt (here-document)
+    correct: true
+  - text:
+      fr: Il lit info.txt jusqu'à EOF
+      en: It reads info.txt until EOF
+  - text:
+      fr: Il affiche une erreur
+      en: It prints an error
+  - text:
+      fr: Il ferme le fichier
+      en: It closes the file
+  explanation:
+    fr: <<'EOF' (entre apostrophes) empêche le remplacement des variables.
+    en: <<'EOF' (quoted) prevents variable expansion.
+- level: bac+3
+  type: free
+  text:
+    fr: Quelle commande écrit sa sortie à la fois à l'écran et dans un fichier ?
+    en: Which command writes its output both to the screen and to a file?
+  answer: tee
+  hints:
+  - fr: Un raccord de plomberie en T.
+    en: A T-shaped plumbing fitting.
+  explanation:
+    fr: cmd | tee sortie.log ; tee -a ajoute. sudo tee sert à écrire dans un fichier protégé.
+    en: cmd | tee out.log; tee -a appends. sudo tee is used to write to a protected file.
+- level: bac+3
+  type: qcm
+  text:
+    fr: Que fait « set -e » en tête d'un script ?
+    en: What does "set -e" at the top of a script do?
+  choices:
+  - text:
+      fr: Le script s'arrête à la première commande qui échoue
+      en: The script stops at the first failing command
+    correct: true
+  - text:
+      fr: Il affiche chaque commande
+      en: It prints each command
+  - text:
+      fr: Il exporte les variables
+      en: It exports variables
+  - text:
+      fr: Il active les couleurs
+      en: It enables colours
+  explanation:
+    fr: Souvent avec -u (variable non définie = erreur) et -o pipefail.
+    en: Often with -u (undefined variable = error) and -o pipefail.
+- level: bac+3
+  type: qcm
+  text:
+    fr: Que fait « sed -i 's/^#Port 22/Port 2222/' sshd_config » ?
+    en: What does "sed -i 's/^#Port 22/Port 2222/' sshd_config" do?
+  choices:
+  - text:
+      fr: Il modifie le fichier sur place
+      en: It edits the file in place
+    correct: true
+  - text:
+      fr: Il affiche le résultat sans toucher au fichier
+      en: It prints the result without touching the file
+  - text:
+      fr: Il ne fait qu'une recherche
+      en: It only searches
+  - text:
+      fr: Il crée un nouveau fichier
+      en: It creates a new file
+  explanation:
+    fr: -i.bak garde une copie de l'original.
+    en: -i.bak keeps a copy of the original.
+- level: bac+3
+  type: qcm
+  text:
+    fr: Que fait « sed -n '10,20p' fichier » ?
+    en: What does "sed -n '10,20p' file" do?
+  choices:
+  - text:
+      fr: Il affiche les lignes 10 à 20
+      en: It prints lines 10 to 20
+    correct: true
+  - text:
+      fr: Il supprime les lignes 10 à 20
+      en: It deletes lines 10 to 20
+  - text:
+      fr: Il compte 10 à 20 mots
+      en: It counts 10 to 20 words
+  - text:
+      fr: Il affiche tout sauf 10 à 20
+      en: It prints all but 10 to 20
+  explanation:
+    fr: -n coupe l'affichage automatique ; p affiche.
+    en: -n turns off automatic printing; p prints.
+- level: bac+3
+  type: qcm
+  text:
+    fr: Que fait « sed '/^$/d' fichier » ?
+    en: What does "sed '/^$/d' file" do?
+  choices:
+  - text:
+      fr: Il retire les lignes vides de l'affichage
+      en: It removes empty lines from the output
+    correct: true
+  - text:
+      fr: Il supprime le fichier
+      en: It deletes the file
+  - text:
+      fr: Il retire la dernière ligne
+      en: It removes the last line
+  - text:
+      fr: Il ajoute des lignes vides
+      en: It adds empty lines
+  explanation:
+    fr: ^$ = ligne vide ; d = supprimer.
+    en: ^$ = empty line; d = delete.
+- level: bac+3
+  type: qcm
+  text:
+    fr: 'Que fait « sort -t: -k3 -n /etc/passwd » ?'
+    en: 'What does "sort -t: -k3 -n /etc/passwd" do?'
+  choices:
+  - text:
+      fr: Il trie par UID (3e champ), numériquement
+      en: It sorts by UID (3rd field), numerically
+    correct: true
+  - text:
+      fr: Il trie les 3 premières lignes
+      en: It sorts the first 3 lines
+  - text:
+      fr: Il trie par nom
+      en: It sorts by name
+  - text:
+      fr: Il garde 3 lignes
+      en: It keeps 3 lines
+  explanation:
+    fr: Sans -n, 1000 serait avant 2 (ordre alphabétique).
+    en: Without -n, 1000 would come before 2 (alphabetical order).
+- level: bac+3
+  type: qcm
+  text:
+    fr: Que fait « grep -E 'erreur|echec' journal » ?
+    en: What does "grep -E 'error|failure' log" do?
+  choices:
+  - text:
+      fr: Il affiche les lignes qui contiennent l'un ou l'autre mot
+      en: It prints lines containing either word
+    correct: true
+  - text:
+      fr: Il cherche le texte exact « erreur|echec »
+      en: It searches the exact text "error|failure"
+  - text:
+      fr: Il exclut ces mots
+      en: It excludes these words
+  - text:
+      fr: Il compte les deux
+      en: It counts both
+  explanation:
+    fr: '-E active les expressions étendues : | + ? ( ) sans antislash.'
+    en: '-E enables extended expressions: | + ? ( ) without backslash.'
+- level: bac+3
+  type: qcm
+  text:
+    fr: Que fait « grep -c ssh /etc/services » ?
+    en: What does "grep -c ssh /etc/services" do?
+  choices:
+  - text:
+      fr: Il affiche le nombre de lignes qui contiennent ssh
+      en: It prints how many lines contain ssh
+    correct: true
+  - text:
+      fr: Il colore ssh
+      en: It colours ssh
+  - text:
+      fr: Il copie les lignes
+      en: It copies the lines
+  - text:
+      fr: Il ne cherche que la casse exacte
+      en: It only matches exact case
+  explanation:
+    fr: Compte des lignes, pas des occurrences.
+    en: Counts lines, not occurrences.
+- level: bac+3
+  type: free
+  text:
+    fr: Quelle commande indique où se trouve le programme lancé par un nom (ex. python3) ?
+    en: Which command tells where the program run by a name (e.g. python3) is?
+  answer: which
+  hints:
+  - fr: Le mot anglais « lequel ».
+    en: The word meaning "which one".
+  explanation:
+    fr: type python3, intégré au shell, signale aussi les alias et fonctions.
+    en: type python3, a shell builtin, also reports aliases and functions.
+- level: bac+3
+  type: qcm
+  text:
+    fr: 'Que fait « read -p ''Nom : '' nom » ?'
+    en: 'What does "read -p ''Name: '' name" do?'
+  choices:
+  - text:
+      fr: 'Il affiche « Nom : » et range la saisie dans $nom'
+      en: It prints "Name:" and stores the input in $name
+    correct: true
+  - text:
+      fr: Il lit un fichier nommé Nom
+      en: It reads a file named Name
+  - text:
+      fr: Il affiche la variable nom
+      en: It prints the name variable
+  - text:
+      fr: Il demande un mot de passe root
+      en: It asks for a root password
+  explanation:
+    fr: -s masque la saisie (mot de passe), -r garde les antislashs.
+    en: -s hides input (password), -r keeps backslashes.
+- level: bac+3
+  type: qcm
+  text:
+    fr: Que fait « if grep -q root /etc/passwd; then echo ok; fi » ?
+    en: What does "if grep -q root /etc/passwd; then echo ok; fi" do?
+  choices:
+  - text:
+      fr: Il affiche ok si root est trouvé, sans afficher les lignes
+      en: It prints ok if root is found, without printing the lines
+    correct: true
+  - text:
+      fr: Il affiche les lignes et ok
+      en: It prints the lines and ok
+  - text:
+      fr: Il quitte si root est trouvé
+      en: It exits if root is found
+  - text:
+      fr: Il demande une confirmation
+      en: It asks for confirmation
+  explanation:
+    fr: if teste le code de retour de la commande ; -q = silencieux.
+    en: if tests the command's exit code; -q = quiet.
+- level: bac+3
+  type: qcm
+  text:
+    fr: Dans une expression régulière étendue, que signifie « + » ?
+    en: In an extended regular expression, what does "+" mean?
+  choices:
+  - text:
+      fr: Une fois ou plus l'élément précédent
+      en: One or more of the previous item
+    correct: true
+  - text:
+      fr: Zéro fois ou plus
+      en: Zero or more times
+  - text:
+      fr: Exactement une fois
+      en: Exactly once
+  - text:
+      fr: Un signe plus littéral
+      en: A literal plus sign
+  explanation:
+    fr: '* = zéro ou plus, ? = zéro ou une fois.'
+    en: '* = zero or more, ? = zero or one.'
+- level: pro
+  type: qcm
+  text:
+    fr: Que fait « set -o pipefail » ?
+    en: What does "set -o pipefail" do?
+  choices:
+  - text:
+      fr: Un tube échoue si l'une de ses commandes échoue
+      en: A pipeline fails if any of its commands fails
+    correct: true
+  - text:
+      fr: Les tubes sont interdits
+      en: Pipes are forbidden
+  - text:
+      fr: Les erreurs vont dans un fichier
+      en: Errors go to a file
+  - text:
+      fr: Il ralentit les tubes
+      en: It slows pipes down
+  hints:
+  - fr: Il s'agit du code de retour d'un tube.
+    en: It is about a pipeline's exit code.
+  explanation:
+    fr: 'Sans lui, seul le code de la dernière commande compte : « false | true » réussit.'
+    en: 'Without it, only the last command''s code counts: "false | true" succeeds.'
+- level: pro
+  type: qcm
+  text:
+    fr: Pourquoi écrire "$@" plutôt que $* pour transmettre les arguments ?
+    en: Why write "$@" rather than $* to pass arguments on?
+  choices:
+  - text:
+      fr: Chaque argument reste séparé, même s'il contient des espaces
+      en: Each argument stays separate, even with spaces
+    correct: true
+  - text:
+      fr: C'est plus court
+      en: It is shorter
+  - text:
+      fr: $* n'existe pas
+      en: $* does not exist
+  - text:
+      fr: '"$@" ajoute le nom du script'
+      en: '"$@" adds the script name'
+  explanation:
+    fr: « mon fichier.txt » reste un seul argument.
+    en: '"my file.txt" stays one argument.'
+- level: pro
+  type: qcm
+  text:
+    fr: Que vaut « ${PORT:-8080} » si PORT n'est pas définie ?
+    en: What is "${PORT:-8080}" if PORT is not set?
+  choices:
+  - text: '8080'
+    correct: true
+  - text:
+      fr: Une chaîne vide
+      en: An empty string
+  - text:
+      fr: Une erreur
+      en: An error
+  - text: PORT
+  explanation:
+    fr: Valeur par défaut sans modifier la variable ; ${PORT:=8080} l'affecte aussi.
+    en: Default value without changing the variable; ${PORT:=8080} also assigns it.
+- level: pro
+  type: qcm
+  text:
+    fr: Avec f=rapport.txt, qu'affiche « echo ${f%.txt}.pdf » ?
+    en: With f=report.txt, what does "echo ${f%.txt}.pdf" print?
+  choices:
+  - text:
+      fr: rapport.pdf
+      en: report.pdf
+    correct: true
+  - text:
+      fr: rapport.txt.pdf
+      en: report.txt.pdf
+  - text: .pdf
+  - text:
+      fr: rapport
+      en: report
+  explanation:
+    fr: '% retire le motif à la fin ; # le retire au début.'
+    en: '% strips the pattern at the end; # strips it at the start.'
+- level: pro
+  type: free
+  text:
+    fr: Quelle commande crée un fichier temporaire au nom imprévisible et affiche son chemin ?
+    en: Which command creates a temp file with an unpredictable name and prints its path?
+  answer: mktemp
+  explanation:
+    fr: tmp=$(mktemp) ; mktemp -d pour un dossier. Évite les noms devinables dans /tmp.
+    en: tmp=$(mktemp); mktemp -d for a directory. Avoids guessable names in /tmp.
+- level: pro
+  type: qcm
+  text:
+    fr: Quelle boucle lit un fichier ligne par ligne sans altérer les lignes ?
+    en: Which loop reads a file line by line without altering lines?
+  choices:
+  - text:
+      fr: while IFS= read -r ligne; do …; done < fichier
+      en: while IFS= read -r line; do …; done < file
+    correct: true
+  - text:
+      fr: for ligne in $(cat fichier)
+      en: for line in $(cat file)
+  - text:
+      fr: cat fichier | for ligne
+      en: cat file | for line
+  - text:
+      fr: read fichier
+      en: read file
+  explanation:
+    fr: for … $(cat) coupe aux espaces ; IFS= garde les espaces de bord, -r les antislashs.
+    en: for … $(cat) splits on spaces; IFS= keeps edge spaces, -r backslashes.
+- level: pro
+  type: free
+  text:
+    fr: Quel outil analyse un script shell et signale les erreurs courantes ?
+    en: Which tool analyses a shell script and flags common mistakes?
+  answer: shellcheck
+  explanation:
+    fr: Guillemets oubliés, variables non utilisées, pièges de portabilité…
+    en: Missing quotes, unused variables, portability traps…
+- level: pro
+  type: qcm
+  text:
+    fr: Que fait Ctrl+R dans bash ?
+    en: What does Ctrl+R do in bash?
+  choices:
+  - text:
+      fr: Il cherche dans l'historique au fil de la frappe
+      en: It searches the history as you type
+    correct: true
+  - text:
+      fr: Il relance la dernière commande
+      en: It reruns the last command
+  - text:
+      fr: Il recharge .bashrc
+      en: It reloads .bashrc
+  - text:
+      fr: Il redémarre le terminal
+      en: It restarts the terminal
+  explanation:
+    fr: Ctrl+R à nouveau passe au résultat précédent.
+    en: Ctrl+R again moves to the previous match.
+- level: pro
+  type: qcm
+  text:
+    fr: Que fait « sudo !! » ?
+    en: What does "sudo !!" do?
+  choices:
+  - text:
+      fr: Il relance la commande précédente avec sudo
+      en: It reruns the previous command with sudo
+    correct: true
+  - text:
+      fr: Il donne root pour toujours
+      en: It gives root forever
+  - text:
+      fr: Il annule sudo
+      en: It cancels sudo
+  - text:
+      fr: Il affiche les droits sudo
+      en: It shows sudo rights
+  explanation:
+    fr: '!! = dernière commande ; !$ = dernier argument.'
+    en: '!! = last command; !$ = last argument.'
+- level: pro
+  type: qcm
+  text:
+    fr: Que fait « jq '.name' info.json » ?
+    en: What does "jq '.name' info.json" do?
+  choices:
+  - text:
+      fr: Il extrait le champ name d'un document JSON
+      en: It extracts the name field from a JSON document
+    correct: true
+  - text:
+      fr: Il valide un fichier Java
+      en: It validates a Java file
+  - text:
+      fr: Il convertit en YAML
+      en: It converts to YAML
+  - text:
+      fr: Il compresse le JSON
+      en: It compresses JSON
+  explanation:
+    fr: -r enlève les guillemets du résultat.
+    en: -r removes quotes from the result.
+- level: pro
+  type: qcm
+  text:
+    fr: Pourquoi « n=0; cat f | while read l; do n=$((n+1)); done; echo $n » affiche-t-il 0 ?
+    en: Why does "n=0; cat f | while read l; do n=$((n+1)); done; echo $n" print 0?
+  choices:
+  - text:
+      fr: 'La boucle tourne dans un sous-shell : ses variables sont perdues'
+      en: 'The loop runs in a subshell: its variables are lost'
+    correct: true
+  - text:
+      fr: read ne lit rien
+      en: read reads nothing
+  - text:
+      fr: $(( )) ne marche pas en boucle
+      en: $(( )) does not work in loops
+  - text:
+      fr: cat vide le fichier
+      en: cat empties the file
+  explanation:
+    fr: 'Solution : done < f, sans tube.'
+    en: 'Fix: done < f, without a pipe.'
+- level: pro
+  type: qcm
+  text:
+    fr: Quel avantage [[ ]] a-t-il sur [ ] dans bash ?
+    en: What advantage does [[ ]] have over [ ] in bash?
+  choices:
+  - text:
+      fr: Pas de découpage des variables, et motifs ou regex (=~) permis
+      en: No word splitting of variables, and patterns or regex (=~) allowed
+    correct: true
+  - text:
+      fr: Il est plus portable
+      en: It is more portable
+  - text:
+      fr: Il est plus rapide de 10 fois
+      en: It is 10 times faster
+  - text:
+      fr: Aucun
+      en: None
+  explanation:
+    fr: '[[ ]] est propre à bash et zsh, pas au sh POSIX.'
+    en: '[[ ]] is specific to bash and zsh, not POSIX sh.'
+- level: pro
+  type: qcm
+  text:
+    fr: Pourquoi préférer printf à echo dans un script ?
+    en: Why prefer printf to echo in a script?
+  choices:
+  - text:
+      fr: Son comportement est le même partout et il gère le format
+      en: It behaves the same everywhere and handles formatting
+    correct: true
+  - text:
+      fr: Il est plus court
+      en: It is shorter
+  - text:
+      fr: echo est obsolète
+      en: echo is obsolete
+  - text:
+      fr: printf écrit dans un fichier
+      en: printf writes to a file
+  explanation:
+    fr: echo -e ou -n varie selon les shells.
+    en: echo -e or -n varies between shells.
+- level: pro
+  type: qcm
+  text:
+    fr: Sur « <a><b> », que trouve « grep -o '<.*>' » ?
+    en: On "<a><b>", what does "grep -o '<.*>'" match?
+  choices:
+  - text:
+      fr: <a><b> en entier
+      en: <a><b> as a whole
+    correct: true
+  - text:
+      fr: <a> seulement
+      en: <a> only
+  - text:
+      fr: <a> puis <b>
+      en: <a> then <b>
+  - text:
+      fr: Rien
+      en: Nothing
+  explanation:
+    fr: '.* est gourmand : il prend le plus long possible. « <[^>]*> » s''arrête au premier >.'
+    en: '.* is greedy: it takes the longest possible. "<[^>]*>" stops at the first >.'
+- level: pro
+  type: free
+  text:
+    fr: Quel code de retour indique « commande introuvable » ?
+    en: Which exit code means "command not found"?
+  answer: '127'
+  explanation:
+    fr: 126 = trouvée mais pas exécutable.
+    en: 126 = found but not executable.
+- level: pro
+  type: qcm
+  text:
+    fr: Que fait « exec > >(tee -a script.log) 2>&1 » en tête d'un script ?
+    en: What does "exec > >(tee -a script.log) 2>&1" do at the top of a script?
+  choices:
+  - text:
+      fr: Toute la suite est affichée et ajoutée à script.log
+      en: Everything after is shown and appended to script.log
+    correct: true
+  - text:
+      fr: Il remplace le script par tee
+      en: It replaces the script with tee
+  - text:
+      fr: Il exécute le journal
+      en: It runs the log
+  - text:
+      fr: Il masque les erreurs
+      en: It hides errors
+  explanation:
+    fr: exec sans commande redirige le shell courant lui-même.
+    en: exec without a command redirects the current shell itself.
+- level: pro
+  type: qcm
+  text:
+    fr: Que fait « diff <(sort a) <(sort b) » ?
+    en: What does "diff <(sort a) <(sort b)" do?
+  choices:
+  - text:
+      fr: Il compare les deux fichiers triés, sans fichier intermédiaire
+      en: It compares both sorted files, with no temp file
+    correct: true
+  - text:
+      fr: Il trie et écrase a et b
+      en: It sorts and overwrites a and b
+  - text:
+      fr: Il redirige vers a et b
+      en: It redirects into a and b
+  - text:
+      fr: C'est une erreur de syntaxe
+      en: It is a syntax error
+  explanation:
+    fr: 'Substitution de processus : <( ) devient un chemin /dev/fd/N.'
+    en: 'Process substitution: <( ) becomes a /dev/fd/N path.'
+- level: pro
+  type: qcm
+  text:
+    fr: Avec v=bonjour, qu'affiche « echo ${#v} » ?
+    en: With v=hello, what does "echo ${#v}" print?
+  choices:
+  - text:
+      fr: 7, la longueur de la chaîne
+      en: 5, the string's length
+    correct: true
+  - text:
+      fr: bonjour
+      en: hello
+  - text: '1'
+  - text:
+      fr: '#bonjour'
+      en: '#hello'
+  explanation:
+    fr: ${#tableau[@]} donne le nombre d'éléments d'un tableau.
+    en: ${#array[@]} gives the number of items in an array.
+- level: pro
+  type: qcm
+  text:
+    fr: Dans une fonction bash, à quoi sert local ?
+    en: In a bash function, what is local for?
+  choices:
+  - text:
+      fr: À limiter une variable à la fonction
+      en: Limiting a variable to the function
+    correct: true
+  - text:
+      fr: À cacher la fonction
+      en: Hiding the function
+  - text:
+      fr: À exécuter localement
+      en: Running locally
+  - text:
+      fr: À lire un fichier local
+      en: Reading a local file
+  explanation:
+    fr: Sans local, la variable écrase celle du même nom dans le script.
+    en: Without local, the variable overwrites the one of the same name in the script.
+- level: pro
+  type: qcm
+  text:
+    fr: Que fait « set -x » ?
+    en: What does "set -x" do?
+  choices:
+  - text:
+      fr: Il affiche chaque commande avant de l'exécuter
+      en: It prints each command before running it
+    correct: true
+  - text:
+      fr: Il quitte à la première erreur
+      en: It exits on the first error
+  - text:
+      fr: Il rend le script exécutable
+      en: It makes the script executable
+  - text:
+      fr: Il exporte tout
+      en: It exports everything
+  explanation:
+    fr: Idéal pour déboguer ; set +x l'arrête. bash -x script.sh le fait aussi.
+    en: Ideal for debugging; set +x stops it. bash -x script.sh does it too.
+- level: expert
+  type: qcm
+  text:
+    fr: Que vaut $'a\tb' en bash ?
+    en: What is $'a\tb' in bash?
+  choices:
+  - text:
+      fr: a, une tabulation, b
+      en: a, a tab, b
+    correct: true
+  - text:
+      fr: Le texte a\tb
+      en: The text a\tb
+  - text:
+      fr: La variable a
+      en: The variable a
+  - text:
+      fr: Une erreur
+      en: An error
+  explanation:
+    fr: $'…' interprète \t, \n, \x41…
+    en: $'…' interprets \t, \n, \x41…
+- level: expert
+  type: qcm
+  text:
+    fr: Que fait « awk 'END{print NR}' f » ?
+    en: What does "awk 'END{print NR}' f" do?
+  choices:
+  - text:
+      fr: Affiche le nombre de lignes de f
+      en: Prints the number of lines in f
+    correct: true
+  - text:
+      fr: Affiche la dernière ligne
+      en: Prints the last line
+  - text:
+      fr: Affiche « NR »
+      en: Prints "NR"
+  - text:
+      fr: Ne fait rien
+      en: Does nothing
+  explanation:
+    fr: NR = numéro de l'enregistrement courant ; à END, c'est le total.
+    en: NR = current record number; at END, it is the total.
+- level: expert
+  type: qcm
+  text:
+    fr: Pourquoi « LC_ALL=C sort » ?
+    en: Why "LC_ALL=C sort"?
+  choices:
+  - text:
+      fr: Tri octet par octet, rapide et identique partout
+      en: Byte-wise sort, fast and identical everywhere
+    correct: true
+  - text:
+      fr: Tri en anglais
+      en: English sort
+  - text:
+      fr: Tri des chiffres seulement
+      en: Digits only
+  - text:
+      fr: Tri inversé
+      en: Reverse sort
+  explanation:
+    fr: La langue change l'ordre (majuscules, accents) et la vitesse.
+    en: The locale changes order (case, accents) and speed.
+- level: expert
+  type: free
+  text:
+    fr: Quelle variable contient le PID du shell courant ?
+    en: Which variable holds the current shell's PID?
+  answer: $$
+  explanation:
+    fr: $! donne celui de la dernière tâche en arrière-plan.
+    en: $! gives the last background job's one.
+- level: expert
+  type: qcm
+  text:
+    fr: Effet de « xargs -P 4 -n 1 » ?
+    en: Effect of "xargs -P 4 -n 1"?
+  choices:
+  - text:
+      fr: Jusqu'à 4 commandes en parallèle, un argument chacune
+      en: Up to 4 commands in parallel, one argument each
+    correct: true
+  - text:
+      fr: 4 arguments par commande
+      en: 4 arguments per command
+  - text:
+      fr: 4 essais par commande
+      en: 4 tries per command
+  - text:
+      fr: Pause de 4 s
+      en: 4 s pause
+  explanation:
+    fr: Utile pour compresser ou télécharger en parallèle.
+    en: Useful to compress or download in parallel.
+- level: expert
+  type: qcm
+  text:
+    fr: Pourquoi « IFS=$'\n' » avant une boucle for ?
+    en: Why "IFS=$'\n'" before a for loop?
+  choices:
+  - text:
+      fr: Découper sur les retours à la ligne seulement
+      en: Split on newlines only
+    correct: true
+  - text:
+      fr: Interdire les fichiers
+      en: Forbid files
+  - text:
+      fr: Ajouter un retour à la ligne
+      en: Add a newline
+  - text:
+      fr: Désactiver les jokers
+      en: Disable globbing
+  explanation:
+    fr: Par défaut IFS = espace, tabulation, retour à la ligne.
+    en: Default IFS = space, tab, newline.
+- level: expert
+  type: qcm
+  text:
+    fr: Pourquoi « rm -rf "$DIR/" » est-il dangereux sans set -u ?
+    en: Why is "rm -rf "$DIR/"" dangerous without set -u?
+  choices:
+  - text:
+      fr: DIR vide donne rm -rf /
+      en: Empty DIR gives rm -rf /
+    correct: true
+  - text:
+      fr: Les guillemets sont refusés
+      en: Quotes are refused
+  - text:
+      fr: rm ignore les dossiers
+      en: rm ignores directories
+  - text:
+      fr: Aucun danger
+      en: No danger
+  explanation:
+    fr: 'Écrire "${DIR:?}" : le script s''arrête si DIR est vide.'
+    en: 'Write "${DIR:?}": the script stops if DIR is empty.'
+- level: expert
+  type: qcm
+  text:
+    fr: Que fait « shopt -s nullglob » ?
+    en: What does "shopt -s nullglob" do?
+  choices:
+  - text:
+      fr: Un joker sans correspondance devient vide
+      en: A glob with no match becomes empty
+    correct: true
+  - text:
+      fr: Désactive les jokers
+      en: Disables globbing
+  - text:
+      fr: Inclut les fichiers cachés
+      en: Includes hidden files
+  - text:
+      fr: Rend les jokers récursifs
+      en: Makes globs recursive
+  explanation:
+    fr: Sinon « *.log » reste tel quel s'il n'y a aucun fichier.
+    en: Otherwise "*.log" stays as is when no file exists.
+- level: expert
+  type: qcm
+  text:
+    fr: Que fait « declare -A ages » ?
+    en: What does "declare -A ages" do?
+  choices:
+  - text:
+      fr: Crée un tableau associatif (clé → valeur)
+      en: Creates an associative array (key → value)
+    correct: true
+  - text:
+      fr: Crée une variable en lecture seule
+      en: Creates a read-only variable
+  - text:
+      fr: Exporte ages
+      en: Exports ages
+  - text:
+      fr: Crée un alias
+      en: Creates an alias
+  explanation:
+    fr: ages[alice]=30 ; ${!ages[@]} liste les clés.
+    en: ages[alice]=30; ${!ages[@]} lists the keys.
+- level: expert
+  type: qcm
+  text:
+    fr: Que fait « sed -E 's/([0-9]+)-([0-9]+)/\2-\1/' » ?
+    en: What does "sed -E 's/([0-9]+)-([0-9]+)/\2-\1/'" do?
+  choices:
+  - text:
+      fr: Il inverse deux nombres séparés par un tiret
+      en: It swaps two numbers separated by a dash
+    correct: true
+  - text:
+      fr: Il soustrait les nombres
+      en: It subtracts the numbers
+  - text:
+      fr: Il supprime les nombres
+      en: It deletes the numbers
+  - text:
+      fr: Il double les nombres
+      en: It doubles the numbers
+  explanation:
+    fr: \1 et \2 renvoient aux groupes entre parenthèses.
+    en: \1 and \2 refer to the parenthesised groups.
+- level: expert
+  type: qcm
+  text:
+    fr: Que trouve « grep -P '\d+(?= ms)' » ?
+    en: What does "grep -P '\d+(?= ms)'" match?
+  choices:
+  - text:
+      fr: Un nombre suivi de « ms », sans inclure « ms »
+      en: A number followed by "ms", excluding "ms"
+    correct: true
+  - text:
+      fr: Le texte « ms »
+      en: The text "ms"
+  - text:
+      fr: Toute ligne avec un d
+      en: Any line with a d
+  - text:
+      fr: 'Rien : syntaxe invalide'
+      en: 'Nothing: invalid syntax'
+  explanation:
+    fr: -P = regex Perl ; (?= ) = condition sur la suite.
+    en: -P = Perl regex; (?= ) = lookahead.
+- level: expert
+  type: qcm
+  text:
+    fr: Que fait « awk '!vu[$0]++' f » ?
+    en: What does "awk '!seen[$0]++' f" do?
+  choices:
+  - text:
+      fr: Retire les doublons en gardant l'ordre
+      en: Removes duplicates keeping order
+    correct: true
+  - text:
+      fr: Compte les lignes
+      en: Counts lines
+  - text:
+      fr: Inverse les lignes
+      en: Reverses lines
+  - text:
+      fr: Garde les doublons seulement
+      en: Keeps duplicates only
+  explanation:
+    fr: Contrairement à sort -u, l'ordre d'origine est conservé.
+    en: Unlike sort -u, the original order is kept.
+- level: expert
+  type: free
+  text:
+    fr: Quel code de retour donne une commande interrompue par Ctrl+C ?
+    en: Which exit code does a command interrupted by Ctrl+C give?
+  answer: '130'
+  explanation:
+    fr: 128 + 2 (SIGINT).
+    en: 128 + 2 (SIGINT, the interrupt signal).
+- level: expert
+  type: qcm
+  text:
+    fr: Pourquoi « eval » est-il risqué dans un script ?
+    en: Why is "eval" risky in a script?
+  choices:
+  - text:
+      fr: 'Il exécute du texte : une donnée piégée devient du code'
+      en: 'It runs text: a crafted input becomes code'
+    correct: true
+  - text:
+      fr: Il est lent
+      en: It is slow
+  - text:
+      fr: Il efface les variables
+      en: It erases variables
+  - text:
+      fr: Il est obsolète
+      en: It is obsolete
+  explanation:
+    fr: Préférer les tableaux et "$@" pour construire des commandes.
+    en: Prefer arrays and "$@" to build commands.
+- level: expert
+  type: qcm
+  text:
+    fr: Que fait « readarray -t lignes < f » ?
+    en: What does "readarray -t lines < f" do?
+  choices:
+  - text:
+      fr: Range chaque ligne de f dans un tableau
+      en: Stores each line of f in an array
+    correct: true
+  - text:
+      fr: Lit f en binaire
+      en: Reads f in binary
+  - text:
+      fr: Affiche f
+      en: Prints f
+  - text:
+      fr: Trie f
+      en: Sorts f
+  explanation:
+    fr: -t retire le retour à la ligne final de chaque élément.
+    en: -t strips each element's trailing newline.
+- level: expert
+  type: qcm
+  text:
+    fr: Que vaut « ${v//a/b} » avec v=banana ?
+    en: What is "${v//a/b}" with v=banana?
+  choices:
+  - text: bbnbnb
+    correct: true
+  - text: bbnana
+  - text: banana
+  - text: nn
+  explanation:
+    fr: // remplace toutes les occurrences ; / seulement la première.
+    en: // replaces every match; / only the first.
+- level: expert
+  type: qcm
+  text:
+    fr: 'Que fait « column -t -s: » ?'
+    en: What does "column -t -s:" do?
+  choices:
+  - text:
+      fr: 'Aligne en colonnes des champs séparés par :'
+      en: Aligns :-separated fields into columns
+    correct: true
+  - text:
+      fr: Compte les colonnes
+      en: Counts columns
+  - text:
+      fr: 'Supprime les :'
+      en: 'Removes the :'
+  - text:
+      fr: Trie par colonne
+      en: Sorts by column
+  explanation:
+    fr: 'Exemple : column -t -s: /etc/passwd.'
+    en: 'Example: column -t -s: /etc/passwd.'
+- level: expert
+  type: qcm
+  text:
+    fr: Que fait « wait » dans un script ?
+    en: What does "wait" do in a script?
+  choices:
+  - text:
+      fr: Attend la fin des tâches en arrière-plan
+      en: Waits for background jobs to finish
+    correct: true
+  - text:
+      fr: Fait une pause d'une seconde
+      en: Pauses one second
+  - text:
+      fr: Attend une saisie
+      en: Waits for input
+  - text:
+      fr: Attend le réseau
+      en: Waits for the network
+  explanation:
+    fr: wait $pid renvoie le code de retour de cette tâche.
+    en: wait $pid returns that job's exit code.
+- level: expert
+  type: qcm
+  text:
+    fr: Pourquoi « cmd | grep -q x » peut-il faire échouer cmd avec set -o pipefail ?
+    en: Why can "cmd | grep -q x" make cmd fail with set -o pipefail?
+  choices:
+  - text:
+      fr: grep -q s'arrête tôt, cmd reçoit SIGPIPE
+      en: grep -q exits early, cmd gets SIGPIPE
+    correct: true
+  - text:
+      fr: grep -q est lent
+      en: grep -q is slow
+  - text:
+      fr: cmd écrit trop peu
+      en: cmd writes too little
+  - text:
+      fr: Ce n'est jamais le cas
+      en: It never happens
+  explanation:
+    fr: cmd finit avec le code 141 (128 + 13).
+    en: cmd ends with code 141 (128 + 13).
+- level: expert
+  type: qcm
+  text:
+    fr: Que fait « printf '%q\n' "$var" » ?
+    en: What does "printf '%q\n' "$var"" do?
+  choices:
+  - text:
+      fr: Affiche var protégée pour être réutilisée dans le shell
+      en: Prints var escaped for reuse in the shell
+    correct: true
+  - text:
+      fr: Affiche var entre guillemets doubles
+      en: Prints var in double quotes
+  - text:
+      fr: Affiche la longueur
+      en: Prints the length
+  - text:
+      fr: Chiffre var
+      en: Encrypts var
+  explanation:
+    fr: Pratique pour journaliser une commande sans ambiguïté.
+    en: Handy to log a command unambiguously.

@@ -1,4 +1,3 @@
-<p><a href="/">Console admin</a></p>
 <h1>Niveaux</h1>
 <% if (it.errors.length > 0) { %>
 <ul role="alert"><% for (const error of it.errors) { %><li><%= error %></li><% } %></ul>

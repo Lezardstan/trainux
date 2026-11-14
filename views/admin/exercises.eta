@@ -1,6 +1,5 @@
-<p><a href="/">Console admin</a></p>
 <h1>Exercices</h1>
-<p>Exercices du terminal simulé (Test live). <a href="/exercises/new">Nouvel exercice</a> · <a href="/exercises/import">Import et export</a></p>
+<p>Exercices du terminal simulé (mode Shell). <a href="/exercises/new">Nouvel exercice</a> · <a href="/exercises/import">Import et export</a></p>
 <h2>Nombre d'exercices</h2>
 <table>
   <thead>

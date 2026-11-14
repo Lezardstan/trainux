@@ -1,0 +1,1833 @@
+# Questions de départ : Paquets et stockage (100 questions, 20 par niveau).
+# Chargées une seule fois, au premier démarrage de trainux-admin qui trouve ce fichier.
+# Ensuite, l'admin peut les modifier ou les supprimer dans la console : elles ne reviennent pas.
+# Format : celui de l'import de la console (voir examples/import.yaml).
+category:
+  slug: stockage
+questions:
+- level: bac
+  type: free
+  text:
+    fr: Quel est le gestionnaire de paquets de Rocky Linux ?
+    en: What is Rocky Linux's package manager?
+  answer: dnf
+  hints:
+  - fr: Trois lettres, successeur de yum.
+    en: Three letters, successor of yum.
+  explanation:
+    fr: dnf installe, met à jour et supprime les logiciels en gérant leurs dépendances.
+    en: dnf installs, updates and removes software while handling dependencies.
+- level: bac
+  type: qcm
+  text:
+    fr: Quelle commande installe le paquet htop ?
+    en: Which command installs the htop package?
+  choices:
+  - text: sudo dnf install htop
+    correct: true
+  - text: sudo dnf get htop
+  - text: sudo apt install htop
+  - text: sudo htop --install
+  explanation:
+    fr: apt est l'outil de Debian et Ubuntu, pas de Rocky.
+    en: apt is the Debian and Ubuntu tool, not Rocky's.
+- level: bac
+  type: qcm
+  text:
+    fr: Quelle commande supprime un paquet installé ?
+    en: Which command removes an installed package?
+  choices:
+  - text: sudo dnf remove htop
+    correct: true
+  - text: sudo dnf delete-all htop
+  - text: sudo rm htop
+  - text: sudo dnf erase-now htop
+  explanation:
+    fr: dnf retire aussi les dépendances devenues inutiles.
+    en: dnf also removes dependencies that are no longer needed.
+- level: bac
+  type: qcm
+  text:
+    fr: Quelle commande met à jour tous les paquets du système ?
+    en: Which command updates every package on the system?
+  choices:
+  - text: sudo dnf upgrade
+    correct: true
+  - text: sudo dnf refresh
+  - text: sudo dnf install all
+  - text: sudo update
+  explanation:
+    fr: dnf update est un synonyme. À faire régulièrement pour les correctifs de sécurité.
+    en: dnf update is a synonym. Do it regularly for security fixes.
+- level: bac
+  type: qcm
+  text:
+    fr: Comment chercher un paquet dont le nom ou la description contient « editor » ?
+    en: How do you look for a package whose name or description contains "editor"?
+  choices:
+  - text: dnf search editor
+    correct: true
+  - text: dnf find editor
+  - text: dnf grep editor
+  - text: dnf list --all editor
+  explanation:
+    fr: dnf info nom donne ensuite le détail d'un paquet.
+    en: dnf info name then gives a package's details.
+- level: bac
+  type: qcm
+  text:
+    fr: Que montre « df -h » ?
+    en: What does "df -h" show?
+  choices:
+  - text:
+      fr: L'espace utilisé et libre de chaque système de fichiers
+      en: Used and free space of each filesystem
+    correct: true
+  - text:
+      fr: La taille de chaque fichier
+      en: The size of each file
+  - text:
+      fr: La mémoire vive
+      en: RAM
+  - text:
+      fr: Les disques en panne
+      en: Failed disks
+  explanation:
+    fr: -h affiche des tailles lisibles (G, M).
+    en: -h shows readable sizes (G, M).
+- level: bac
+  type: free
+  text:
+    fr: Quelle commande affiche la place occupée par un dossier et son contenu ?
+    en: Which command shows the space taken by a directory and its content?
+  answer: du
+  hints:
+  - fr: « disk usage ».
+    en: '"disk usage".'
+  explanation:
+    fr: du -sh dossier donne le total ; du -h --max-depth=1 détaille les sous-dossiers.
+    en: du -sh directory gives the total; du -h --max-depth=1 lists subdirectories.
+- level: bac
+  type: qcm
+  text:
+    fr: Que fait « tar -czf sauvegarde.tar.gz dossier/ » ?
+    en: What does "tar -czf backup.tar.gz dir/" do?
+  choices:
+  - text:
+      fr: Il crée une archive compressée du dossier
+      en: It creates a compressed archive of the directory
+    correct: true
+  - text:
+      fr: Il extrait l'archive
+      en: It extracts the archive
+  - text:
+      fr: Il supprime le dossier
+      en: It deletes the directory
+  - text:
+      fr: Il vérifie l'archive
+      en: It checks the archive
+  explanation:
+    fr: c = créer, z = gzip, f = nom du fichier.
+    en: c = create, z = gzip, f = file name.
+- level: bac
+  type: qcm
+  text:
+    fr: Comment extraire l'archive sauvegarde.tar.gz ?
+    en: How do you extract the archive backup.tar.gz?
+  choices:
+  - text:
+      fr: tar -xzf sauvegarde.tar.gz
+      en: tar -xzf backup.tar.gz
+    correct: true
+  - text:
+      fr: tar -czf sauvegarde.tar.gz
+      en: tar -czf backup.tar.gz
+  - text:
+      fr: untar sauvegarde.tar.gz
+      en: untar backup.tar.gz
+  - text:
+      fr: tar -d sauvegarde.tar.gz
+      en: tar -d backup.tar.gz
+  explanation:
+    fr: 'x = extraire. Le tar actuel détecte seul la compression : tar -xf suffit.'
+    en: 'x = extract. Modern tar detects compression by itself: tar -xf is enough.'
+- level: bac
+  type: qcm
+  text:
+    fr: Que fait « gzip rapport.txt » ?
+    en: What does "gzip report.txt" do?
+  choices:
+  - text:
+      fr: Il compresse le fichier en rapport.txt.gz
+      en: It compresses the file into report.txt.gz
+    correct: true
+  - text:
+      fr: Il crée une archive zip
+      en: It creates a zip archive
+  - text:
+      fr: Il chiffre le fichier
+      en: It encrypts the file
+  - text:
+      fr: Il copie le fichier
+      en: It copies the file
+  explanation:
+    fr: Le fichier d'origine est remplacé ; gunzip fait l'inverse.
+    en: The original file is replaced; gunzip does the opposite.
+- level: bac
+  type: qcm
+  text:
+    fr: Que désigne /dev/sda ?
+    en: What does /dev/sda refer to?
+  choices:
+  - text:
+      fr: Le premier disque SATA ou SCSI
+      en: The first SATA or SCSI disk
+    correct: true
+  - text:
+      fr: Une partition de sauvegarde
+      en: A backup partition
+  - text:
+      fr: Un dossier de données
+      en: A data directory
+  - text:
+      fr: La mémoire vive
+      en: RAM
+  explanation:
+    fr: /dev/sda1 est sa première partition. Un disque NVMe s'appelle /dev/nvme0n1, une VM KVM /dev/vda.
+    en: /dev/sda1 is its first partition. An NVMe disk is /dev/nvme0n1, a KVM VM /dev/vda.
+- level: bac
+  type: free
+  text:
+    fr: Quelle commande affiche les disques et leurs partitions sous forme d'arbre ?
+    en: Which command shows disks and their partitions as a tree?
+  answer: lsblk
+  hints:
+  - fr: « list block devices ».
+    en: '"list block devices".'
+  explanation:
+    fr: lsblk -f ajoute le type de système de fichiers et l'UUID.
+    en: lsblk -f adds filesystem type and UUID.
+- level: bac
+  type: qcm
+  text:
+    fr: Que fait « mount /dev/sdb1 /mnt » ?
+    en: What does "mount /dev/sdb1 /mnt" do?
+  choices:
+  - text:
+      fr: Il rend le contenu de la partition accessible dans /mnt
+      en: It makes the partition's content reachable under /mnt
+    correct: true
+  - text:
+      fr: Il formate la partition
+      en: It formats the partition
+  - text:
+      fr: Il copie /mnt sur la partition
+      en: It copies /mnt onto the partition
+  - text:
+      fr: Il crée la partition
+      en: It creates the partition
+  explanation:
+    fr: 'Sous Linux, un disque n''a pas de lettre : il est « monté » dans un dossier.'
+    en: 'On Linux, a disk has no letter: it is "mounted" on a directory.'
+- level: bac
+  type: free
+  text:
+    fr: Quelle commande démonte un système de fichiers ?
+    en: Which command unmounts a filesystem?
+  answer: umount
+  hints:
+  - fr: mount, avec un préfixe très court.
+    en: mount, with a very short prefix.
+  explanation:
+    fr: 'Attention à l''orthographe : umount, sans « n ».'
+    en: 'Mind the spelling: umount, without an "n".'
+- level: bac
+  type: qcm
+  text:
+    fr: À quoi sert la partition ou le fichier d'échange (swap) ?
+    en: What is swap space for?
+  choices:
+  - text:
+      fr: À prolonger la mémoire vive sur le disque
+      en: Extending RAM onto the disk
+    correct: true
+  - text:
+      fr: À stocker les sauvegardes
+      en: Storing backups
+  - text:
+      fr: À échanger des fichiers entre utilisateurs
+      en: Exchanging files between users
+  - text:
+      fr: À démarrer la machine
+      en: Booting the machine
+  explanation:
+    fr: 'Beaucoup plus lent que la RAM : il évite surtout de manquer de mémoire.'
+    en: 'Much slower than RAM: it mainly avoids running out of memory.'
+- level: bac
+  type: qcm
+  text:
+    fr: Quelle commande liste tous les paquets installés ?
+    en: Which command lists all installed packages?
+  choices:
+  - text: dnf list installed
+    correct: true
+  - text: dnf show all
+  - text: ls /packages
+  - text: dnf installed --all
+  explanation:
+    fr: rpm -qa donne aussi la liste, sans tri.
+    en: rpm -qa also gives the list, unsorted.
+- level: bac
+  type: free
+  text:
+    fr: Quelle commande extrait une archive .zip ?
+    en: Which command extracts a .zip archive?
+  answer: unzip
+  hints:
+  - fr: zip, avec un préfixe de négation.
+    en: zip, with a negating prefix.
+  explanation:
+    fr: gunzip ne lit que le format .gz ; unzip -l liste le contenu.
+    en: gunzip only reads the .gz format; unzip -l lists the content.
+- level: bac
+  type: qcm
+  text:
+    fr: Quelle extension porte un paquet logiciel pour Rocky Linux ?
+    en: Which extension does a software package for Rocky Linux have?
+  choices:
+  - text: .rpm
+    correct: true
+  - text: .deb
+  - text: .exe
+  - text: .msi
+  explanation:
+    fr: .deb est le format de Debian et Ubuntu.
+    en: .deb is the Debian and Ubuntu format.
+- level: bac
+  type: qcm
+  text:
+    fr: Qu'est-ce qu'un dépôt (repository) de paquets ?
+    en: What is a package repository?
+  choices:
+  - text:
+      fr: Un serveur d'où dnf télécharge les paquets
+      en: A server dnf downloads packages from
+    correct: true
+  - text:
+      fr: Un dossier de sauvegarde
+      en: A backup directory
+  - text:
+      fr: La corbeille du système
+      en: The system's trash
+  - text:
+      fr: Un disque externe
+      en: An external disk
+  explanation:
+    fr: dnf repolist liste les dépôts actifs.
+    en: dnf repolist lists the active repositories.
+- level: bac
+  type: qcm
+  text:
+    fr: Où monte-t-on habituellement un disque à titre temporaire ?
+    en: Where do you usually mount a disk temporarily?
+  choices:
+  - text: /mnt
+    correct: true
+  - text: /etc
+  - text: /bin
+  - text: /proc
+  explanation:
+    fr: Les supports amovibles des postes de travail vont plutôt dans /run/media/utilisateur.
+    en: Removable media on desktops rather go to /run/media/user.
+- level: bac+2
+  type: qcm
+  text:
+    fr: Quel fichier liste les systèmes de fichiers montés au démarrage ?
+    en: Which file lists the filesystems mounted at boot?
+  choices:
+  - text: /etc/fstab
+    correct: true
+  - text: /etc/mtab.conf
+  - text: /boot/disks
+  - text: /etc/mounts.d
+  hints:
+  - fr: « filesystem table ».
+    en: '"filesystem table".'
+  explanation:
+    fr: 'Une ligne : périphérique, point de montage, type, options, dump, ordre de vérification.'
+    en: 'One line: device, mount point, type, options, dump, check order.'
+- level: bac+2
+  type: qcm
+  text:
+    fr: Pourquoi utiliser UUID=… plutôt que /dev/sdb1 dans fstab ?
+    en: Why use UUID=… rather than /dev/sdb1 in fstab?
+  choices:
+  - text:
+      fr: Le nom /dev/sdX peut changer d'un démarrage à l'autre
+      en: The /dev/sdX name may change from one boot to the next
+    correct: true
+  - text:
+      fr: C'est plus rapide
+      en: It is faster
+  - text:
+      fr: C'est obligatoire avec XFS
+      en: It is required with XFS
+  - text:
+      fr: Cela chiffre le disque
+      en: It encrypts the disk
+  explanation:
+    fr: L'UUID appartient au système de fichiers et ne bouge pas.
+    en: The UUID belongs to the filesystem and does not change.
+- level: bac+2
+  type: free
+  text:
+    fr: Quelle commande affiche l'UUID et le type des partitions ?
+    en: Which command shows partitions' UUID and type?
+  answer: blkid
+  hints:
+  - fr: « block id ».
+    en: '"block id".'
+  explanation:
+    fr: lsblk -f donne les mêmes informations de façon plus lisible.
+    en: lsblk -f gives the same information in a more readable way.
+- level: bac+2
+  type: qcm
+  text:
+    fr: Après avoir modifié fstab, comment vérifier sans redémarrer ?
+    en: After editing fstab, how do you check without rebooting?
+  choices:
+  - text:
+      fr: mount -a (puis findmnt --verify)
+      en: mount -a (then findmnt --verify)
+    correct: true
+  - text: fstab --check
+  - text: reboot -t
+  - text: systemctl fstab
+  explanation:
+    fr: Une erreur non vue peut bloquer le démarrage suivant.
+    en: An unnoticed error can block the next boot.
+- level: bac+2
+  type: qcm
+  text:
+    fr: Quel est le système de fichiers par défaut de Rocky Linux ?
+    en: What is Rocky Linux's default filesystem?
+  choices:
+  - text: XFS
+    correct: true
+  - text: ext4
+  - text: Btrfs
+  - text: NTFS
+  explanation:
+    fr: ext4 reste disponible ; Btrfs n'est pas fourni par le noyau de Rocky.
+    en: ext4 remains available; Btrfs is not provided by Rocky's kernel.
+- level: bac+2
+  type: qcm
+  text:
+    fr: Quelle commande crée un système de fichiers XFS sur /dev/sdb1 ?
+    en: Which command creates an XFS filesystem on /dev/sdb1?
+  choices:
+  - text: mkfs.xfs /dev/sdb1
+    correct: true
+  - text: format xfs /dev/sdb1
+  - text: xfs --create /dev/sdb1
+  - text: mount -t xfs /dev/sdb1
+  explanation:
+    fr: Toutes les données de la partition sont perdues.
+    en: All data on the partition is lost.
+- level: bac+2
+  type: qcm
+  text:
+    fr: Quels outils créent ou modifient des partitions ? (2 réponses)
+    en: Which tools create or edit partitions? (2 answers)
+  choices:
+  - text: fdisk
+    correct: true
+  - text: parted
+    correct: true
+  - text: mkfs
+  - text: mount
+  explanation:
+    fr: gdisk existe aussi pour GPT. mkfs formate, il ne partitionne pas.
+    en: gdisk also exists for GPT. mkfs formats, it does not partition.
+- level: bac+2
+  type: qcm
+  text:
+    fr: Quel avantage GPT a-t-il sur MBR ?
+    en: What advantage does GPT have over MBR?
+  choices:
+  - text:
+      fr: Disques de plus de 2 To et plus de 4 partitions primaires
+      en: Disks over 2 TB and more than 4 primary partitions
+    correct: true
+  - text:
+      fr: Il est plus ancien et plus compatible
+      en: It is older and more compatible
+  - text:
+      fr: Il chiffre le disque
+      en: It encrypts the disk
+  - text:
+      fr: Il accélère les lectures
+      en: It speeds up reads
+  explanation:
+    fr: GPT garde aussi une copie de sa table en fin de disque.
+    en: GPT also keeps a copy of its table at the end of the disk.
+- level: bac+2
+  type: qcm
+  text:
+    fr: Quelle commande dit à quel paquet appartient /usr/bin/ssh ?
+    en: Which command tells which package /usr/bin/ssh belongs to?
+  choices:
+  - text: rpm -qf /usr/bin/ssh
+    correct: true
+  - text: rpm -qa ssh
+  - text: dnf owner ssh
+  - text: which -p ssh
+  explanation:
+    fr: -q interroger, -f fichier.
+    en: -q query, -f file.
+- level: bac+2
+  type: qcm
+  text:
+    fr: Une commande manque. Comment trouver le paquet qui la fournit ?
+    en: A command is missing. How do you find the package that provides it?
+  choices:
+  - text: dnf provides '*/bin/dig'
+    correct: true
+  - text: rpm -qf dig
+  - text: dnf search --file dig
+  - text: which dig
+  explanation:
+    fr: dnf cherche dans les dépôts, même si rien n'est installé.
+    en: dnf searches the repositories, even when nothing is installed.
+- level: bac+2
+  type: qcm
+  text:
+    fr: À quoi sert « dnf history » ?
+    en: What is "dnf history" for?
+  choices:
+  - text:
+      fr: Voir les transactions passées et pouvoir en annuler une
+      en: Seeing past transactions and being able to undo one
+    correct: true
+  - text:
+      fr: Voir l'historique des commandes
+      en: Seeing the command history
+  - text:
+      fr: Voir les versions d'un paquet
+      en: Seeing a package's versions
+  - text:
+      fr: Effacer le cache
+      en: Clearing the cache
+  explanation:
+    fr: dnf history undo N annule la transaction N.
+    en: dnf history undo N undoes transaction N.
+- level: bac+2
+  type: qcm
+  text:
+    fr: Où sont décrits les dépôts de dnf ?
+    en: Where are dnf's repositories described?
+  choices:
+  - text: /etc/yum.repos.d/
+    correct: true
+  - text: /etc/dnf/repos/
+  - text: /var/lib/dnf/
+  - text: /usr/share/repos/
+  explanation:
+    fr: Un fichier .repo par dépôt ; le nom de dossier vient de yum.
+    en: One .repo file per repository; the directory name comes from yum.
+- level: bac+2
+  type: qcm
+  text:
+    fr: Qu'est-ce qu'EPEL ?
+    en: What is EPEL?
+  choices:
+  - text:
+      fr: Un dépôt de paquets supplémentaires maintenu par Fedora
+      en: An extra package repository maintained by Fedora
+    correct: true
+  - text:
+      fr: Un format de paquet
+      en: A package format
+  - text:
+      fr: Un pare-feu
+      en: A firewall
+  - text:
+      fr: Un outil de sauvegarde
+      en: A backup tool
+  explanation:
+    fr: Installé avec dnf install epel-release ; fournit par exemple htop ou fail2ban.
+    en: Installed with dnf install epel-release; provides for example htop or fail2ban.
+- level: bac+2
+  type: qcm
+  text:
+    fr: Que fait « tar -tf archive.tar.gz » ?
+    en: What does "tar -tf archive.tar.gz" do?
+  choices:
+  - text:
+      fr: Il liste le contenu sans extraire
+      en: It lists the content without extracting
+    correct: true
+  - text:
+      fr: Il teste la compression
+      en: It tests the compression
+  - text:
+      fr: Il extrait dans /tmp
+      en: It extracts into /tmp
+  - text:
+      fr: Il ajoute des fichiers
+      en: It adds files
+  explanation:
+    fr: t = table des matières. Bon réflexe avant d'extraire une archive inconnue.
+    en: t = table of contents. Good reflex before extracting an unknown archive.
+- level: bac+2
+  type: qcm
+  text:
+    fr: Quelle option de tar utilise la compression xz ?
+    en: Which tar option uses xz compression?
+  choices:
+  - text: -J
+    correct: true
+  - text: -z
+  - text: -j
+  - text: -x
+  explanation:
+    fr: -z gzip, -j bzip2, -J xz (plus lent, plus compact).
+    en: -z gzip, -j bzip2, -J xz (slower, smaller).
+- level: bac+2
+  type: free
+  text:
+    fr: Quelle commande active un espace d'échange déjà préparé avec mkswap ?
+    en: Which command enables a swap area already prepared with mkswap?
+  answer: swapon
+  hints:
+  - swap + on.
+  explanation:
+    fr: swapon --show liste les espaces actifs ; swapoff les désactive.
+    en: swapon --show lists active areas; swapoff disables them.
+- level: bac+2
+  type: qcm
+  text:
+    fr: Que fait « dnf info nginx » ?
+    en: What does "dnf info nginx" do?
+  choices:
+  - text:
+      fr: Il affiche la version, la taille et la description du paquet
+      en: It shows the package's version, size and description
+    correct: true
+  - text:
+      fr: Il installe nginx
+      en: It installs nginx
+  - text:
+      fr: Il affiche la configuration
+      en: It shows the configuration
+  - text:
+      fr: Il affiche l'état du service
+      en: It shows the service's state
+  explanation:
+    fr: Fonctionne pour un paquet installé ou disponible.
+    en: Works for an installed or available package.
+- level: bac+2
+  type: qcm
+  text:
+    fr: Que fait « dnf clean all » ?
+    en: What does "dnf clean all" do?
+  choices:
+  - text:
+      fr: Il vide le cache des métadonnées et des paquets téléchargés
+      en: It empties the cache of metadata and downloaded packages
+    correct: true
+  - text:
+      fr: Il supprime tous les paquets
+      en: It removes every package
+  - text:
+      fr: Il nettoie /tmp
+      en: It cleans /tmp
+  - text:
+      fr: Il supprime l'historique
+      en: It deletes the history
+  explanation:
+    fr: Utile quand un dépôt a changé et que dnf utilise de vieilles informations.
+    en: Useful when a repository changed and dnf uses old information.
+- level: bac+2
+  type: qcm
+  text:
+    fr: Que fait « rpm -qa | grep kernel » ?
+    en: What does "rpm -qa | grep kernel" do?
+  choices:
+  - text:
+      fr: Il liste les paquets installés dont le nom contient kernel
+      en: It lists installed packages whose name contains kernel
+    correct: true
+  - text:
+      fr: Il met à jour le noyau
+      en: It updates the kernel
+  - text:
+      fr: Il supprime les vieux noyaux
+      en: It removes old kernels
+  - text:
+      fr: Il vérifie le noyau
+      en: It checks the kernel
+  explanation:
+    fr: Plusieurs noyaux restent installés pour pouvoir revenir en arrière.
+    en: Several kernels stay installed so you can go back.
+- level: bac+2
+  type: qcm
+  text:
+    fr: Que fait « du -sh /var/log » ?
+    en: What does "du -sh /var/log" do?
+  choices:
+  - text:
+      fr: Il affiche la taille totale de /var/log
+      en: It shows the total size of /var/log
+    correct: true
+  - text:
+      fr: Il supprime les vieux journaux
+      en: It deletes old logs
+  - text:
+      fr: Il affiche l'espace libre
+      en: It shows free space
+  - text:
+      fr: Il trie les journaux
+      en: It sorts logs
+  explanation:
+    fr: -s total seulement, -h tailles lisibles.
+    en: -s total only, -h readable sizes.
+- level: bac+3
+  type: qcm
+  text:
+    fr: Dans LVM, dans quel ordre crée-t-on les éléments ?
+    en: In LVM, in which order do you create the pieces?
+  choices:
+  - text:
+      fr: Volume physique (PV), groupe de volumes (VG), volume logique (LV)
+      en: Physical volume (PV), volume group (VG), logical volume (LV)
+    correct: true
+  - text: LV, VG, PV
+  - text: VG, PV, LV
+  - text: PV, LV, VG
+  hints:
+  - fr: On part du disque physique.
+    en: Start from the physical disk.
+  explanation:
+    fr: pvcreate, vgcreate, lvcreate ; puis mkfs sur le LV.
+    en: pvcreate, vgcreate, lvcreate; then mkfs on the LV.
+- level: bac+3
+  type: free
+  text:
+    fr: Quelle commande prépare une partition pour LVM (volume physique) ?
+    en: Which command prepares a partition for LVM (physical volume)?
+  answer: pvcreate
+  hints:
+  - pv + create.
+  explanation:
+    fr: pvs liste ensuite les volumes physiques.
+    en: pvs then lists physical volumes.
+- level: bac+3
+  type: qcm
+  text:
+    fr: Que font vgs et lvs ?
+    en: What do vgs and lvs do?
+  choices:
+  - text:
+      fr: Ils résument les groupes de volumes et les volumes logiques
+      en: They summarise volume groups and logical volumes
+    correct: true
+  - text:
+      fr: Ils créent des volumes
+      en: They create volumes
+  - text:
+      fr: Ils vérifient les disques
+      en: They check disks
+  - text:
+      fr: Ils montent les volumes
+      en: They mount volumes
+  explanation:
+    fr: vgs montre aussi l'espace libre du groupe (VFree).
+    en: vgs also shows the group's free space (VFree).
+- level: bac+3
+  type: qcm
+  text:
+    fr: Que fait « lvextend -r -L +10G /dev/vg0/data » ?
+    en: What does "lvextend -r -L +10G /dev/vg0/data" do?
+  choices:
+  - text:
+      fr: Il agrandit le volume de 10 Go et le système de fichiers avec
+      en: It grows the volume by 10 GB and the filesystem with it
+    correct: true
+  - text:
+      fr: Il crée un volume de 10 Go
+      en: It creates a 10 GB volume
+  - text:
+      fr: Il réduit le volume
+      en: It shrinks the volume
+  - text:
+      fr: Il réserve 10 Go
+      en: It reserves 10 GB
+  explanation:
+    fr: -r (resizefs) évite d'oublier xfs_growfs ou resize2fs.
+    en: -r (resizefs) avoids forgetting xfs_growfs or resize2fs.
+- level: bac+3
+  type: qcm
+  text:
+    fr: Quelle commande agrandit un XFS monté après extension du volume ?
+    en: Which command grows a mounted XFS after extending the volume?
+  choices:
+  - text:
+      fr: xfs_growfs /point/de/montage
+      en: xfs_growfs /mount/point
+    correct: true
+  - text: resize2fs
+  - text: xfs_resize
+  - text: mkfs.xfs -g
+  explanation:
+    fr: XFS s'agrandit à chaud ; resize2fs est pour ext4.
+    en: XFS grows online; resize2fs is for ext4.
+- level: bac+3
+  type: qcm
+  text:
+    fr: Peut-on réduire un système de fichiers XFS ?
+    en: Can you shrink an XFS filesystem?
+  choices:
+  - text:
+      fr: 'Non : il faut sauvegarder, recréer et restaurer'
+      en: 'No: back up, recreate and restore'
+    correct: true
+  - text:
+      fr: Oui, avec xfs_growfs -s
+      en: Yes, with xfs_growfs -s
+  - text:
+      fr: Oui, à chaud
+      en: Yes, online
+  - text:
+      fr: Oui, mais démonté
+      en: Yes, but unmounted
+  explanation:
+    fr: 'ext4 se réduit (démonté), pas XFS : à prévoir au moment de choisir les tailles.'
+    en: 'ext4 can shrink (unmounted), XFS cannot: plan sizes accordingly.'
+- level: bac+3
+  type: qcm
+  text:
+    fr: Que fait l'option nofail dans fstab ?
+    en: What does the nofail option do in fstab?
+  choices:
+  - text:
+      fr: Le démarrage continue si ce disque est absent
+      en: Boot continues if this disk is missing
+    correct: true
+  - text:
+      fr: Le disque ne tombe jamais en panne
+      en: The disk never fails
+  - text:
+      fr: Les erreurs d'écriture sont ignorées
+      en: Write errors are ignored
+  - text:
+      fr: Le disque est monté en lecture seule
+      en: The disk is mounted read-only
+  explanation:
+    fr: Indispensable pour un disque externe ou réseau non vital.
+    en: Essential for a non-critical external or network disk.
+- level: bac+3
+  type: qcm
+  text:
+    fr: Une erreur dans fstab empêche le démarrage. Où arrive-t-on ?
+    en: An fstab error prevents boot. Where do you end up?
+  choices:
+  - text:
+      fr: 'En mode secours (emergency) : mot de passe root, puis corriger fstab'
+      en: 'In emergency mode: root password, then fix fstab'
+    correct: true
+  - text:
+      fr: Sur l'écran de connexion normal
+      en: On the normal login screen
+  - text:
+      fr: Dans le BIOS
+      en: In the BIOS
+  - text:
+      fr: Nulle part, la machine s'éteint
+      en: Nowhere, the machine powers off
+  explanation:
+    fr: 'La racine peut être en lecture seule : mount -o remount,rw / avant de modifier.'
+    en: 'The root may be read-only: mount -o remount,rw / before editing.'
+- level: bac+3
+  type: qcm
+  text:
+    fr: Que montre findmnt ?
+    en: What does findmnt show?
+  choices:
+  - text:
+      fr: L'arbre des systèmes de fichiers montés et leurs options
+      en: The tree of mounted filesystems and their options
+    correct: true
+  - text:
+      fr: Les fichiers perdus
+      en: Lost files
+  - text:
+      fr: Les disques non montés
+      en: Unmounted disks
+  - text:
+      fr: Les points de montage de fstab seulement
+      en: fstab's mount points only
+  explanation:
+    fr: findmnt /var dit sur quoi /var est monté.
+    en: findmnt /var tells what /var is mounted on.
+- level: bac+3
+  type: qcm
+  text:
+    fr: Que fait « mount -o remount,ro /data » ?
+    en: What does "mount -o remount,ro /data" do?
+  choices:
+  - text:
+      fr: Il repasse /data en lecture seule sans le démonter
+      en: It switches /data to read-only without unmounting
+    correct: true
+  - text:
+      fr: Il démonte /data
+      en: It unmounts /data
+  - text:
+      fr: Il vérifie /data
+      en: It checks /data
+  - text:
+      fr: Il remonte /data ailleurs
+      en: It mounts /data elsewhere
+  explanation:
+    fr: Échoue si des fichiers sont ouverts en écriture.
+    en: Fails if files are open for writing.
+- level: bac+3
+  type: qcm
+  text:
+    fr: Effet de l'option noexec sur un montage ?
+    en: Effect of the noexec option on a mount?
+  choices:
+  - text:
+      fr: Aucun programme ne peut être exécuté directement depuis ce montage
+      en: No program can be run directly from that mount
+    correct: true
+  - text:
+      fr: Les fichiers sont cachés
+      en: Files are hidden
+  - text:
+      fr: Les fichiers sont chiffrés
+      en: Files are encrypted
+  - text:
+      fr: Le montage est en lecture seule
+      en: The mount is read-only
+  explanation:
+    fr: Souvent avec nosuid et nodev sur /tmp ou un disque de données. « bash script.sh » reste possible.
+    en: Often with nosuid and nodev on /tmp or a data disk. "bash script.sh" still works.
+- level: bac+3
+  type: qcm
+  text:
+    fr: Que fait « dd if=image.iso of=/dev/sdc bs=4M status=progress » ?
+    en: What does "dd if=image.iso of=/dev/sdc bs=4M status=progress" do?
+  choices:
+  - text:
+      fr: Il écrit l'image sur tout le disque sdc, en écrasant son contenu
+      en: It writes the image to the whole sdc disk, overwriting it
+    correct: true
+  - text:
+      fr: Il copie sdc dans image.iso
+      en: It copies sdc into image.iso
+  - text:
+      fr: Il vérifie l'image
+      en: It checks the image
+  - text:
+      fr: Il monte l'image
+      en: It mounts the image
+  explanation:
+    fr: 'Une erreur sur of= détruit le mauvais disque : vérifier avec lsblk avant.'
+    en: 'A mistake on of= destroys the wrong disk: check with lsblk first.'
+- level: bac+3
+  type: qcm
+  text:
+    fr: Quel fichier montre l'état des grappes RAID logicielles ?
+    en: Which file shows the state of software RAID arrays?
+  choices:
+  - text: /proc/mdstat
+    correct: true
+  - text: /etc/raid.conf
+  - text: /var/log/raid
+  - text: /dev/raidstat
+  explanation:
+    fr: '[UU] = deux disques sains ; [U_] = un disque manquant. mdadm --detail /dev/md0 pour plus.'
+    en: '[UU] = two healthy disks; [U_] = one missing. mdadm --detail /dev/md0 for more.'
+- level: bac+3
+  type: free
+  text:
+    fr: Quel outil gère le RAID logiciel sous Linux ?
+    en: Which tool manages software RAID on Linux?
+  answer: mdadm
+  hints:
+  - fr: « multiple disk admin ».
+    en: '"multiple disk admin".'
+  explanation:
+    fr: 'Sous-commandes courantes : --create, --detail, --add, --fail, --remove.'
+    en: 'Common modes: --create, --detail, --add, --fail, --remove.'
+- level: bac+3
+  type: qcm
+  text:
+    fr: Quel niveau de RAID copie les mêmes données sur deux disques ?
+    en: Which RAID level copies the same data onto two disks?
+  choices:
+  - text: RAID 1
+    correct: true
+  - text: RAID 0
+  - text: RAID 5
+  - text: RAID 6
+  explanation:
+    fr: RAID 0 n'a aucune redondance ; RAID 5 répartit une parité sur au moins 3 disques.
+    en: RAID 0 has no redundancy; RAID 5 spreads parity over at least 3 disks.
+- level: bac+3
+  type: qcm
+  text:
+    fr: Que fait « rpm -V paquet » ?
+    en: What does "rpm -V package" do?
+  choices:
+  - text:
+      fr: Il compare les fichiers installés à ceux d'origine du paquet
+      en: It compares installed files with the package's originals
+    correct: true
+  - text:
+      fr: Il affiche la version
+      en: It shows the version
+  - text:
+      fr: Il vérifie la signature du dépôt
+      en: It checks the repository signature
+  - text:
+      fr: Il met à jour le paquet
+      en: It updates the package
+  explanation:
+    fr: Un « 5 » signale un contenu modifié, « c » un fichier de configuration.
+    en: A "5" flags changed content, "c" a configuration file.
+- level: bac+3
+  type: qcm
+  text:
+    fr: À quoi sert « gpgcheck=1 » dans un fichier .repo ?
+    en: What is "gpgcheck=1" for in a .repo file?
+  choices:
+  - text:
+      fr: À vérifier la signature des paquets avant installation
+      en: Checking package signatures before installing
+    correct: true
+  - text:
+      fr: À chiffrer les téléchargements
+      en: Encrypting downloads
+  - text:
+      fr: À vérifier le mot de passe du dépôt
+      en: Checking the repository password
+  - text:
+      fr: À compresser les paquets
+      en: Compressing packages
+  explanation:
+    fr: 'À ne jamais désactiver : c''est ce qui empêche d''installer un paquet modifié.'
+    en: 'Never disable it: it prevents installing a tampered package.'
+- level: bac+3
+  type: qcm
+  text:
+    fr: Que fait « dnf downgrade paquet » ?
+    en: What does "dnf downgrade package" do?
+  choices:
+  - text:
+      fr: Il réinstalle la version précédente disponible
+      en: It reinstalls the previous available version
+    correct: true
+  - text:
+      fr: Il supprime le paquet
+      en: It removes the package
+  - text:
+      fr: Il bloque les mises à jour
+      en: It blocks updates
+  - text:
+      fr: Il réduit sa taille
+      en: It reduces its size
+  explanation:
+    fr: Seulement si l'ancienne version est encore dans un dépôt.
+    en: Only if the old version is still in a repository.
+- level: bac+3
+  type: qcm
+  text:
+    fr: Après une mise à jour, que signale un fichier « .rpmnew » ?
+    en: After an update, what does a ".rpmnew" file signal?
+  choices:
+  - text:
+      fr: La nouvelle configuration du paquet, la vôtre ayant été gardée
+      en: The package's new configuration, yours having been kept
+    correct: true
+  - text:
+      fr: Un paquet corrompu
+      en: A corrupted package
+  - text:
+      fr: Un paquet à installer
+      en: A package to install
+  - text:
+      fr: Une sauvegarde automatique
+      en: An automatic backup
+  explanation:
+    fr: Comparer avec diff et reprendre les nouveautés à la main.
+    en: Compare with diff and merge the changes by hand.
+- level: bac+3
+  type: qcm
+  text:
+    fr: Quelle commande vérifie un système de fichiers ext4 démonté ?
+    en: Which command checks an unmounted ext4 filesystem?
+  choices:
+  - text: fsck.ext4 (ou e2fsck)
+    correct: true
+  - text: xfs_repair
+  - text: mkfs.ext4
+  - text: tune2fs -c
+  explanation:
+    fr: 'Jamais sur un système monté. Pour XFS : xfs_repair.'
+    en: 'Never on a mounted filesystem. For XFS: xfs_repair.'
+- level: pro
+  type: qcm
+  text:
+    fr: Comment faire un instantané LVM de /dev/vg0/data ?
+    en: How do you take an LVM snapshot of /dev/vg0/data?
+  choices:
+  - text: lvcreate -s -L 5G -n data_snap /dev/vg0/data
+    correct: true
+  - text: lvsnapshot /dev/vg0/data
+  - text: vgcreate -s data
+  - text: cp -a /dev/vg0/data /dev/vg0/snap
+  hints:
+  - fr: lvcreate avec l'option -s.
+    en: lvcreate with the -s option.
+  explanation:
+    fr: Les 5 Go stockent les blocs modifiés ensuite ; plein, l'instantané devient inutilisable.
+    en: The 5 GB store blocks changed afterwards; once full, the snapshot is unusable.
+- level: pro
+  type: qcm
+  text:
+    fr: Comment revenir à l'état d'un instantané LVM ?
+    en: How do you roll back to an LVM snapshot?
+  choices:
+  - text: lvconvert --merge vg0/data_snap
+    correct: true
+  - text: lvrestore data_snap
+  - text: lvremove data
+  - text: vgmerge data_snap
+  explanation:
+    fr: Si le volume est utilisé, la fusion se fait à sa prochaine activation.
+    en: If the volume is in use, the merge happens at its next activation.
+- level: pro
+  type: qcm
+  text:
+    fr: À quoi sert pvmove ?
+    en: What is pvmove for?
+  choices:
+  - text:
+      fr: Déplacer les données d'un disque vers un autre du même groupe, à chaud
+      en: Moving data from one disk to another in the same group, online
+    correct: true
+  - text:
+      fr: Renommer un volume
+      en: Renaming a volume
+  - text:
+      fr: Changer de groupe de volumes
+      en: Changing volume group
+  - text:
+      fr: Monter un volume
+      en: Mounting a volume
+  explanation:
+    fr: Permet de retirer un disque usé sans arrêter le service (puis vgreduce).
+    en: Lets you retire a worn disk without stopping the service (then vgreduce).
+- level: pro
+  type: qcm
+  text:
+    fr: Qu'est-ce que le provisionnement fin (thin provisioning) LVM ?
+    en: What is LVM thin provisioning?
+  choices:
+  - text:
+      fr: Des volumes plus grands que l'espace réel, alloué à l'écriture
+      en: Volumes larger than real space, allocated on write
+    correct: true
+  - text:
+      fr: Des volumes compressés
+      en: Compressed volumes
+  - text:
+      fr: Des volumes en lecture seule
+      en: Read-only volumes
+  - text:
+      fr: Des volumes chiffrés
+      en: Encrypted volumes
+  explanation:
+    fr: 'Le pool doit être surveillé : plein, les écritures échouent.'
+    en: 'The pool must be watched: when full, writes fail.'
+- level: pro
+  type: qcm
+  text:
+    fr: Que fait « dnf versionlock add kernel » (greffon versionlock) ?
+    en: What does "dnf versionlock add kernel" do (versionlock plugin)?
+  choices:
+  - text:
+      fr: Il bloque le noyau à sa version actuelle
+      en: It pins the kernel at its current version
+    correct: true
+  - text:
+      fr: Il chiffre le noyau
+      en: It encrypts the kernel
+  - text:
+      fr: Il supprime les vieux noyaux
+      en: It removes old kernels
+  - text:
+      fr: Il force la dernière version
+      en: It forces the latest version
+  explanation:
+    fr: Utile quand un pilote tiers dépend d'un noyau précis.
+    en: Useful when a third-party driver depends on a given kernel.
+- level: pro
+  type: qcm
+  text:
+    fr: Que dit « dnf needs-restarting -r » ?
+    en: What does "dnf needs-restarting -r" tell?
+  choices:
+  - text:
+      fr: Si la machine doit redémarrer pour appliquer les mises à jour
+      en: Whether the machine must reboot to apply updates
+    correct: true
+  - text:
+      fr: Quels paquets sont à mettre à jour
+      en: Which packages need updating
+  - text:
+      fr: Si dnf doit redémarrer
+      en: Whether dnf must restart
+  - text:
+      fr: Quand a eu lieu le dernier redémarrage
+      en: When the last reboot happened
+  explanation:
+    fr: Sans -r, il liste les processus qui utilisent encore d'anciennes bibliothèques.
+    en: Without -r, it lists processes still using old libraries.
+- level: pro
+  type: qcm
+  text:
+    fr: Quel paquet applique les mises à jour automatiquement avec un timer ?
+    en: Which package applies updates automatically with a timer?
+  choices:
+  - text: dnf-automatic
+    correct: true
+  - text: yum-cron
+  - text: unattended-upgrades
+  - text: autoupdate
+  explanation:
+    fr: Réglage dans /etc/dnf/automatic.conf (apply_updates, upgrade_type = security…).
+    en: Settings in /etc/dnf/automatic.conf (apply_updates, upgrade_type = security…).
+- level: pro
+  type: qcm
+  text:
+    fr: Que fait « dnf install --downloadonly --downloaddir=/tmp/p nginx » ?
+    en: What does "dnf install --downloadonly --downloaddir=/tmp/p nginx" do?
+  choices:
+  - text:
+      fr: Il télécharge nginx et ses dépendances sans les installer
+      en: It downloads nginx and its dependencies without installing
+    correct: true
+  - text:
+      fr: Il installe nginx dans /tmp/p
+      en: It installs nginx in /tmp/p
+  - text:
+      fr: Il crée un dépôt
+      en: It creates a repository
+  - text:
+      fr: Il vérifie la signature
+      en: It checks the signature
+  explanation:
+    fr: Pratique pour installer ensuite sur une machine sans Internet.
+    en: Handy to install later on a machine without Internet.
+- level: pro
+  type: qcm
+  text:
+    fr: Comment importer la clé de signature d'un dépôt ?
+    en: How do you import a repository's signing key?
+  choices:
+  - text:
+      fr: rpm --import URL_ou_fichier_de_clé
+      en: rpm --import key_URL_or_file
+    correct: true
+  - text:
+      fr: gpg --trust dépôt
+      en: gpg --trust repo
+  - text: dnf key add
+  - text: rpm -K --add
+  explanation:
+    fr: Vérifier l'empreinte de la clé auprès d'une source sûre avant de l'importer.
+    en: Check the key's fingerprint from a trusted source before importing.
+- level: pro
+  type: qcm
+  text:
+    fr: Pourquoi « rpm -e --nodeps paquet » est-il risqué ?
+    en: Why is "rpm -e --nodeps package" risky?
+  choices:
+  - text:
+      fr: Il retire le paquet même si d'autres en ont besoin
+      en: It removes the package even if others need it
+    correct: true
+  - text:
+      fr: Il efface aussi les données
+      en: It also erases data
+  - text:
+      fr: Il désinstalle tous les paquets
+      en: It uninstalls every package
+  - text:
+      fr: Il désactive les signatures
+      en: It disables signatures
+  explanation:
+    fr: On peut casser dnf lui-même. Préférer dnf remove, qui montre l'impact.
+    en: You can break dnf itself. Prefer dnf remove, which shows the impact.
+- level: pro
+  type: qcm
+  text:
+    fr: Qu'exécute un paquet RPM pendant son installation, en plus de copier ses fichiers ?
+    en: What does an RPM package run during installation, besides copying files?
+  choices:
+  - text:
+      fr: Ses scripts (%pre, %post…), en root
+      en: Its scripts (%pre, %post…), as root
+    correct: true
+  - text:
+      fr: Rien d'autre
+      en: Nothing else
+  - text:
+      fr: Une analyse antivirus
+      en: A virus scan
+  - text:
+      fr: Un redémarrage
+      en: A reboot
+  explanation:
+    fr: 'rpm -qp --scripts paquet.rpm les montre : à lire avant d''installer un paquet inconnu.'
+    en: 'rpm -qp --scripts package.rpm shows them: read before installing an unknown package.'
+- level: pro
+  type: qcm
+  text:
+    fr: La base RPM est corrompue. Quelle commande la reconstruit ?
+    en: The RPM database is corrupted. Which command rebuilds it?
+  choices:
+  - text: rpm --rebuilddb
+    correct: true
+  - text: dnf repair
+  - text: rpm --fixdb
+  - text: dnf clean db
+  explanation:
+    fr: Faire une copie de /var/lib/rpm avant.
+    en: Copy /var/lib/rpm first.
+- level: pro
+  type: free
+  text:
+    fr: Quelle commande lit l'état de santé SMART d'un disque ?
+    en: Which command reads a disk's SMART health?
+  answer: smartctl
+  explanation:
+    fr: smartctl -a /dev/sda ; paquet smartmontools, smartd surveille en continu.
+    en: smartctl -a /dev/sda; smartmontools package, smartd watches continuously.
+- level: pro
+  type: qcm
+  text:
+    fr: Que montre « iostat -x 2 » ?
+    en: What does "iostat -x 2" show?
+  choices:
+  - text:
+      fr: L'activité détaillée des disques toutes les 2 secondes
+      en: Detailed disk activity every 2 seconds
+    correct: true
+  - text:
+      fr: Les fichiers ouverts
+      en: Open files
+  - text:
+      fr: La température des disques
+      en: Disk temperature
+  - text:
+      fr: L'espace libre
+      en: Free space
+  explanation:
+    fr: '%util proche de 100 et await élevé = disque saturé. Paquet sysstat.'
+    en: '%util near 100 and high await = saturated disk. sysstat package.'
+- level: pro
+  type: free
+  text:
+    fr: Quelle commande informe le noyau d'un changement de table de partitions, sans redémarrer ?
+    en: Which command tells the kernel about a partition table change, without a reboot?
+  answer: partprobe
+  explanation:
+    fr: Échoue si une partition du disque est en cours d'utilisation.
+    en: Fails if a partition of the disk is in use.
+- level: pro
+  type: free
+  text:
+    fr: Quelle commande efface les signatures (partitions, FS, LVM) d'un disque sans tout réécrire ?
+    en: Which command erases a disk's signatures (partitions, FS, LVM) without rewriting it all?
+  answer: wipefs
+  explanation:
+    fr: 'wipefs -a /dev/sdb : rapide, mais les données restent récupérables.'
+    en: 'wipefs -a /dev/sdb: fast, but data stays recoverable.'
+- level: pro
+  type: qcm
+  text:
+    fr: Quelle commande publie les partages NFS listés dans /etc/exports ?
+    en: Which command publishes the NFS shares listed in /etc/exports?
+  choices:
+  - text: exportfs -ra
+    correct: true
+  - text: nfs --publish
+  - text: mount -t nfs
+  - text: showmount -a
+  explanation:
+    fr: showmount -e serveur liste les partages vus par un client.
+    en: showmount -e server lists the shares seen by a client.
+- level: pro
+  type: qcm
+  text:
+    fr: Pourquoi utiliser LUKS sur un disque ?
+    en: Why use LUKS on a disk?
+  choices:
+  - text:
+      fr: 'Pour chiffrer le disque : illisible sans la phrase de passe'
+      en: 'To encrypt the disk: unreadable without the passphrase'
+    correct: true
+  - text:
+      fr: Pour le rendre plus rapide
+      en: To make it faster
+  - text:
+      fr: Pour le partager en réseau
+      en: To share it over the network
+  - text:
+      fr: Pour le dupliquer
+      en: To mirror it
+  explanation:
+    fr: 'Outil : cryptsetup ; ouverture au démarrage via /etc/crypttab.'
+    en: 'Tool: cryptsetup; unlocked at boot through /etc/crypttab.'
+- level: pro
+  type: free
+  text:
+    fr: Quel outil crée et ouvre des volumes chiffrés LUKS ?
+    en: Which tool creates and opens LUKS encrypted volumes?
+  answer: cryptsetup
+  explanation:
+    fr: cryptsetup luksFormat, puis cryptsetup open /dev/sdb1 coffre.
+    en: cryptsetup luksFormat, then cryptsetup open /dev/sdb1 vault.
+- level: pro
+  type: qcm
+  text:
+    fr: Que fait l'option de montage noatime ?
+    en: What does the noatime mount option do?
+  choices:
+  - text:
+      fr: Elle ne met plus à jour la date de dernier accès des fichiers
+      en: It stops updating files' last access time
+    correct: true
+  - text:
+      fr: Elle désactive l'horloge
+      en: It disables the clock
+  - text:
+      fr: Elle empêche l'écriture
+      en: It prevents writing
+  - text:
+      fr: Elle supprime les dates
+      en: It removes dates
+  explanation:
+    fr: Moins d'écritures. Le défaut relatime limite déjà beaucoup ces mises à jour.
+    en: Fewer writes. The default relatime already limits these updates a lot.
+- level: expert
+  type: qcm
+  text:
+    fr: Que désigne /dev/dm-0 ?
+    en: What does /dev/dm-0 refer to?
+  choices:
+  - text:
+      fr: Un périphérique device-mapper (LVM, LUKS, multipath)
+      en: A device-mapper device (LVM, LUKS, multipath)
+    correct: true
+  - text:
+      fr: Le premier disque
+      en: The first disk
+  - text:
+      fr: Un disque en mémoire
+      en: A RAM disk
+  - text:
+      fr: Le disque de démarrage
+      en: The boot disk
+  explanation:
+    fr: Les noms lisibles sont dans /dev/mapper/.
+    en: Readable names are in /dev/mapper/.
+- level: expert
+  type: qcm
+  text:
+    fr: Rôle de « fstrim -av » sur un SSD ?
+    en: Role of "fstrim -av" on an SSD?
+  choices:
+  - text:
+      fr: Signaler au SSD les blocs libérés
+      en: Telling the SSD which blocks are free
+    correct: true
+  - text:
+      fr: Défragmenter
+      en: Defragmenting
+  - text:
+      fr: Effacer le SSD
+      en: Erasing the SSD
+  - text:
+      fr: Tester le SSD
+      en: Testing the SSD
+  explanation:
+    fr: fstrim.timer le lance chaque semaine sur Rocky.
+    en: fstrim.timer runs it weekly on Rocky.
+- level: expert
+  type: qcm
+  text:
+    fr: Effet de « tune2fs -m 1 /dev/sdb1 » (ext4) ?
+    en: Effect of "tune2fs -m 1 /dev/sdb1" (ext4)?
+  choices:
+  - text:
+      fr: Réserve à root ramenée de 5 % à 1 %
+      en: Space reserved for root cut from 5% to 1%
+    correct: true
+  - text:
+      fr: Taille limitée à 1 Go
+      en: Size capped at 1 GB
+  - text:
+      fr: Une vérification par mois
+      en: One check per month
+  - text:
+      fr: Un seul inode
+      en: A single inode
+  explanation:
+    fr: Sur un gros disque de données, 5 % représente beaucoup d'espace.
+    en: On a big data disk, 5% is a lot of space.
+- level: expert
+  type: free
+  text:
+    fr: Quel outil mesure les performances d'E/S d'un disque ?
+    en: Which tool benchmarks a disk's I/O performance?
+  answer: fio
+  explanation:
+    fr: Il simule des lectures et écritures aléatoires ou séquentielles.
+    en: It simulates random or sequential reads and writes.
+- level: expert
+  type: qcm
+  text:
+    fr: Pourquoi aligner les partitions sur 1 Mio ?
+    en: Why align partitions on 1 MiB?
+  choices:
+  - text:
+      fr: Éviter qu'un bloc chevauche deux pages physiques
+      en: Avoid a block spanning two physical pages
+    correct: true
+  - text:
+      fr: Gagner de la place
+      en: Save space
+  - text:
+      fr: Imposé par XFS
+      en: XFS requires it
+  - text:
+      fr: Pour le chiffrement
+      en: For encryption
+  explanation:
+    fr: parted et fdisk le font par défaut.
+    en: parted and fdisk do it by default.
+- level: expert
+  type: qcm
+  text:
+    fr: Que fait overlayfs ?
+    en: What does overlayfs do?
+  choices:
+  - text:
+      fr: Superpose une couche modifiable à une couche en lecture seule
+      en: Stacks a writable layer over a read-only one
+    correct: true
+  - text:
+      fr: Chiffre un dossier
+      en: Encrypts a directory
+  - text:
+      fr: Duplique un disque
+      en: Mirrors a disk
+  - text:
+      fr: Compresse des fichiers
+      en: Compresses files
+  explanation:
+    fr: Base des images de conteneurs (Podman, Docker).
+    en: Basis of container images (Podman, Docker).
+- level: expert
+  type: qcm
+  text:
+    fr: Pourquoi « tar --selinux --xattrs » pour sauvegarder /var/www ?
+    en: Why "tar --selinux --xattrs" to back up /var/www?
+  choices:
+  - text:
+      fr: Garder les contextes SELinux et attributs étendus
+      en: Keep SELinux contexts and extended attributes
+    correct: true
+  - text:
+      fr: Chiffrer l'archive
+      en: Encrypt the archive
+  - text:
+      fr: Accélérer la copie
+      en: Speed up the copy
+  - text:
+      fr: Exclure les fichiers système
+      en: Exclude system files
+  explanation:
+    fr: Sinon, restorecon -R sera nécessaire après restauration.
+    en: Otherwise restorecon -R is needed after restoring.
+- level: expert
+  type: qcm
+  text:
+    fr: Risque de « rsync -a --delete src/ dst/ » ?
+    en: Risk of "rsync -a --delete src/ dst/"?
+  choices:
+  - text:
+      fr: Effacer dans dst ce qui n'est pas dans src
+      en: Erasing in dst what is not in src
+    correct: true
+  - text:
+      fr: Effacer src
+      en: Erasing src
+  - text:
+      fr: Chiffrer dst
+      en: Encrypting dst
+  - text:
+      fr: Aucun
+      en: None
+  explanation:
+    fr: Toujours essayer avant avec --dry-run.
+    en: Always try first with --dry-run.
+- level: expert
+  type: qcm
+  text:
+    fr: Avec les quotas XFS, où les active-t-on ?
+    en: With XFS quotas, where do you enable them?
+  choices:
+  - text:
+      fr: À l'option de montage (usrquota, grpquota, prjquota)
+      en: In the mount options (usrquota, grpquota, prjquota)
+    correct: true
+  - text:
+      fr: Avec quotaon seulement
+      en: With quotaon only
+  - text:
+      fr: Dans /etc/quota.conf
+      en: In /etc/quota.conf
+  - text:
+      fr: Avec mkfs.xfs -q
+      en: With mkfs.xfs -q
+  explanation:
+    fr: Puis xfs_quota -x -c 'limit bsoft=… bhard=… alice' /home.
+    en: Then xfs_quota -x -c 'limit bsoft=… bhard=… alice' /home.
+- level: expert
+  type: qcm
+  text:
+    fr: Que fait systemd-automount (x-systemd.automount) ?
+    en: What does systemd-automount (x-systemd.automount) do?
+  choices:
+  - text:
+      fr: Monte le système de fichiers au premier accès
+      en: Mounts the filesystem on first access
+    correct: true
+  - text:
+      fr: Monte tous les disques USB
+      en: Mounts every USB disk
+  - text:
+      fr: Remonte après une panne
+      en: Remounts after a failure
+  - text:
+      fr: Monte en lecture seule
+      en: Mounts read-only
+  explanation:
+    fr: Utile pour un partage réseau qui ne doit pas bloquer le démarrage.
+    en: Useful for a network share that must not block boot.
+- level: expert
+  type: qcm
+  text:
+    fr: Que fait xfs_repair -L ?
+    en: What does xfs_repair -L do?
+  choices:
+  - text:
+      fr: 'Efface le journal : perte possible des dernières écritures'
+      en: 'Zeroes the log: last writes may be lost'
+    correct: true
+  - text:
+      fr: Liste les erreurs
+      en: Lists errors
+  - text:
+      fr: Répare sans risque
+      en: Repairs safely
+  - text:
+      fr: Agrandit le journal
+      en: Grows the log
+  explanation:
+    fr: Dernier recours, quand le montage ne peut pas rejouer le journal.
+    en: Last resort, when mounting cannot replay the log.
+- level: expert
+  type: qcm
+  text:
+    fr: Comment ajouter une phrase de passe à un volume LUKS ?
+    en: How do you add a passphrase to a LUKS volume?
+  choices:
+  - text: cryptsetup luksAddKey /dev/sdb1
+    correct: true
+  - text: cryptsetup passwd /dev/sdb1
+  - text: luks --add /dev/sdb1
+  - text: cryptsetup open --new
+  explanation:
+    fr: LUKS2 offre plusieurs emplacements de clé ; luksDump les liste.
+    en: LUKS2 offers several key slots; luksDump lists them.
+- level: expert
+  type: qcm
+  text:
+    fr: Pourquoi sauvegarder l'en-tête LUKS (luksHeaderBackup) ?
+    en: Why back up the LUKS header (luksHeaderBackup)?
+  choices:
+  - text:
+      fr: En-tête abîmé = données perdues, même avec la phrase
+      en: Damaged header = data lost, even with the passphrase
+    correct: true
+  - text:
+      fr: Pour accélérer l'ouverture
+      en: To speed up unlocking
+  - text:
+      fr: Pour changer d'algorithme
+      en: To change algorithm
+  - text:
+      fr: Inutile
+      en: Pointless
+  explanation:
+    fr: Garder la copie hors du disque, en lieu sûr.
+    en: Keep the copy off the disk, somewhere safe.
+- level: expert
+  type: qcm
+  text:
+    fr: Sur un RAID 1, comment remplacer sdb1 en panne ?
+    en: On RAID 1, how do you replace failed sdb1?
+  choices:
+  - text:
+      fr: mdadm --fail, --remove, puis --add du nouveau disque
+      en: mdadm --fail, --remove, then --add the new disk
+    correct: true
+  - text:
+      fr: mkfs sur md0
+      en: mkfs on md0
+  - text:
+      fr: Recréer le RAID
+      en: Recreate the RAID
+  - text:
+      fr: Redémarrer suffit
+      en: Rebooting is enough
+  explanation:
+    fr: La reconstruction se suit dans /proc/mdstat.
+    en: The rebuild is shown in /proc/mdstat.
+- level: expert
+  type: qcm
+  text:
+    fr: Pourquoi un RAID ne remplace-t-il pas une sauvegarde ?
+    en: Why is RAID not a backup?
+  choices:
+  - text:
+      fr: Il recopie aussi les suppressions et le chiffrement par rançongiciel
+      en: It also mirrors deletions and ransomware encryption
+    correct: true
+  - text:
+      fr: Il est trop lent
+      en: It is too slow
+  - text:
+      fr: Il ne protège pas d'une panne de disque
+      en: It does not protect against disk failure
+  - text:
+      fr: Il est en lecture seule
+      en: It is read-only
+  explanation:
+    fr: 'Règle 3-2-1 : 3 copies, 2 supports, 1 hors site.'
+    en: '3-2-1 rule: 3 copies, 2 media, 1 off-site.'
+- level: expert
+  type: free
+  text:
+    fr: Quel numéro de champ de fstab fixe l'ordre de vérification fsck ?
+    en: Which fstab field number sets the fsck check order?
+  answer: '6'
+  explanation:
+    fr: 0 = jamais, 1 = racine, 2 = les autres. Ignoré pour XFS.
+    en: 0 = never, 1 = root, 2 = others. Ignored for XFS.
+- level: expert
+  type: qcm
+  text:
+    fr: Pourquoi « df » montre-t-il de la place utilisée que « du » ne trouve pas ?
+    en: Why does "df" show used space that "du" cannot find?
+  choices:
+  - text:
+      fr: Fichiers supprimés encore ouverts ou cachés sous un point de montage
+      en: Deleted files still open, or hidden under a mount point
+    correct: true
+  - text:
+      fr: du est buggé
+      en: du is buggy
+  - text:
+      fr: Le swap compte dans df
+      en: Swap counts in df
+  - text:
+      fr: Les quotas
+      en: Quotas
+  explanation:
+    fr: Vérifier lsof +L1 et monter / ailleurs en --bind pour voir dessous.
+    en: Check lsof +L1 and bind-mount / elsewhere to look underneath.
+- level: expert
+  type: qcm
+  text:
+    fr: Que fait « dnf module » sur Rocky 9 ?
+    en: What does "dnf module" do on Rocky 9?
+  choices:
+  - text:
+      fr: Choisit un flux de versions (ex. nodejs:20)
+      en: Picks a version stream (e.g. nodejs:20)
+    correct: true
+  - text:
+      fr: Charge un module noyau
+      en: Loads a kernel module
+  - text:
+      fr: Crée un dépôt
+      en: Creates a repository
+  - text:
+      fr: Installe Python
+      en: Installs Python
+  explanation:
+    fr: Rocky 10 abandonne les modules au profit de paquets nommés par version.
+    en: Rocky 10 drops modules in favour of version-named packages.
+- level: expert
+  type: qcm
+  text:
+    fr: Que fait « rpm -K paquet.rpm » ?
+    en: What does "rpm -K package.rpm" do?
+  choices:
+  - text:
+      fr: Vérifie signature et sommes de contrôle du fichier
+      en: Checks the file's signature and checksums
+    correct: true
+  - text:
+      fr: Installe sans clé
+      en: Installs without key
+  - text:
+      fr: Supprime la clé
+      en: Removes the key
+  - text:
+      fr: Liste les fichiers
+      en: Lists files
+  explanation:
+    fr: « signatures OK » attendu ; sinon ne pas installer.
+    en: '"signatures OK" expected; otherwise do not install.'
+- level: expert
+  type: qcm
+  text:
+    fr: 'Swap sur un fichier XFS : quelle condition ?'
+    en: 'Swap on an XFS file: which condition?'
+  choices:
+  - text:
+      fr: Fichier sans trous, créé avec dd ou fallocate
+      en: File without holes, made with dd or fallocate
+    correct: true
+  - text:
+      fr: Taille multiple de 1 Go
+      en: Size multiple of 1 GB
+  - text:
+      fr: Fichier dans /tmp
+      en: File in /tmp
+  - text:
+      fr: Fichier chiffré
+      en: Encrypted file
+  explanation:
+    fr: Puis chmod 600, mkswap, swapon, et une ligne dans fstab.
+    en: Then chmod 600, mkswap, swapon, and an fstab line.

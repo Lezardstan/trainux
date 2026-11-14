@@ -1,0 +1,1913 @@
+# Questions de départ : Processus et services (100 questions, 20 par niveau).
+# Chargées une seule fois, au premier démarrage de trainux-admin qui trouve ce fichier.
+# Ensuite, l'admin peut les modifier ou les supprimer dans la console : elles ne reviennent pas.
+# Format : celui de l'import de la console (voir examples/import.yaml).
+category:
+  slug: processus
+questions:
+- level: bac
+  type: qcm
+  text:
+    fr: Quelle commande affiche la liste des processus ?
+    en: Which command shows the list of processes?
+  choices:
+  - text: ps
+    correct: true
+  - text: ls
+  - text: proc
+  - text: pwd
+  hints:
+  - fr: Abréviation de « process status ».
+    en: Short for "process status".
+  explanation:
+    fr: ps (process status) affiche les processus ; ps aux les montre tous, avec leur propriétaire.
+    en: ps (process status) shows processes; ps aux shows them all, with their owner.
+- level: bac
+  type: free
+  text:
+    fr: Quelle commande affiche les processus en temps réel, triés par usage du processeur ?
+    en: Which command shows processes in real time, sorted by CPU usage?
+  answer: top
+  hints:
+  - fr: 'Trois lettres : ce qui est « en haut » du classement.'
+    en: 'Three letters: what is at the "top" of the list.'
+  explanation:
+    fr: top se met à jour toutes les quelques secondes ; q pour quitter.
+    en: top refreshes every few seconds; q to quit.
+- level: bac
+  type: qcm
+  text:
+    fr: Qu'est-ce qu'un PID ?
+    en: What is a PID?
+  choices:
+  - text:
+      fr: Le numéro unique d'un processus
+      en: The unique number of a process
+    correct: true
+  - text:
+      fr: Le mot de passe d'un processus
+      en: A process password
+  - text:
+      fr: Le nom d'un paquet
+      en: A package name
+  - text:
+      fr: Un type de fichier
+      en: A file type
+  explanation:
+    fr: 'Process IDentifier : on s''en sert pour désigner un processus, par exemple avec kill.'
+    en: 'Process IDentifier: used to point at a process, for example with kill.'
+- level: bac
+  type: qcm
+  text:
+    fr: Que fait Ctrl+C dans un terminal ?
+    en: What does Ctrl+C do in a terminal?
+  choices:
+  - text:
+      fr: Il interrompt le programme en cours
+      en: It interrupts the running program
+    correct: true
+  - text:
+      fr: Il copie le texte sélectionné
+      en: It copies the selected text
+  - text:
+      fr: Il ferme le terminal
+      en: It closes the terminal
+  - text:
+      fr: Il met le programme en pause
+      en: It pauses the program
+  explanation:
+    fr: 'Ctrl+C envoie le signal SIGINT au programme au premier plan. Pour copier dans un terminal : Ctrl+Maj+C.'
+    en: 'Ctrl+C sends the SIGINT signal to the foreground program. To copy in a terminal: Ctrl+Shift+C.'
+- level: bac
+  type: free
+  text:
+    fr: Quelle commande envoie un signal à un processus, par exemple pour l'arrêter, à partir de son numéro ?
+    en: Which command sends a signal to a process, for example to stop it, given its number?
+  answer: kill
+  hints:
+  - fr: Le verbe anglais « tuer ».
+    en: The English verb meaning to put to death.
+  explanation:
+    fr: kill 1234 demande poliment au processus 1234 de s'arrêter (signal TERM).
+    en: kill 1234 politely asks process 1234 to stop (TERM signal).
+- level: bac
+  type: qcm
+  text:
+    fr: Que fait « systemctl start nginx » ?
+    en: What does "systemctl start nginx" do?
+  choices:
+  - text:
+      fr: Il démarre le service nginx
+      en: It starts the nginx service
+    correct: true
+  - text:
+      fr: Il installe nginx
+      en: It installs nginx
+  - text:
+      fr: Il active nginx au démarrage de la machine
+      en: It enables nginx at boot
+  - text:
+      fr: Il affiche l'état de nginx
+      en: It shows nginx's status
+  explanation:
+    fr: start démarre maintenant ; enable règle le démarrage automatique. Il faut sudo.
+    en: start runs it now; enable sets up automatic start. You need sudo.
+- level: bac
+  type: qcm
+  text:
+    fr: Quelle commande affiche l'état d'un service ?
+    en: Which command shows the state of a service?
+  choices:
+  - text: systemctl status sshd
+    correct: true
+  - text: systemctl show-me sshd
+  - text: service sshd info
+  - text: ps sshd
+  explanation:
+    fr: status indique s'il tourne (active), depuis quand, son PID et ses derniers messages.
+    en: status tells whether it runs (active), since when, its PID and its last messages.
+- level: bac
+  type: qcm
+  text:
+    fr: Que fait le caractère « & » à la fin d'une commande ?
+    en: What does the "&" character at the end of a command do?
+  choices:
+  - text:
+      fr: Il lance la commande en arrière-plan
+      en: It runs the command in the background
+    correct: true
+  - text:
+      fr: Il lance la commande deux fois
+      en: It runs the command twice
+  - text:
+      fr: Il enchaîne avec la commande suivante
+      en: It chains with the next command
+  - text:
+      fr: Il donne les droits root
+      en: It gives root rights
+  explanation:
+    fr: Le terminal reste disponible pendant que la commande tourne. jobs liste les tâches de fond.
+    en: The terminal stays available while the command runs. jobs lists background tasks.
+- level: bac
+  type: qcm
+  text:
+    fr: Qu'est-ce qu'un service (ou démon) sous Linux ?
+    en: What is a service (or daemon) on Linux?
+  choices:
+  - text:
+      fr: Un programme qui tourne en fond, sans fenêtre
+      en: A program running in the background, without a window
+    correct: true
+  - text:
+      fr: Un programme malveillant
+      en: A malicious program
+  - text:
+      fr: Un fichier de configuration
+      en: A configuration file
+  - text:
+      fr: Un compte administrateur
+      en: An administrator account
+  explanation:
+    fr: Serveur web, SSH, planificateur… Sur Rocky, systemd les démarre et les surveille.
+    en: Web server, SSH, scheduler… On Rocky, systemd starts and watches them.
+- level: bac
+  type: qcm
+  text:
+    fr: Que fait « systemctl enable sshd » ?
+    en: What does "systemctl enable sshd" do?
+  choices:
+  - text:
+      fr: sshd démarrera automatiquement au démarrage de la machine
+      en: sshd will start automatically at boot
+    correct: true
+  - text:
+      fr: Il démarre sshd tout de suite
+      en: It starts sshd right now
+  - text:
+      fr: Il autorise sshd dans le pare-feu
+      en: It allows sshd in the firewall
+  - text:
+      fr: Il installe sshd
+      en: It installs sshd
+  explanation:
+    fr: enable ne démarre rien maintenant, sauf avec --now. disable fait l'inverse.
+    en: enable starts nothing now, except with --now. disable does the opposite.
+- level: bac
+  type: qcm
+  text:
+    fr: Quelle commande arrête le service nginx ?
+    en: Which command stops the nginx service?
+  choices:
+  - text: systemctl stop nginx
+    correct: true
+  - text: systemctl kill-all nginx
+  - text: systemctl end nginx
+  - text: nginx --quit-all
+  explanation:
+    fr: stop l'arrête maintenant ; s'il est activé, il redémarrera au prochain démarrage de la machine.
+    en: stop halts it now; if enabled, it will start again at next boot.
+- level: bac
+  type: qcm
+  text:
+    fr: Quelles commandes éteignent la machine ? (2 réponses)
+    en: Which commands shut the machine down? (2 answers)
+  choices:
+  - text: poweroff
+    correct: true
+  - text: shutdown -h now
+    correct: true
+  - text: logout
+  - text: exit
+  explanation:
+    fr: logout et exit ferment seulement votre session. Éteindre demande les droits root.
+    en: logout and exit only close your session. Shutting down needs root rights.
+- level: bac
+  type: qcm
+  text:
+    fr: Quelle commande redémarre la machine ?
+    en: Which command restarts the machine?
+  choices:
+  - text: reboot
+    correct: true
+  - text: restart
+  - text: reload
+  - text: reset
+  explanation:
+    fr: 'reboot (avec sudo) redémarre proprement : les services sont arrêtés avant.'
+    en: 'reboot (with sudo) restarts cleanly: services are stopped first.'
+- level: bac
+  type: qcm
+  text:
+    fr: Sur Rocky Linux, quel programme a le PID 1 ?
+    en: On Rocky Linux, which program has PID 1?
+  choices:
+  - text: systemd
+    correct: true
+  - text: bash
+  - text: init.d
+  - text: kernel
+  explanation:
+    fr: Le noyau lance systemd en premier ; tous les autres processus en descendent.
+    en: The kernel starts systemd first; every other process descends from it.
+- level: bac
+  type: qcm
+  text:
+    fr: Que montre la commande uptime ?
+    en: What does the uptime command show?
+  choices:
+  - text:
+      fr: Depuis combien de temps la machine tourne, et sa charge
+      en: How long the machine has been running, and its load
+    correct: true
+  - text:
+      fr: L'heure de la prochaine mise à jour
+      en: The time of the next update
+  - text:
+      fr: La vitesse du réseau
+      en: The network speed
+  - text:
+      fr: Le temps restant de batterie
+      en: The remaining battery time
+  explanation:
+    fr: 'Exemple : « up 12 days, 2 users, load average: 0.10, 0.08, 0.05 ».'
+    en: 'Example: "up 12 days, 2 users, load average: 0.10, 0.08, 0.05".'
+- level: bac
+  type: free
+  text:
+    fr: Quelle commande affiche la mémoire vive totale, utilisée et disponible ?
+    en: Which command shows total, used and available RAM?
+  answer: free
+  hints:
+  - fr: Le mot anglais pour « libre ».
+    en: The word for "not used".
+  explanation:
+    fr: free -h affiche les valeurs en Mio ou Gio ; la colonne available est la plus parlante.
+    en: free -h shows values in MiB or GiB; the available column is the most telling.
+- level: bac
+  type: qcm
+  text:
+    fr: Que fait Ctrl+Z dans un terminal ?
+    en: What does Ctrl+Z do in a terminal?
+  choices:
+  - text:
+      fr: Il suspend le programme en cours
+      en: It suspends the running program
+    correct: true
+  - text:
+      fr: Il annule la dernière commande
+      en: It undoes the last command
+  - text:
+      fr: Il ferme le terminal
+      en: It closes the terminal
+  - text:
+      fr: Il efface l'écran
+      en: It clears the screen
+  explanation:
+    fr: Le programme est mis en pause ; fg le reprend au premier plan, bg en arrière-plan.
+    en: The program is paused; fg resumes it in the foreground, bg in the background.
+- level: bac
+  type: qcm
+  text:
+    fr: Que veut dire le « d » final de sshd ou crond ?
+    en: What does the final "d" of sshd or crond mean?
+  choices:
+  - text:
+      fr: 'daemon : un programme qui tourne en fond'
+      en: 'daemon: a program running in the background'
+    correct: true
+  - text: debug
+  - text: disabled
+  - text: download
+  explanation:
+    fr: sshd est le serveur SSH ; ssh le client.
+    en: sshd is the SSH server; ssh is the client.
+- level: bac
+  type: free
+  text:
+    fr: Quelle commande gère les services sur Rocky Linux (démarrer, arrêter, activer) ?
+    en: Which command manages services on Rocky Linux (start, stop, enable)?
+  answer: systemctl
+  hints:
+  - fr: Elle commence par le nom du gestionnaire de services, systemd.
+    en: It starts with the name of the service manager, systemd.
+  explanation:
+    fr: systemctl start|stop|restart|status|enable|disable nom_du_service.
+    en: systemctl start|stop|restart|status|enable|disable service_name.
+- level: bac
+  type: qcm
+  text:
+    fr: Quelle touche quitte la commande top ?
+    en: Which key quits the top command?
+  choices:
+  - text: q
+    correct: true
+  - text: x
+  - text:
+      fr: Échap
+      en: Escape
+  - text:
+      fr: Entrée
+      en: Enter
+  explanation:
+    fr: q (quit), comme dans less ou man.
+    en: q (quit), as in less or man.
+- level: bac+2
+  type: qcm
+  text:
+    fr: Quel signal envoie « kill 1234 » sans autre option ?
+    en: Which signal does "kill 1234" send without any option?
+  choices:
+  - text: SIGTERM (15)
+    correct: true
+  - text: SIGKILL (9)
+  - text: SIGINT (2)
+  - text: SIGHUP (1)
+  hints:
+  - fr: C'est le signal de « terminaison » polie.
+    en: It is the polite "termination" signal.
+  explanation:
+    fr: 'SIGTERM demande l''arrêt : le programme peut finir proprement (fermer ses fichiers…).'
+    en: 'SIGTERM asks to stop: the program can finish cleanly (close its files…).'
+- level: bac+2
+  type: qcm
+  text:
+    fr: Que fait « kill -9 1234 » ?
+    en: What does "kill -9 1234" do?
+  choices:
+  - text:
+      fr: Il tue le processus sans qu'il puisse réagir (SIGKILL)
+      en: It kills the process without letting it react (SIGKILL)
+    correct: true
+  - text:
+      fr: Il l'arrête dans 9 secondes
+      en: It stops it in 9 seconds
+  - text:
+      fr: Il tue 9 processus
+      en: It kills 9 processes
+  - text:
+      fr: Il le met en pause
+      en: It pauses it
+  explanation:
+    fr: 'À garder en dernier recours : le programme ne peut rien enregistrer ni nettoyer.'
+    en: 'Keep it as a last resort: the program cannot save or clean up anything.'
+- level: bac+2
+  type: free
+  text:
+    fr: Quelle commande liste les tâches lancées en arrière-plan ou suspendues dans le shell courant ?
+    en: Which command lists the jobs started in the background or suspended in the current shell?
+  answer: jobs
+  hints:
+  - fr: Le mot anglais pour « tâches ».
+    en: The plural of "job".
+  explanation:
+    fr: jobs affiche [1]+ Stopped ou Running ; %1 désigne la tâche 1.
+    en: jobs shows [1]+ Stopped or Running; %1 refers to job 1.
+- level: bac+2
+  type: qcm
+  text:
+    fr: Que fait la commande fg ?
+    en: What does the fg command do?
+  choices:
+  - text:
+      fr: Elle ramène une tâche au premier plan
+      en: It brings a job back to the foreground
+    correct: true
+  - text:
+      fr: Elle force l'arrêt d'une tâche
+      en: It forces a job to stop
+  - text:
+      fr: Elle affiche le groupe d'un fichier
+      en: It shows a file's group
+  - text:
+      fr: Elle lance un programme graphique
+      en: It starts a graphical program
+  explanation:
+    fr: fg = foreground. bg (background) relance une tâche suspendue en arrière-plan.
+    en: fg = foreground. bg (background) resumes a suspended job in the background.
+- level: bac+2
+  type: qcm
+  text:
+    fr: Après Ctrl+Z, quelle commande relance la tâche en arrière-plan ?
+    en: After Ctrl+Z, which command resumes the job in the background?
+  choices:
+  - text: bg
+    correct: true
+  - text: fg
+  - text: back
+  - text: run
+  explanation:
+    fr: La tâche reprend sans bloquer le terminal, comme si elle avait été lancée avec &.
+    en: The job resumes without blocking the terminal, as if started with &.
+- level: bac+2
+  type: qcm
+  text:
+    fr: Dans la colonne STAT de ps, que signifie « Z » ?
+    en: In ps's STAT column, what does "Z" mean?
+  choices:
+  - text:
+      fr: 'Processus zombie : terminé, en attente que son parent le récupère'
+      en: 'Zombie process: finished, waiting for its parent to collect it'
+    correct: true
+  - text:
+      fr: Processus en veille profonde
+      en: Process in deep sleep
+  - text:
+      fr: Processus compressé
+      en: Compressed process
+  - text:
+      fr: Processus prioritaire
+      en: High-priority process
+  explanation:
+    fr: 'Autres états : R en cours, S en attente, D attente non interruptible, T arrêté.'
+    en: 'Other states: R running, S sleeping, D uninterruptible sleep, T stopped.'
+- level: bac+2
+  type: qcm
+  text:
+    fr: À quoi sert nohup devant une commande ?
+    en: What is nohup for in front of a command?
+  choices:
+  - text:
+      fr: Elle continue même après la fermeture du terminal
+      en: It keeps running after the terminal closes
+    correct: true
+  - text:
+      fr: Elle s'exécute sans affichage d'erreur
+      en: It runs without showing errors
+  - text:
+      fr: Elle ne peut pas être interrompue par root
+      en: root cannot interrupt it
+  - text:
+      fr: Elle tourne sans réseau
+      en: It runs without network
+  explanation:
+    fr: nohup ignore le signal SIGHUP envoyé à la fermeture du terminal ; la sortie va dans nohup.out.
+    en: nohup ignores the SIGHUP signal sent when the terminal closes; output goes to nohup.out.
+- level: bac+2
+  type: qcm
+  text:
+    fr: Que montre « journalctl -u sshd » ?
+    en: What does "journalctl -u sshd" show?
+  choices:
+  - text:
+      fr: Les messages du journal du service sshd
+      en: The journal messages of the sshd service
+    correct: true
+  - text:
+      fr: Les utilisateurs connectés en SSH
+      en: Users logged in through SSH
+  - text:
+      fr: La configuration de sshd
+      en: sshd's configuration
+  - text:
+      fr: Les mises à jour de sshd
+      en: sshd's updates
+  explanation:
+    fr: -u = unité systemd. Sans option, journalctl affiche tout le journal.
+    en: -u = systemd unit. Without option, journalctl shows the whole journal.
+- level: bac+2
+  type: qcm
+  text:
+    fr: Que fait l'option -f de journalctl ?
+    en: What does journalctl's -f option do?
+  choices:
+  - text:
+      fr: Elle affiche les nouveaux messages au fil de l'eau
+      en: It shows new messages as they arrive
+    correct: true
+  - text:
+      fr: Elle filtre les erreurs
+      en: It filters errors
+  - text:
+      fr: Elle force la suppression du journal
+      en: It forces journal deletion
+  - text:
+      fr: Elle affiche le journal complet sans pagination
+      en: It shows the full journal without paging
+  explanation:
+    fr: Comme tail -f, pour regarder un service en direct pendant un essai.
+    en: Like tail -f, to watch a service live during a test.
+- level: bac+2
+  type: qcm
+  text:
+    fr: Quelles commandes envoient un signal à tous les processus d'un nom donné ? (2 réponses)
+    en: Which commands send a signal to all processes of a given name? (2 answers)
+  choices:
+  - text: pkill
+    correct: true
+  - text: killall
+    correct: true
+  - text: kill -a
+  - text: stopall
+  explanation:
+    fr: pkill nginx ou killall nginx. Vérifier d'abord avec pgrep -l nginx ce qui sera visé.
+    en: pkill nginx or killall nginx. First check with pgrep -l nginx what will be hit.
+- level: bac+2
+  type: qcm
+  text:
+    fr: Que fait « pgrep sshd » ?
+    en: What does "pgrep sshd" do?
+  choices:
+  - text:
+      fr: Il affiche les PID des processus nommés sshd
+      en: It prints the PIDs of processes named sshd
+    correct: true
+  - text:
+      fr: Il cherche sshd dans les fichiers
+      en: It searches sshd in files
+  - text:
+      fr: Il arrête sshd
+      en: It stops sshd
+  - text:
+      fr: Il installe sshd
+      en: It installs sshd
+  explanation:
+    fr: -l ajoute le nom, -u filtre par utilisateur.
+    en: -l adds the name, -u filters by user.
+- level: bac+2
+  type: qcm
+  text:
+    fr: Que répond « systemctl is-enabled sshd » ?
+    en: What does "systemctl is-enabled sshd" answer?
+  choices:
+  - text:
+      fr: Si sshd démarre automatiquement au démarrage de la machine
+      en: Whether sshd starts automatically at boot
+    correct: true
+  - text:
+      fr: Si sshd tourne en ce moment
+      en: Whether sshd is running right now
+  - text:
+      fr: Si sshd est installé
+      en: Whether sshd is installed
+  - text:
+      fr: Si sshd accepte les connexions root
+      en: Whether sshd accepts root logins
+  explanation:
+    fr: Réponse enabled ou disabled. is-active, lui, dit s'il tourne.
+    en: Answer enabled or disabled. is-active tells whether it runs.
+- level: bac+2
+  type: free
+  text:
+    fr: Quelle commande change la priorité d'un processus déjà lancé ?
+    en: Which command changes the priority of an already running process?
+  answer: renice
+  hints:
+  - fr: nice, avec le préfixe « re- ».
+    en: nice, with the "re-" prefix.
+  explanation:
+    fr: 'renice -n 10 -p 1234 rend le processus plus « gentil » : il laisse passer les autres.'
+    en: 'renice -n 10 -p 1234 makes the process "nicer": it lets others go first.'
+- level: bac+2
+  type: qcm
+  text:
+    fr: Que fait « nice -n 10 sauvegarde.sh » ?
+    en: What does "nice -n 10 sauvegarde.sh" do?
+  choices:
+  - text:
+      fr: Il lance le script avec une priorité plus basse
+      en: It runs the script with a lower priority
+    correct: true
+  - text:
+      fr: Il le lance 10 fois
+      en: It runs it 10 times
+  - text:
+      fr: Il le lance dans 10 secondes
+      en: It runs it in 10 seconds
+  - text:
+      fr: Il le lance avec 10 processeurs
+      en: It runs it with 10 CPUs
+  explanation:
+    fr: Plus la valeur nice est haute, moins le processus est prioritaire.
+    en: The higher the nice value, the lower the process priority.
+- level: bac+2
+  type: qcm
+  text:
+    fr: Quelle est la plage des valeurs nice ?
+    en: What is the range of nice values?
+  choices:
+  - text:
+      fr: De -20 (plus prioritaire) à 19 (moins prioritaire)
+      en: From -20 (highest priority) to 19 (lowest)
+    correct: true
+  - text:
+      fr: De 0 à 100
+      en: From 0 to 100
+  - text:
+      fr: De 1 à 10
+      en: From 1 to 10
+  - text:
+      fr: De -1 à 1
+      en: From -1 to 1
+  explanation:
+    fr: Seul root peut baisser la valeur (augmenter la priorité).
+    en: Only root can lower the value (raise the priority).
+- level: bac+2
+  type: qcm
+  text:
+    fr: Que désigne le PPID d'un processus ?
+    en: What does a process's PPID refer to?
+  choices:
+  - text:
+      fr: Le PID de son processus parent
+      en: The PID of its parent process
+    correct: true
+  - text:
+      fr: Son PID prioritaire
+      en: Its priority PID
+  - text:
+      fr: Le PID du premier processus
+      en: The PID of the first process
+  - text:
+      fr: Son PID précédent
+      en: Its previous PID
+  explanation:
+    fr: 'ps -ef affiche la colonne PPID : chaque processus est créé par un autre.'
+    en: 'ps -ef shows the PPID column: every process is created by another one.'
+- level: bac+2
+  type: free
+  text:
+    fr: Quelle commande affiche les processus sous forme d'arbre parent-enfant ?
+    en: Which command shows processes as a parent-child tree?
+  answer: pstree
+  hints:
+  - fr: ps suivi du mot anglais pour « arbre ».
+    en: ps followed by the word for a plant with branches.
+  explanation:
+    fr: pstree -p ajoute les PID. ps -ef --forest donne un résultat proche.
+    en: pstree -p adds the PIDs. ps -ef --forest gives a similar result.
+- level: bac+2
+  type: qcm
+  text:
+    fr: Que fait « crontab -e » ?
+    en: What does "crontab -e" do?
+  choices:
+  - text:
+      fr: Il ouvre la liste des tâches planifiées de l'utilisateur pour la modifier
+      en: It opens the user's scheduled tasks for editing
+    correct: true
+  - text:
+      fr: Il exécute toutes les tâches tout de suite
+      en: It runs all tasks right now
+  - text:
+      fr: Il efface les tâches planifiées
+      en: It erases scheduled tasks
+  - text:
+      fr: Il affiche l'heure
+      en: It shows the time
+  explanation:
+    fr: crontab -l les liste, crontab -r les supprime toutes (attention).
+    en: crontab -l lists them, crontab -r deletes them all (careful).
+- level: bac+2
+  type: qcm
+  text:
+    fr: Quand s'exécute la ligne cron « 0 3 * * * /opt/sauvegarde.sh » ?
+    en: When does the cron line "0 3 * * * /opt/sauvegarde.sh" run?
+  choices:
+  - text:
+      fr: Tous les jours à 3 h 00
+      en: Every day at 3:00
+    correct: true
+  - text:
+      fr: Toutes les 3 minutes
+      en: Every 3 minutes
+  - text:
+      fr: Le 3 de chaque mois
+      en: On the 3rd of each month
+  - text:
+      fr: Trois fois par jour
+      en: Three times a day
+  explanation:
+    fr: 'Champs : minute, heure, jour du mois, mois, jour de la semaine.'
+    en: 'Fields: minute, hour, day of month, month, day of week.'
+- level: bac+2
+  type: qcm
+  text:
+    fr: Que représentent les trois nombres de « load average » ?
+    en: What do the three "load average" numbers represent?
+  choices:
+  - text:
+      fr: La charge moyenne sur 1, 5 et 15 minutes
+      en: The average load over 1, 5 and 15 minutes
+    correct: true
+  - text:
+      fr: Processeur, mémoire, disque
+      en: CPU, memory, disk
+  - text:
+      fr: Minimum, moyenne, maximum
+      en: Minimum, average, maximum
+  - text:
+      fr: Utilisateurs, services, noyau
+      en: Users, services, kernel
+  explanation:
+    fr: 'À comparer au nombre de cœurs : 4,0 sur 4 cœurs = machine occupée à plein.'
+    en: 'Compare with the number of cores: 4.0 on 4 cores = machine fully busy.'
+- level: bac+3
+  type: qcm
+  text:
+    fr: Où l'administrateur doit-il placer ses propres fichiers d'unité systemd ?
+    en: Where should the administrator put their own systemd unit files?
+  choices:
+  - text: /etc/systemd/system
+    correct: true
+  - text: /usr/lib/systemd/system
+  - text: /var/lib/systemd
+  - text: /etc/init.d
+  hints:
+  - fr: Les réglages locaux vont dans /etc.
+    en: Local settings go to /etc.
+  explanation:
+    fr: /usr/lib/systemd/system appartient aux paquets ; /etc/systemd/system est prioritaire et n'est pas écrasé par les mises à jour.
+    en: /usr/lib/systemd/system belongs to packages; /etc/systemd/system takes priority and is not overwritten by updates.
+- level: bac+3
+  type: free
+  text:
+    fr: Quelle sous-commande de systemctl fait relire les fichiers d'unité après une modification ?
+    en: Which systemctl subcommand rereads unit files after a change?
+  answer: daemon-reload
+  hints:
+  - fr: Elle « recharge le démon » systemd.
+    en: It "reloads the daemon".
+  explanation:
+    fr: Sans systemctl daemon-reload, systemd garde l'ancienne version en mémoire et le signale par un avertissement.
+    en: Without systemctl daemon-reload, systemd keeps the old version in memory and warns about it.
+- level: bac+3
+  type: qcm
+  text:
+    fr: Dans une unité de service, que fait « Restart=on-failure » ?
+    en: In a service unit, what does "Restart=on-failure" do?
+  choices:
+  - text:
+      fr: systemd relance le service s'il s'arrête en erreur
+      en: systemd restarts the service if it stops with an error
+    correct: true
+  - text:
+      fr: Le service redémarre chaque jour
+      en: The service restarts every day
+  - text:
+      fr: La machine redémarre si le service échoue
+      en: The machine reboots if the service fails
+  - text:
+      fr: Le service ne redémarre jamais
+      en: The service never restarts
+  explanation:
+    fr: Un arrêt normal (code 0) ne déclenche pas de redémarrage ; RestartSec règle le délai.
+    en: A normal stop (code 0) does not trigger a restart; RestartSec sets the delay.
+- level: bac+3
+  type: qcm
+  text:
+    fr: Que signifie « WantedBy=multi-user.target » dans la section [Install] ?
+    en: What does "WantedBy=multi-user.target" mean in the [Install] section?
+  choices:
+  - text:
+      fr: Activé, le service démarre avec le mode multi-utilisateur (sans interface graphique)
+      en: Once enabled, the service starts with multi-user mode (no graphical interface)
+    correct: true
+  - text:
+      fr: Le service est réservé aux utilisateurs multiples
+      en: The service is for multiple users only
+  - text:
+      fr: Le service démarre avant tout le reste
+      en: The service starts before everything else
+  - text:
+      fr: Le service ne peut pas être désactivé
+      en: The service cannot be disabled
+  explanation:
+    fr: systemctl enable crée un lien dans multi-user.target.wants/.
+    en: systemctl enable creates a link in multi-user.target.wants/.
+- level: bac+3
+  type: qcm
+  text:
+    fr: Quelle commande affiche la cible (target) de démarrage par défaut ?
+    en: Which command shows the default boot target?
+  choices:
+  - text: systemctl get-default
+    correct: true
+  - text: systemctl default
+  - text: runlevel --show
+  - text: systemctl boot-target
+  explanation:
+    fr: 'Sur un serveur : multi-user.target. systemctl set-default la change.'
+    en: 'On a server: multi-user.target. systemctl set-default changes it.'
+- level: bac+3
+  type: qcm
+  text:
+    fr: Que fait « systemctl mask cups » de plus que disable ?
+    en: What does "systemctl mask cups" do beyond disable?
+  choices:
+  - text:
+      fr: Il empêche tout démarrage, même manuel ou par dépendance
+      en: It prevents any start, even manual or through a dependency
+    correct: true
+  - text:
+      fr: Il cache le service dans les listes
+      en: It hides the service from listings
+  - text:
+      fr: Il chiffre la configuration
+      en: It encrypts the configuration
+  - text:
+      fr: Il supprime le paquet
+      en: It removes the package
+  explanation:
+    fr: L'unité est liée à /dev/null. unmask annule.
+    en: The unit is linked to /dev/null. unmask undoes it.
+- level: bac+3
+  type: qcm
+  text:
+    fr: Que montre « journalctl -b » ?
+    en: What does "journalctl -b" show?
+  choices:
+  - text:
+      fr: Les messages depuis le dernier démarrage
+      en: Messages since the last boot
+    correct: true
+  - text:
+      fr: Les messages en binaire
+      en: Messages in binary
+  - text:
+      fr: Les sauvegardes du journal
+      en: Journal backups
+  - text:
+      fr: Les messages des comptes bloqués
+      en: Messages about blocked accounts
+  explanation:
+    fr: -b -1 montre le démarrage précédent, utile après un plantage (si le journal est conservé).
+    en: -b -1 shows the previous boot, useful after a crash (if the journal is kept).
+- level: bac+3
+  type: qcm
+  text:
+    fr: Que filtre « journalctl -p err » ?
+    en: What does "journalctl -p err" filter?
+  choices:
+  - text:
+      fr: Les messages de niveau erreur et plus graves
+      en: Messages at error level and more severe
+    correct: true
+  - text:
+      fr: Les messages d'un processus nommé err
+      en: Messages of a process named err
+  - text:
+      fr: Les erreurs de mot de passe
+      en: Password errors
+  - text:
+      fr: Les messages en anglais
+      en: Messages in English
+  explanation:
+    fr: 'Niveaux : emerg, alert, crit, err, warning, notice, info, debug.'
+    en: 'Levels: emerg, alert, crit, err, warning, notice, info, debug.'
+- level: bac+3
+  type: qcm
+  text:
+    fr: Où journald garde-t-il le journal pour qu'il survive aux redémarrages ?
+    en: Where does journald keep the journal so that it survives reboots?
+  choices:
+  - text: /var/log/journal
+    correct: true
+  - text: /run/log/journal
+  - text: /tmp/journal
+  - text: /etc/journal
+  explanation:
+    fr: '/run/log/journal est en mémoire et perdu à l''arrêt. Réglage : Storage= dans journald.conf.'
+    en: '/run/log/journal lives in memory and is lost at shutdown. Setting: Storage= in journald.conf.'
+- level: bac+3
+  type: qcm
+  text:
+    fr: Comment fonctionne un timer systemd ?
+    en: How does a systemd timer work?
+  choices:
+  - text:
+      fr: Une unité .timer déclenche l'unité .service du même nom
+      en: A .timer unit triggers the .service unit of the same name
+    correct: true
+  - text:
+      fr: Il remplace l'horloge du système
+      en: It replaces the system clock
+  - text:
+      fr: Il limite la durée d'un service
+      en: It limits a service's run time
+  - text:
+      fr: Il lit /etc/crontab
+      en: It reads /etc/crontab
+  explanation:
+    fr: 'Avantages sur cron : journal intégré, dépendances, rattrapage avec Persistent=true. systemctl list-timers les liste.'
+    en: 'Advantages over cron: built-in logging, dependencies, catch-up with Persistent=true. systemctl list-timers lists them.'
+- level: bac+3
+  type: qcm
+  text:
+    fr: À quoi sert souvent le signal SIGHUP pour un démon ?
+    en: What is the SIGHUP signal often used for with a daemon?
+  choices:
+  - text:
+      fr: À lui faire relire sa configuration
+      en: Making it reread its configuration
+    correct: true
+  - text:
+      fr: À le tuer immédiatement
+      en: Killing it at once
+  - text:
+      fr: À le mettre en pause
+      en: Pausing it
+  - text:
+      fr: À vider son journal
+      en: Emptying its log
+  explanation:
+    fr: C'est souvent ce que fait systemctl reload pour ce service (ExecReload).
+    en: That is often what systemctl reload does for the service (ExecReload).
+- level: bac+3
+  type: qcm
+  text:
+    fr: Comment se débarrasser d'un processus zombie ?
+    en: How do you get rid of a zombie process?
+  choices:
+  - text:
+      fr: Son parent doit le récupérer ; sinon arrêter le parent
+      en: Its parent must collect it; otherwise stop the parent
+    correct: true
+  - text:
+      fr: kill -9 sur le zombie
+      en: kill -9 on the zombie
+  - text:
+      fr: Redémarrer obligatoirement la machine
+      en: Reboot the machine, necessarily
+  - text:
+      fr: Supprimer /proc/PID
+      en: Delete /proc/PID
+  explanation:
+    fr: 'Un zombie est déjà mort : il n''a plus rien à recevoir. Si le parent meurt, systemd l''adopte et le récupère.'
+    en: 'A zombie is already dead: it can receive nothing. If the parent dies, systemd adopts and collects it.'
+- level: bac+3
+  type: qcm
+  text:
+    fr: Que devient un processus dont le parent se termine ?
+    en: What happens to a process whose parent ends?
+  choices:
+  - text:
+      fr: Il est adopté par PID 1 (ou un processus « subreaper »)
+      en: It is adopted by PID 1 (or a "subreaper" process)
+    correct: true
+  - text:
+      fr: Il est tué aussi
+      en: It is killed too
+  - text:
+      fr: Il devient zombie
+      en: It becomes a zombie
+  - text:
+      fr: Il prend le PID de son parent
+      en: It takes its parent's PID
+  explanation:
+    fr: On parle de processus orphelin ; il continue de tourner normalement.
+    en: It is called an orphan process; it keeps running normally.
+- level: bac+3
+  type: qcm
+  text:
+    fr: Où lire la ligne de commande complète du processus 1234 ?
+    en: Where can you read the full command line of process 1234?
+  choices:
+  - text: /proc/1234/cmdline
+    correct: true
+  - text: /var/run/1234
+  - text: /etc/proc/1234
+  - text: /dev/1234
+  explanation:
+    fr: Les arguments y sont séparés par des caractères nuls ; ps -o args -p 1234 les affiche proprement.
+    en: Arguments are separated by null characters there; ps -o args -p 1234 prints them nicely.
+- level: bac+3
+  type: free
+  text:
+    fr: Quel est le numéro du signal SIGHUP ?
+    en: What is the number of the SIGHUP signal?
+  answer: '1'
+  hints:
+  - fr: C'est le premier de la liste de kill -l.
+    en: It is the first one in kill -l's list.
+  explanation:
+    fr: kill -1 PID équivaut à kill -HUP PID. kill -l liste les signaux.
+    en: kill -1 PID is the same as kill -HUP PID. kill -l lists the signals.
+- level: bac+3
+  type: qcm
+  text:
+    fr: Que montre « systemctl --failed » ?
+    en: What does "systemctl --failed" show?
+  choices:
+  - text:
+      fr: Les unités en échec
+      en: Units in a failed state
+    correct: true
+  - text:
+      fr: Les connexions refusées
+      en: Refused connections
+  - text:
+      fr: Les paquets mal installés
+      en: Badly installed packages
+  - text:
+      fr: Les démarrages ratés du mois
+      en: Failed boots of the month
+  explanation:
+    fr: 'Premier réflexe après un démarrage : vérifier que rien n''a échoué.'
+    en: 'First reflex after a boot: check that nothing failed.'
+- level: bac+3
+  type: free
+  text:
+    fr: Quelle commande planifie une tâche à exécuter une seule fois, plus tard ?
+    en: Which command schedules a task to run only once, later?
+  answer: at
+  hints:
+  - fr: Le mot anglais pour « à » (une heure).
+    en: The preposition used before a time.
+  explanation:
+    fr: echo 'reboot' | at 02:00 ; atq liste, atrm supprime. Service atd.
+    en: echo 'reboot' | at 02:00; atq lists, atrm removes. Service atd.
+- level: bac+3
+  type: qcm
+  text:
+    fr: Quelle est la différence entre « systemctl reload » et « systemctl restart » ?
+    en: What is the difference between "systemctl reload" and "systemctl restart"?
+  choices:
+  - text:
+      fr: reload relit la configuration sans arrêter le service (s'il le permet)
+      en: reload rereads the configuration without stopping the service (if supported)
+    correct: true
+  - text:
+      fr: reload réinstalle le service
+      en: reload reinstalls the service
+  - text:
+      fr: restart ne change rien à la configuration
+      en: restart changes nothing about configuration
+  - text:
+      fr: Aucune différence
+      en: No difference
+  explanation:
+    fr: reload évite de couper les connexions en cours ; reload-or-restart choisit tout seul.
+    en: reload avoids cutting current connections; reload-or-restart picks automatically.
+- level: bac+3
+  type: qcm
+  text:
+    fr: Dans une unité de service, que contient ExecStart= ?
+    en: In a service unit, what does ExecStart= contain?
+  choices:
+  - text:
+      fr: La commande qui lance le service
+      en: The command that starts the service
+    correct: true
+  - text:
+      fr: L'heure de démarrage
+      en: The start time
+  - text:
+      fr: Le compte qui démarre le service
+      en: The account starting the service
+  - text:
+      fr: La liste des dépendances
+      en: The list of dependencies
+  explanation:
+    fr: Chemin absolu obligatoire. User= donne le compte, After= l'ordre de démarrage.
+    en: Absolute path required. User= sets the account, After= the start order.
+- level: bac+3
+  type: qcm
+  text:
+    fr: Une unité est modifiée sur le disque mais systemctl status affiche un avertissement. Que faut-il faire ?
+    en: A unit was changed on disk but systemctl status shows a warning. What must you do?
+  choices:
+  - text:
+      fr: systemctl daemon-reload, puis redémarrer le service
+      en: systemctl daemon-reload, then restart the service
+    correct: true
+  - text:
+      fr: Redémarrer la machine obligatoirement
+      en: Reboot the machine, necessarily
+  - text:
+      fr: Réinstaller systemd
+      en: Reinstall systemd
+  - text:
+      fr: Supprimer le journal
+      en: Delete the journal
+  explanation:
+    fr: Le message « changed on disk. Run 'systemctl daemon-reload' » le rappelle.
+    en: The message "changed on disk. Run 'systemctl daemon-reload'" says it.
+- level: pro
+  type: qcm
+  text:
+    fr: Que fait « systemctl edit nginx » ?
+    en: What does "systemctl edit nginx" do?
+  choices:
+  - text:
+      fr: Il crée une surcharge dans /etc/systemd/system/nginx.service.d/
+      en: It creates an override in /etc/systemd/system/nginx.service.d/
+    correct: true
+  - text:
+      fr: Il modifie directement le fichier livré par le paquet
+      en: It edits the package's file directly
+  - text:
+      fr: Il ouvre la configuration de nginx
+      en: It opens nginx's configuration
+  - text:
+      fr: Il recompile nginx
+      en: It recompiles nginx
+  hints:
+  - fr: Les ajouts vont dans un dossier « .d ».
+    en: Additions go into a ".d" directory.
+  explanation:
+    fr: Seules les lignes à changer sont écrites ; la mise à jour du paquet ne les écrase pas. daemon-reload est fait automatiquement.
+    en: Only the lines to change are written; package updates do not overwrite them. daemon-reload is done automatically.
+- level: pro
+  type: qcm
+  text:
+    fr: Que montre « systemd-analyze blame » ?
+    en: What does "systemd-analyze blame" show?
+  choices:
+  - text:
+      fr: Le temps de démarrage de chaque unité
+      en: Each unit's start-up time
+    correct: true
+  - text:
+      fr: Les services qui ont planté
+      en: Services that crashed
+  - text:
+      fr: Les utilisateurs fautifs
+      en: Faulty users
+  - text:
+      fr: Les erreurs de configuration
+      en: Configuration errors
+  explanation:
+    fr: systemd-analyze critical-chain montre la chaîne qui retarde réellement le démarrage.
+    en: systemd-analyze critical-chain shows the chain that really delays the boot.
+- level: pro
+  type: qcm
+  text:
+    fr: Que fait « MemoryMax=512M » dans une unité de service ?
+    en: What does "MemoryMax=512M" do in a service unit?
+  choices:
+  - text:
+      fr: Il limite la mémoire du service via son cgroup
+      en: It caps the service's memory through its cgroup
+    correct: true
+  - text:
+      fr: Il réserve 512 Mio pour le service
+      en: It reserves 512 MiB for the service
+  - text:
+      fr: Il limite la taille de ses fichiers
+      en: It limits its file sizes
+  - text:
+      fr: Il ajoute 512 Mio de swap
+      en: It adds 512 MiB of swap
+  explanation:
+    fr: Au-delà, le noyau tue des processus du service, pas ceux du reste de la machine.
+    en: Beyond it, the kernel kills processes of that service, not the rest of the machine.
+- level: pro
+  type: qcm
+  text:
+    fr: Quelle est la différence entre After= et Requires= ?
+    en: What is the difference between After= and Requires=?
+  choices:
+  - text:
+      fr: After= règle l'ordre, Requires= crée une dépendance
+      en: After= sets the order, Requires= creates a dependency
+    correct: true
+  - text:
+      fr: Ce sont des synonymes
+      en: They are synonyms
+  - text:
+      fr: After= démarre l'autre unité
+      en: After= starts the other unit
+  - text:
+      fr: Requires= règle seulement l'ordre
+      en: Requires= only sets the order
+  explanation:
+    fr: 'On les combine souvent : Requires=db.service et After=db.service.'
+    en: 'They are often combined: Requires=db.service and After=db.service.'
+- level: pro
+  type: qcm
+  text:
+    fr: Que veut dire Wants= par rapport à Requires= ?
+    en: What does Wants= mean compared with Requires=?
+  choices:
+  - text:
+      fr: 'Dépendance souple : l''échec de l''autre unité n''empêche pas le démarrage'
+      en: 'Soft dependency: the other unit failing does not prevent start'
+    correct: true
+  - text:
+      fr: Dépendance plus stricte
+      en: A stricter dependency
+  - text:
+      fr: Unité optionnelle jamais démarrée
+      en: Optional unit never started
+  - text:
+      fr: Démarrage différé d'une heure
+      en: Start delayed by one hour
+  explanation:
+    fr: Wants= est la forme recommandée dans la plupart des cas.
+    en: Wants= is the recommended form in most cases.
+- level: pro
+  type: qcm
+  text:
+    fr: Dans un timer, à quoi sert « Persistent=true » ?
+    en: In a timer, what is "Persistent=true" for?
+  choices:
+  - text:
+      fr: À lancer l'exécution manquée si la machine était éteinte
+      en: Running a missed execution if the machine was off
+    correct: true
+  - text:
+      fr: À garder le timer après une désinstallation
+      en: Keeping the timer after an uninstall
+  - text:
+      fr: À répéter sans fin la tâche
+      en: Repeating the task forever
+  - text:
+      fr: À conserver la sortie de la tâche
+      en: Keeping the task's output
+  explanation:
+    fr: Avec OnCalendar=daily, une tâche ratée pendant la nuit est rattrapée au démarrage.
+    en: With OnCalendar=daily, a task missed during the night is caught up at boot.
+- level: pro
+  type: qcm
+  text:
+    fr: Comment voir les messages de la dernière heure ?
+    en: How do you see the messages of the last hour?
+  choices:
+  - text: journalctl --since "1 hour ago"
+    correct: true
+  - text: journalctl -h 1
+  - text: journalctl --last 60
+  - text: journalctl -t 1h
+  explanation:
+    fr: --since et --until acceptent aussi « today », « yesterday » ou une date.
+    en: --since and --until also accept "today", "yesterday" or a date.
+- level: pro
+  type: qcm
+  text:
+    fr: Que fait « journalctl _PID=1234 » ?
+    en: What does "journalctl _PID=1234" do?
+  choices:
+  - text:
+      fr: Il affiche les messages émis par le processus 1234
+      en: It shows the messages emitted by process 1234
+    correct: true
+  - text:
+      fr: Il tue le processus 1234
+      en: It kills process 1234
+  - text:
+      fr: Il supprime ces messages
+      en: It deletes those messages
+  - text:
+      fr: Il crée un journal pour 1234
+      en: It creates a journal for 1234
+  explanation:
+    fr: Le journal est indexé par champs (_PID, _UID, _SYSTEMD_UNIT…) ; journalctl -o verbose les montre.
+    en: The journal is indexed by fields (_PID, _UID, _SYSTEMD_UNIT…); journalctl -o verbose shows them.
+- level: pro
+  type: free
+  text:
+    fr: Quelle commande affiche l'arbre des cgroups de systemd avec leurs processus ?
+    en: Which command shows systemd's cgroup tree with its processes?
+  answer: systemd-cgls
+  explanation:
+    fr: 'Chaque service a son cgroup : on voit tout de suite quels processus lui appartiennent.'
+    en: 'Each service has its own cgroup: you immediately see which processes belong to it.'
+- level: pro
+  type: qcm
+  text:
+    fr: Une machine à 4 cœurs a une charge moyenne de 8 depuis 15 minutes. Qu'en déduire ?
+    en: A 4-core machine has had a load average of 8 for 15 minutes. What does it mean?
+  choices:
+  - text:
+      fr: 'Elle est saturée : des tâches attendent le processeur ou le disque'
+      en: 'It is saturated: tasks are waiting for the CPU or the disk'
+    correct: true
+  - text:
+      fr: Elle utilise 8 % du processeur
+      en: It uses 8% of the CPU
+  - text:
+      fr: Tout va bien
+      en: Everything is fine
+  - text:
+      fr: 8 utilisateurs sont connectés
+      en: 8 users are logged in
+  explanation:
+    fr: 'La charge compte les tâches en cours et en attente (y compris d''E/S) : 2 par cœur ici.'
+    en: 'The load counts running and waiting tasks (including I/O): 2 per core here.'
+- level: pro
+  type: qcm
+  text:
+    fr: Que signifie l'état « D » d'un processus dans ps ?
+    en: What does process state "D" mean in ps?
+  choices:
+  - text:
+      fr: Attente non interruptible, souvent une entrée/sortie disque ou réseau
+      en: Uninterruptible sleep, often disk or network I/O
+    correct: true
+  - text:
+      fr: Processus détaché
+      en: Detached process
+  - text:
+      fr: Processus désactivé
+      en: Disabled process
+  - text:
+      fr: Processus de débogage
+      en: Debug process
+  explanation:
+    fr: 'Beaucoup de processus en D : disque lent ou partage réseau (NFS) bloqué.'
+    en: 'Many processes in D: slow disk or a stuck network share (NFS).'
+- level: pro
+  type: qcm
+  text:
+    fr: Que font « kill -STOP 1234 » puis « kill -CONT 1234 » ?
+    en: What do "kill -STOP 1234" then "kill -CONT 1234" do?
+  choices:
+  - text:
+      fr: Ils suspendent puis reprennent le processus
+      en: They suspend then resume the process
+    correct: true
+  - text:
+      fr: Ils l'arrêtent puis le relancent depuis le début
+      en: They stop it then start it from scratch
+  - text:
+      fr: Ils le tuent puis affichent son état
+      en: They kill it then show its state
+  - text:
+      fr: Ils n'ont aucun effet
+      en: They have no effect
+  explanation:
+    fr: Pratique pour geler un traitement gourmand pendant une opération urgente.
+    en: Handy to freeze a heavy task during an urgent operation.
+- level: pro
+  type: qcm
+  text:
+    fr: Que fait l'OOM killer du noyau ?
+    en: What does the kernel's OOM killer do?
+  choices:
+  - text:
+      fr: Il tue un processus quand la mémoire est épuisée
+      en: It kills a process when memory runs out
+    correct: true
+  - text:
+      fr: Il nettoie le cache disque
+      en: It cleans the disk cache
+  - text:
+      fr: Il arrête les connexions réseau
+      en: It stops network connections
+  - text:
+      fr: Il redémarre la machine
+      en: It reboots the machine
+  explanation:
+    fr: 'Les traces sont dans journalctl -k (« Out of memory: Killed process »).'
+    en: 'Traces are in journalctl -k ("Out of memory: Killed process").'
+- level: pro
+  type: qcm
+  text:
+    fr: Que fait « ionice -c3 commande » ?
+    en: What does "ionice -c3 command" do?
+  choices:
+  - text:
+      fr: Il ne donne accès au disque à la commande que quand il est libre
+      en: It gives the command disk access only when the disk is idle
+    correct: true
+  - text:
+      fr: Il compresse les écritures
+      en: It compresses writes
+  - text:
+      fr: Il limite la commande à 3 Mo/s
+      en: It limits the command to 3 MB/s
+  - text:
+      fr: Il lance 3 copies
+      en: It runs 3 copies
+  explanation:
+    fr: Classe 3 = idle. Utile pour une sauvegarde qui ne doit pas ralentir le service.
+    en: Class 3 = idle. Useful for a backup that must not slow down the service.
+- level: pro
+  type: qcm
+  text:
+    fr: Dans une unité de service, que règle User= ?
+    en: In a service unit, what does User= set?
+  choices:
+  - text:
+      fr: Le compte sous lequel tourne le service
+      en: The account the service runs as
+    correct: true
+  - text:
+      fr: Le compte autorisé à le redémarrer
+      en: The account allowed to restart it
+  - text:
+      fr: Le propriétaire du fichier d'unité
+      en: The unit file's owner
+  - text:
+      fr: Le nombre d'utilisateurs maximum
+      en: The maximum number of users
+  explanation:
+    fr: 'Sans User=, un service système tourne en root : à éviter quand c''est possible.'
+    en: 'Without User=, a system service runs as root: avoid it when possible.'
+- level: pro
+  type: free
+  text:
+    fr: Quelle sous-commande de systemctl affiche le fichier d'unité et toutes ses surcharges ?
+    en: Which systemctl subcommand shows the unit file and all its overrides?
+  answer: cat
+  explanation:
+    fr: systemctl cat nginx montre ce que systemd utilise vraiment, surcharges comprises.
+    en: systemctl cat nginx shows what systemd really uses, overrides included.
+- level: pro
+  type: qcm
+  text:
+    fr: À quoi sert « loginctl enable-linger alice » ?
+    en: What is "loginctl enable-linger alice" for?
+  choices:
+  - text:
+      fr: Les services utilisateur d'alice tournent même sans session ouverte
+      en: alice's user services run even without an open session
+    correct: true
+  - text:
+      fr: alice reste connectée pour toujours
+      en: alice stays logged in forever
+  - text:
+      fr: Les sessions d'alice ne se ferment plus
+      en: alice's sessions never close
+  - text:
+      fr: alice peut utiliser sudo
+      en: alice can use sudo
+  explanation:
+    fr: Indispensable pour un conteneur Podman sans root lancé avec systemctl --user.
+    en: Required for a rootless Podman container run with systemctl --user.
+- level: pro
+  type: qcm
+  text:
+    fr: À quoi sert « trap » dans un script shell ?
+    en: What is "trap" for in a shell script?
+  choices:
+  - text:
+      fr: À exécuter du code à la réception d'un signal ou à la sortie
+      en: Running code when a signal is received or at exit
+    correct: true
+  - text:
+      fr: À bloquer le clavier
+      en: Blocking the keyboard
+  - text:
+      fr: À capturer la sortie d'une commande
+      en: Capturing a command's output
+  - text:
+      fr: À empêcher l'exécution du script
+      en: Preventing the script from running
+  explanation:
+    fr: 'Exemple : trap ''rm -f "$tmp"'' EXIT nettoie même en cas d''erreur ou de Ctrl+C.'
+    en: 'Example: trap ''rm -f "$tmp"'' EXIT cleans up even on error or Ctrl+C.'
+- level: pro
+  type: qcm
+  text:
+    fr: Quel target systemd correspond à l'ancien niveau d'exécution 3 ?
+    en: Which systemd target matches the old runlevel 3?
+  choices:
+  - text: multi-user.target
+    correct: true
+  - text: graphical.target
+  - text: rescue.target
+  - text: emergency.target
+  explanation:
+    fr: Niveau 5 = graphical.target, niveau 1 = rescue.target.
+    en: Runlevel 5 = graphical.target, runlevel 1 = rescue.target.
+- level: pro
+  type: free
+  text:
+    fr: Quel est le numéro du signal envoyé par Ctrl+C (SIGINT) ?
+    en: What is the number of the signal sent by Ctrl+C (SIGINT)?
+  answer: '2'
+  explanation:
+    fr: Un script interrompu par Ctrl+C renvoie le code 130 (128 + 2).
+    en: A script interrupted by Ctrl+C returns code 130 (128 + 2).
+- level: expert
+  type: qcm
+  text:
+    fr: Quelle est la différence entre fork() et exec() ?
+    en: What is the difference between fork() and exec()?
+  choices:
+  - text:
+      fr: fork duplique le processus, exec remplace son programme
+      en: fork duplicates the process, exec replaces its program
+    correct: true
+  - text:
+      fr: Ce sont des synonymes
+      en: They are synonyms
+  - text:
+      fr: fork tue, exec lance
+      en: fork kills, exec starts
+  - text:
+      fr: exec duplique, fork remplace
+      en: exec duplicates, fork replaces
+  explanation:
+    fr: Le shell fait fork() puis exec() de la commande dans l'enfant.
+    en: The shell does fork() then exec() of the command in the child.
+- level: expert
+  type: qcm
+  text:
+    fr: Que consomme encore un processus zombie ?
+    en: What does a zombie process still use?
+  choices:
+  - text:
+      fr: Une entrée dans la table des processus
+      en: An entry in the process table
+    correct: true
+  - text:
+      fr: Sa mémoire
+      en: Its memory
+  - text:
+      fr: Du processeur
+      en: CPU time
+  - text:
+      fr: Ses fichiers ouverts
+      en: Its open files
+  explanation:
+    fr: Seuls le PID et le code de sortie restent ; en masse, ils peuvent épuiser les PID.
+    en: Only the PID and exit code remain; en masse, they can exhaust PIDs.
+- level: expert
+  type: qcm
+  text:
+    fr: Un processus en état D reçoit SIGKILL. Que se passe-t-il ?
+    en: A process in state D receives SIGKILL. What happens?
+  choices:
+  - text:
+      fr: Il ne meurt qu'à la fin de son attente
+      en: It only dies when its wait ends
+    correct: true
+  - text:
+      fr: Il meurt immédiatement
+      en: It dies immediately
+  - text:
+      fr: Le signal est perdu
+      en: The signal is lost
+  - text:
+      fr: La machine redémarre
+      en: The machine reboots
+  explanation:
+    fr: Le signal est traité au retour de l'appel système bloqué (sauf attente « killable »).
+    en: The signal is handled when the blocked system call returns (except "killable" waits).
+- level: expert
+  type: qcm
+  text:
+    fr: Pourquoi « kill -9 1 » ne tue-t-il pas systemd ?
+    en: Why doesn't "kill -9 1" kill systemd?
+  choices:
+  - text:
+      fr: Le noyau ne délivre à PID 1 que les signaux qu'il gère
+      en: The kernel only delivers to PID 1 the signals it handles
+    correct: true
+  - text:
+      fr: systemd n'a pas de PID
+      en: systemd has no PID
+  - text:
+      fr: Seul le noyau a l'UID 0
+      en: Only the kernel has UID 0
+  - text:
+      fr: SIGKILL est désactivé
+      en: SIGKILL is disabled
+  explanation:
+    fr: 'Un PID 1 qui meurt provoque une panique du noyau : il est protégé.'
+    en: 'A dying PID 1 causes a kernel panic: it is protected.'
+- level: expert
+  type: qcm
+  text:
+    fr: Que fait Type=notify dans une unité ?
+    en: What does Type=notify do in a unit?
+  choices:
+  - text:
+      fr: Le service prévient systemd quand il est prêt
+      en: The service tells systemd when it is ready
+    correct: true
+  - text:
+      fr: systemd envoie un courriel au démarrage
+      en: systemd sends an email at start
+  - text:
+      fr: Le service notifie les utilisateurs
+      en: The service notifies users
+  - text:
+      fr: Le journal est envoyé ailleurs
+      en: The journal is sent elsewhere
+  explanation:
+    fr: Via sd_notify(READY=1) ; les unités qui en dépendent attendent ce signal.
+    en: Through sd_notify(READY=1); units depending on it wait for that signal.
+- level: expert
+  type: qcm
+  text:
+    fr: Effet de KillMode=process ?
+    en: Effect of KillMode=process?
+  choices:
+  - text:
+      fr: À l'arrêt, seul le processus principal est tué
+      en: On stop, only the main process is killed
+    correct: true
+  - text:
+      fr: Tous les processus du cgroup sont tués
+      en: Every process of the cgroup is killed
+  - text:
+      fr: Le service ne peut pas être arrêté
+      en: The service cannot be stopped
+  - text:
+      fr: Le service tue les autres
+      en: The service kills the others
+  explanation:
+    fr: 'Par défaut (control-group), tout le cgroup est arrêté : plus sûr.'
+    en: 'By default (control-group), the whole cgroup is stopped: safer.'
+- level: expert
+  type: qcm
+  text:
+    fr: Avec l'activation par socket, qui ouvre le port d'écoute ?
+    en: With socket activation, who opens the listening port?
+  choices:
+  - text:
+      fr: systemd, qui lance le service à la première connexion
+      en: systemd, which starts the service at the first connection
+    correct: true
+  - text:
+      fr: Le service, au démarrage de la machine
+      en: The service, at boot
+  - text:
+      fr: Le pare-feu
+      en: The firewall
+  - text:
+      fr: Le noyau seul
+      en: The kernel alone
+  explanation:
+    fr: 'Une unité .socket transmet le descripteur au service : démarrage à la demande.'
+    en: 'A .socket unit hands the descriptor to the service: on-demand start.'
+- level: expert
+  type: free
+  text:
+    fr: Quel est le numéro du signal SIGTERM ?
+    en: What is the number of the SIGTERM signal?
+  answer: '15'
+  explanation:
+    fr: C'est le signal par défaut de kill et de systemctl stop.
+    en: It is the default signal of kill and systemctl stop.
+- level: expert
+  type: qcm
+  text:
+    fr: Sous Linux, que compte la charge moyenne ?
+    en: On Linux, what does the load average count?
+  choices:
+  - text:
+      fr: Tâches exécutables et tâches en état D
+      en: Runnable tasks and tasks in state D
+    correct: true
+  - text:
+      fr: Seulement l'usage processeur
+      en: Only CPU usage
+  - text:
+      fr: Les processus de root
+      en: root's processes
+  - text:
+      fr: Les utilisateurs connectés
+      en: Logged-in users
+  explanation:
+    fr: D'où une charge élevée possible avec un processeur au repos (disque bloqué).
+    en: Hence a high load is possible with an idle CPU (stuck disk).
+- level: expert
+  type: qcm
+  text:
+    fr: Qui peut lancer un processus avec nice -20 ?
+    en: Who can start a process with nice -20?
+  choices:
+  - text:
+      fr: root, ou un processus avec CAP_SYS_NICE
+      en: root, or a process with CAP_SYS_NICE
+    correct: true
+  - text:
+      fr: Tout le monde
+      en: Everyone
+  - text:
+      fr: Les membres de wheel
+      en: Members of wheel
+  - text:
+      fr: Personne
+      en: Nobody
+  explanation:
+    fr: Les limites sont aussi réglables par RLIMIT_NICE (limits.conf).
+    en: Limits can also be set through RLIMIT_NICE (limits.conf).
+- level: expert
+  type: qcm
+  text:
+    fr: Que fait « chrt -f 50 commande » ?
+    en: What does "chrt -f 50 command" do?
+  choices:
+  - text:
+      fr: Lance la commande en temps réel FIFO, priorité 50
+      en: Runs the command with real-time FIFO, priority 50
+    correct: true
+  - text:
+      fr: La limite à 50 % du processeur
+      en: Limits it to 50% CPU
+  - text:
+      fr: La lance dans 50 secondes
+      en: Runs it in 50 seconds
+  - text:
+      fr: Lui donne 50 fichiers ouverts
+      en: Gives it 50 open files
+  explanation:
+    fr: 'Un processus temps réel en boucle peut bloquer la machine : à manier avec soin.'
+    en: 'A looping real-time process can freeze the machine: handle with care.'
+- level: expert
+  type: qcm
+  text:
+    fr: Que fait « taskset -c 0,1 commande » ?
+    en: What does "taskset -c 0,1 command" do?
+  choices:
+  - text:
+      fr: Limite la commande aux cœurs 0 et 1
+      en: Limits the command to cores 0 and 1
+    correct: true
+  - text:
+      fr: Lance 2 copies
+      en: Runs 2 copies
+  - text:
+      fr: Lui donne la priorité 0
+      en: Gives it priority 0
+  - text:
+      fr: Crée 2 cgroups
+      en: Creates 2 cgroups
+  explanation:
+    fr: Affinité processeur ; CPUAffinity= fait de même dans une unité systemd.
+    en: CPU affinity; CPUAffinity= does the same in a systemd unit.
+- level: expert
+  type: qcm
+  text:
+    fr: Effet de Storage=volatile dans journald.conf ?
+    en: Effect of Storage=volatile in journald.conf?
+  choices:
+  - text:
+      fr: Journal en mémoire seulement, perdu à l'arrêt
+      en: Journal in memory only, lost at shutdown
+    correct: true
+  - text:
+      fr: Journal chiffré
+      en: Encrypted journal
+  - text:
+      fr: Journal envoyé au réseau
+      en: Journal sent to the network
+  - text:
+      fr: Journal sur disque seulement
+      en: Journal on disk only
+  explanation:
+    fr: Il est alors dans /run/log/journal.
+    en: It then lives in /run/log/journal.
+- level: expert
+  type: qcm
+  text:
+    fr: Que fait « systemd-run --scope -p MemoryMax=500M cmd » ?
+    en: What does "systemd-run --scope -p MemoryMax=500M cmd" do?
+  choices:
+  - text:
+      fr: Lance cmd dans un cgroup limité à 500 Mio
+      en: Runs cmd in a cgroup capped at 500 MiB
+    correct: true
+  - text:
+      fr: Crée un service permanent
+      en: Creates a permanent service
+  - text:
+      fr: Réserve 500 Mio
+      en: Reserves 500 MiB
+  - text:
+      fr: Lance cmd en root
+      en: Runs cmd as root
+  explanation:
+    fr: Pratique pour limiter une commande ponctuelle sans écrire d'unité.
+    en: Handy to cap a one-off command without writing a unit.
+- level: expert
+  type: free
+  text:
+    fr: Quelle commande affiche en direct l'usage des ressources par cgroup ?
+    en: Which command shows live resource usage per cgroup?
+  answer: systemd-cgtop
+  explanation:
+    fr: Comme top, mais par service (processeur, mémoire, E/S).
+    en: Like top, but per service (CPU, memory, I/O).
+- level: expert
+  type: qcm
+  text:
+    fr: Effet de ProtectSystem=strict dans une unité ?
+    en: Effect of ProtectSystem=strict in a unit?
+  choices:
+  - text:
+      fr: Tout le système est en lecture seule pour le service
+      en: The whole system is read-only for the service
+    correct: true
+  - text:
+      fr: Le service ne peut pas s'arrêter
+      en: The service cannot stop
+  - text:
+      fr: Le service est chiffré
+      en: The service is encrypted
+  - text:
+      fr: Le service tourne en root
+      en: The service runs as root
+  explanation:
+    fr: On ouvre ensuite le strict nécessaire avec ReadWritePaths=.
+    en: Then open only what is needed with ReadWritePaths=.
+- level: expert
+  type: qcm
+  text:
+    fr: Une commande se termine avec le code 137. Pourquoi ?
+    en: A command ends with code 137. Why?
+  choices:
+  - text:
+      fr: Elle a été tuée par SIGKILL (128 + 9)
+      en: It was killed by SIGKILL (128 + 9)
+    correct: true
+  - text:
+      fr: Fichier introuvable
+      en: File not found
+  - text:
+      fr: Erreur de syntaxe
+      en: Syntax error
+  - text:
+      fr: Réussite
+      en: Success
+  explanation:
+    fr: Souvent l'OOM killer ou une limite de mémoire de conteneur.
+    en: Often the OOM killer or a container memory limit.
+- level: expert
+  type: free
+  text:
+    fr: Quel code de sortie le shell affiche-t-il pour une commande tuée par SIGTERM ?
+    en: Which exit code does the shell show for a command killed by SIGTERM?
+  answer: '143'
+  explanation:
+    fr: '128 + numéro du signal : 128 + 15 = 143.'
+    en: '128 + signal number: 128 + 15 = 143.'
+- level: expert
+  type: qcm
+  text:
+    fr: Que fait « kill -0 1234 » ?
+    en: What does "kill -0 1234" do?
+  choices:
+  - text:
+      fr: Vérifie que le processus existe, sans envoyer de signal
+      en: Checks that the process exists, without sending a signal
+    correct: true
+  - text:
+      fr: Tue le processus
+      en: Kills the process
+  - text:
+      fr: Le met en pause
+      en: Pauses it
+  - text:
+      fr: Remet sa priorité à 0
+      en: Resets its priority to 0
+  explanation:
+    fr: Code de retour 0 s'il existe et qu'on a le droit de lui envoyer un signal.
+    en: Return code 0 if it exists and you may signal it.
+- level: expert
+  type: qcm
+  text:
+    fr: Que règlent StartLimitBurst= et StartLimitIntervalSec= ?
+    en: What do StartLimitBurst= and StartLimitIntervalSec= set?
+  choices:
+  - text:
+      fr: Le nombre de démarrages permis dans un intervalle
+      en: How many starts are allowed within an interval
+    correct: true
+  - text:
+      fr: La durée maximale d'un service
+      en: The maximum run time of a service
+  - text:
+      fr: Le débit réseau
+      en: The network rate
+  - text:
+      fr: Le nombre de processus
+      en: The number of processes
+  explanation:
+    fr: Au-delà, l'unité passe en échec ; systemctl reset-failed la débloque.
+    en: Beyond it, the unit fails; systemctl reset-failed unblocks it.

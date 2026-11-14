@@ -309,8 +309,11 @@ test('cookie falsifié : ignoré, aucune erreur', async () => {
   const { app } = await web();
   for (const value of ['x', "' OR 1=1 --", 'A'.repeat(43), '../../x', 'a'.repeat(5000)]) {
     const res = await app.inject({ method: 'GET', url: '/', headers: { cookie: `trainux=${value}` } });
-    assert.equal(res.statusCode, 200);
-    assert.ok(!res.body.includes('Connecté'));
+    // Pas de session : la racine renvoie vers la connexion.
+    assert.deepEqual([res.statusCode, res.headers.location], [303, '/login']);
+    const login = await app.inject({ method: 'GET', url: '/login', headers: { cookie: `trainux=${value}` } });
+    assert.equal(login.statusCode, 200);
+    assert.ok(!login.body.includes('Connecté'));
   }
   await app.close();
 });

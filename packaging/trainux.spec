@@ -10,7 +10,9 @@ AutoReqProv: no
 
 Name:           trainux
 Version:        %{?trainux_version}%{!?trainux_version:0.1.0}
-Release:        1%{?dist}
+# Numéro de construction donné par build-rpm.sh (date et heure) : chaque paquet construit est
+# plus récent que le précédent, ce qui permet « dnf upgrade » sans changer la version.
+Release:        %{?trainux_release}%{!?trainux_release:1}%{?dist}
 Summary:        Site d'entraînement Linux : quizz et terminal simulé
 License:        Proprietary
 URL:            https://trainux.glld.zip

@@ -8,7 +8,7 @@ import { test } from 'node:test';
 import { buildAdminApp } from '../src/admin/app.js';
 import { importDirectory } from '../src/core/content-dir.js';
 import { parseContent, parseValue, toJson, toYaml, ContentError } from '../src/core/content.js';
-import { checkExercise, exportExercises, getExercise, importExercises, listExercises, seedExercises, starterFile, validateExercise } from '../src/core/exercises.js';
+import { checkExercise, exerciseLotsDir, exportExercises, getExercise, importExercises, listExercises, seedExerciseLots, seedExercises, starterFile, validateExercise } from '../src/core/exercises.js';
 import { COMMANDS } from '../src/shell/commands/index.js';
 import { buildShell, evaluate, verifyExercise, type Check, type Setup } from '../src/shell/exercise.js';
 import { addUser, ADMIN_PASSWORD, Client, count, extractCsrf, freshDb, LAN_IP, testConfig } from './helpers.js';
@@ -49,6 +49,7 @@ test('exercice : état de départ construit dans le simulateur', () => {
         { path: '/srv/data', dir: true, owner: 'eleve', mode: '750' },
         { path: '/srv/data/a/b/note.txt', content: 'bonjour\n', owner: 'bob', group: 'dev', mode: 640 },
         { path: '/home/eleve/moi.txt', content: 'x' },
+        { path: '/home/eleve/rangement/sous/doc.txt', content: 'd' },
         { path: '/home/eleve/lien', link: 'moi.txt' },
         { path: '/etc/secret', content: 's', mode: '600' },
       ],
@@ -62,6 +63,8 @@ test('exercice : état de départ construit dans le simulateur', () => {
   assert.equal(shell.prompt(), '[eleve@srv1 data]$ ');
   assert.equal(out('pwd; hostname; cat /etc/hostname'), '/srv/data\nsrv1\nsrv1\n');
   assert.equal(out('stat -c "%a %U:%G" /srv/data /srv/data/a /srv/data/a/b/note.txt ~/moi.txt /etc/secret'), '750 eleve:eleve\n755 root:root\n640 bob:dev\n644 eleve:eleve\n600 root:root\n');
+  // Dossiers créés implicitement dans le dossier du joueur : à lui, pour qu'il puisse y travailler.
+  assert.equal(out('stat -c "%U:%G" ~/rangement ~/rangement/sous; mv ~/rangement/sous/doc.txt ~/rangement/ && echo ok'), 'eleve:eleve\neleve:eleve\nok\n');
   assert.equal(out('cat ~/lien; cat /etc/secret'), 'xcat: /etc/secret: Permission denied\n');
   assert.equal(out('id zoe; id -Gn bob; ls /home; grep zoe /etc/passwd'), 'uid=1002(zoe) gid=1003(zoe) groups=1003(zoe),1001(dev)\nbob\nbob  eleve\nzoe:x:1002:1003::/home/zoe:/sbin/nologin\n');
   assert.equal(out('systemctl is-active nginx sshd appli; systemctl is-enabled nginx; pgrep -l boucle | cut -d" " -f2; ss -tln | grep -c 8080'), 'active\ninactive\nactive\nenabled\nboucle\n2\n');
@@ -303,6 +306,56 @@ test('exercices de départ : chargés une seule fois', () => {
   fs.writeFileSync(path.join(dir, 'ex.yaml'), toYaml([{ exercises: [base({ slug: 'depuis-dossier' })] }]));
   assert.deepEqual(importDirectory(other, dir), ['import de ex.yaml : 1 exercice(s) créé(s)']);
   assert.deepEqual(importDirectory(other, dir), []);
+  fs.rmSync(dir, { recursive: true });
+  db.close();
+  other.close();
+});
+
+test('exercices supplémentaires : tous valides et, avec ceux de départ, au moins 2 par catégorie et par niveau', () => {
+  const db = freshDb();
+  assert.deepEqual(importExercises(db, parseContent(STARTER), { source: 'seed', dryRun: false }).errors, []);
+  const files = fs.readdirSync(exerciseLotsDir()).filter((name) => name.endsWith('.yaml'));
+  assert.ok(files.length >= 1);
+  for (const name of files) {
+    const report = importExercises(db, parseContent(fs.readFileSync(path.join(exerciseLotsDir(), name), 'utf8')), { source: 'seed', dryRun: false });
+    assert.deepEqual(report.errors, [], name);
+    assert.equal(report.updated, 0, `${name} : un slug reprend un exercice existant`);
+  }
+  const grid = db
+    .prepare('SELECT c.slug AS c, l.slug AS l, COUNT(e.id) AS n FROM categories c CROSS JOIN levels l LEFT JOIN exercises e ON e.category_id = c.id AND e.level_id = l.id GROUP BY c.id, l.id')
+    .all() as Array<{ c: string; l: string; n: number }>;
+  const known = grid.filter((row) => ['bac', 'bac+2', 'bac+3', 'pro', 'expert'].includes(row.l));
+  assert.equal(known.length, 35);
+  for (const row of known) assert.ok(row.n >= 2, `${row.c} / ${row.l} : ${row.n} exercice(s)`);
+  const rows = db.prepare('SELECT slug, title_fr, title_en, statement_fr, statement_en FROM exercises').all() as Array<Record<string, string>>;
+  for (const row of rows) assert.ok(row['statement_fr'] !== row['statement_en'] && row['title_en'] !== '', row['slug']);
+  db.close();
+});
+
+test('exercices supplémentaires : chaque lot chargé une seule fois, y compris sur une base existante', () => {
+  const db = freshDb();
+  assert.match(seedExercises(db, parseContent) ?? '', /créé/); // base existante : exercices de départ déjà là
+  const before = count(db, 'exercises');
+  const first = seedExerciseLots(db, parseContent);
+  assert.ok(first.length >= 1 && first.every((m) => /^exercices [a-z0-9_-]+\.yaml : \d+ créé\(s\), 0 mis à jour$/.test(m)), first.join(' / '));
+  assert.ok(count(db, 'exercises') > before);
+  db.prepare('DELETE FROM exercises').run();
+  assert.deepEqual(seedExerciseLots(db, parseContent), []); // supprimés par l'admin : ils ne reviennent pas
+  assert.equal(count(db, 'exercises'), 0);
+
+  // Dossier de test : lot invalide (réessayé), lien symbolique ignoré, lot ajouté plus tard.
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'trainux-lots-'));
+  const other = freshDb();
+  fs.writeFileSync(path.join(dir, 'mauvais.yaml'), 'exercises:\n  - slug: x\n');
+  fs.symlinkSync('/etc/passwd', path.join(dir, 'lien.yaml'));
+  fs.writeFileSync(path.join(dir, 'Majuscule.yaml'), 'ignoré');
+  assert.match(seedExerciseLots(other, parseContent, dir).join(), /^exercices mauvais\.yaml refusés/);
+  assert.match(seedExerciseLots(other, parseContent, dir).join(), /refusés/); // pas de drapeau : réessayé
+  fs.rmSync(path.join(dir, 'mauvais.yaml'));
+  fs.writeFileSync(path.join(dir, 'lot9.yaml'), toYaml([{ exercises: [base({ slug: 'du-lot-9' })] }]));
+  assert.deepEqual(seedExerciseLots(other, parseContent, dir), ['exercices lot9.yaml : 1 créé(s), 0 mis à jour']);
+  assert.deepEqual(seedExerciseLots(other, parseContent, dir), []);
+  assert.deepEqual(seedExerciseLots(other, parseContent, path.join(dir, 'absent')), []);
   fs.rmSync(dir, { recursive: true });
   db.close();
   other.close();

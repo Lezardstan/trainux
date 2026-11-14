@@ -46,11 +46,10 @@ export function buildWebApp(config: Config, db: Db, overrides: AppOverrides = {}
     return { status: 'ok' };
   });
 
+  // Racine : la page de connexion pour un visiteur ; le choix du mode pour un compte ou un invité.
   app.get('/', (request, reply) => {
-    return views.send(reply, 'web/home', {
-      titleKey: 'nav.home',
-      canPlay: request.user !== null || request.session?.kind === 'guest',
-    });
+    if (request.user === null && request.session?.kind !== 'guest') return reply.redirect('/login', 303);
+    return views.send(reply, 'web/home', { titleKey: 'nav.home' });
   });
 
   // Sélecteur de langue pour les visiteurs et les invités : un simple cookie de préférence.

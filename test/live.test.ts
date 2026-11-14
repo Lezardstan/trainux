@@ -256,6 +256,12 @@ test('pages : partie complète avec le terminal (envoi par script)', async () =>
   assert.match(page, /<li class="" data-index="0"><span class="mark" aria-hidden="true">○<\/span> dossier d/);
   assert.match(page, /<script src="\/static\/live\.js\?v=[0-9a-f]{12}" defer><\/script>/);
   assert.doesNotMatch(page, /mkdir d/); // la solution n'est jamais envoyée
+  // Menu « Options » en haut de la boîte : recommencer, passer, arrêter. Encadré de réussite :
+  // bouton « Continuer » qui passe directement à l'exercice suivant.
+  const menu = /<details class="badge game-menu">([\s\S]*?)<\/details>/.exec(page)?.[1] ?? '';
+  assert.deepEqual([...menu.matchAll(/action="([^"]+)"/g)].map((m) => m[1]), ['/live/restart', '/live/skip', '/live/abandon']);
+  assert.match(page, /<button type="submit" id="solved-next">Continuer<\/button>/);
+  assert.match(page, /<ul id="solved-unlocked" class="unlocked" data-label="Succès débloqué :"><\/ul>/);
 
   // Sans jeton CSRF, ou avec un faux : refusé.
   assert.equal((await client.post('/live/run', { line: 'ls' }, { accept: 'application/json' })).statusCode, 403);
@@ -293,10 +299,10 @@ test('pages : partie complète avec le terminal (envoi par script)', async () =>
   assert.equal(html.body['echo'], '[eleve@trainux ~]$ cat brouillon\n<b>gras</b>\n');
   assert.match((await client.get('/live/play')).body, /&lt;b&gt;gras&lt;\/b&gt;/);
   assert.deepEqual((await run('rm brouillon')).body['checks'], [false, true]);
+  // Dernier exercice : l'encadré de réussite mène au bilan ; « Passer » enchaîne sans écran intermédiaire.
+  assert.match(third, /<form method="post" action="\/live\/next">\s*<input type="hidden" name="_csrf" value="[^"]+">\s*<button type="submit" id="solved-next">Voir le bilan<\/button>/);
   await client.post('/live/skip', { _csrf: csrf });
-  assert.match((await client.get('/live/play')).body, /Exercice passé/);
-  assert.match((await client.get('/live/play')).body, /Voir le bilan/);
-  await client.post('/live/next', { _csrf: csrf });
+  assert.equal((await client.get('/live/play')).headers['location'], '/live/result');
   const result = (await client.get('/live/result')).body;
   assert.match(result, /Exercices réussis : 2 sur 3/);
   assert.match(result, /<td>Fichier caché<\/td>\s*<td>passé<\/td>\s*<td>2<\/td>/);
@@ -422,7 +428,7 @@ test('pages : en anglais, énoncé et messages du terminal en anglais', async ()
   await client.post('/guest', { _csrf: extractCsrf((await client.get('/login')).body) });
   client.cookie = `${client.cookie}; trainux-lang=en`;
   const csrf = extractCsrf((await client.get('/live')).body);
-  assert.match((await client.get('/live')).body, /Live test/);
+  assert.match((await client.get('/live')).body, /<h1>Shell<\/h1>/);
   await client.post('/live', { _csrf: csrf, level: '1', category: '1', count: '1' });
   const page = (await client.get('/live/play')).body;
   assert.match(page, /<h1>Create d<\/h1>/);

@@ -53,7 +53,9 @@ Utiliser `127.0.0.1` dans le navigateur, pas `localhost`. Depuis un autre poste 
 - [x] Test live D : page de jeu (terminal dans le navigateur)
 - [x] Test live E : succès liés aux commandes
 - [x] Étape 9 : paquet RPM, systemd, SELinux, firewalld (`packaging/`)
-- [ ] Étape 10 : rédaction des 700 questions
+- [x] Étape 10 : questions du quizz (`data/questions/`, 7 lots, 700 questions)
+- [x] Test live F : 37 exercices de plus (`data/exercices/`, 75 au total)
+- [x] Refonte de la navigation (connexion, accueil, pages de jeu, console à menu latéral) ; « Test live » devient « Shell »
 
 Format des fichiers de questions : voir `examples/import.yaml`. Format des fichiers de succès : voir `examples/succes.yaml`. Format des fichiers d'exercices : voir `data/exercices.yaml` (chargé une seule fois au premier démarrage de la console).
 

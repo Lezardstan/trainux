@@ -17,6 +17,8 @@
   const history = [];
   let position = 0;
   let busy = false;
+  // Succès débloqués depuis l'ouverture de la page, montrés quand l'exercice est réussi.
+  const earned = [];
 
   const scroll = () => {
     screen.scrollTop = screen.scrollHeight;
@@ -45,11 +47,22 @@
     });
   };
 
-  const solved = (points) => {
+  const solved = (points, unlocked) => {
     form.hidden = true;
     const box = document.getElementById('solved');
     const label = document.getElementById('solved-points');
     if (label) label.textContent = text.points.replace('{points}', String(points));
+    // Succès débloqués pendant l'exercice : rappelés dans l'encadré, avant de passer à la suite.
+    const list = document.getElementById('solved-unlocked');
+    if (list) {
+      for (const name of unlocked) {
+        const item = document.createElement('li');
+        const strong = document.createElement('strong');
+        strong.textContent = name;
+        item.append(document.createTextNode(`${list.dataset.label} `), strong);
+        list.append(item);
+      }
+    }
     if (box) box.hidden = false;
     const next = document.getElementById('solved-next');
     if (next) next.focus();
@@ -57,7 +70,8 @@
 
   scroll();
   // Un clic dans le terminal donne la main au champ, sauf pendant une sélection de texte.
-  term.addEventListener('click', () => {
+  term.addEventListener('click', (event) => {
+    if (event.target instanceof Element && event.target.closest('button, a')) return;
     if (!form.hidden && String(window.getSelection()) === '') input.focus();
   });
 
@@ -95,12 +109,15 @@
       if (data.clear) screen.textContent = '';
       else append(data.echo);
       if (data.exit) append(`${text.exit}\n`);
-      for (const name of data.unlocked) append(`${text.unlocked.replace('{name}', name)}\n`);
+      for (const name of data.unlocked) {
+        append(`${text.unlocked.replace('{name}', name)}\n`);
+        earned.push(name);
+      }
       prompt.textContent = data.prompt;
       showChecks(data.checks);
       const score = document.getElementById('score');
       if (score) score.textContent = text.score.replace('{score}', String(data.score));
-      if (data.solved) solved(data.points);
+      if (data.solved) solved(data.points, earned);
     } catch {
       append(`${text.network}\n`);
     } finally {

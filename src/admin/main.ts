@@ -1,7 +1,8 @@
 import { autoBackupIfDue, ensureBackupDir } from '../core/backup.js';
 import { importDirectory } from '../core/content-dir.js';
 import { parseContent } from '../core/content.js';
-import { seedExercises } from '../core/exercises.js';
+import { seedExerciseLots, seedExercises } from '../core/exercises.js';
+import { seedQuestions } from '../core/seed-questions.js';
 import { getSettings } from '../core/settings.js';
 import { startService } from '../core/start.js';
 import { bootstrapAdmin } from '../core/users.js';
@@ -35,6 +36,8 @@ await startService(
     // Exercices de départ du Test live : chargés une seule fois.
     const seeded = seedExercises(db, parseContent);
     if (seeded !== null) messages.push(seeded);
+    messages.push(...seedExerciseLots(db, parseContent));
+    messages.push(...seedQuestions(db));
     if (config.contentDir !== null) messages.push(...importDirectory(db, config.contentDir));
     return messages;
   },

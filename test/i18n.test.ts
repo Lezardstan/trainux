@@ -88,8 +88,9 @@ test('visiteur : sélecteur de langue par cookie', async () => {
   const client = new Client(app);
   const french = (await client.get('/login')).body;
   assert.match(french, /<html lang="fr">/);
-  assert.match(french, /Se connecter/);
-  assert.match(french, /<a class="button small" href="\/lang\/fr">FR<\/a> <a class="button small" href="\/lang\/en">EN<\/a>/);
+  assert.match(french, /<button type="submit" class="wide">Connexion<\/button>/);
+  // Choix de la langue dans la boîte de connexion, langue en cours marquée.
+  assert.match(french, /<a class="button small current" href="\/lang\/fr">FR<\/a> <a class="button small" href="\/lang\/en">EN<\/a>/);
 
   const switched = await app.inject({ method: 'GET', url: '/lang/en', headers: { referer: `${ORIGIN}/login` } });
   assert.equal(switched.statusCode, 303);
@@ -100,8 +101,9 @@ test('visiteur : sélecteur de langue par cookie', async () => {
   const english = await app.inject({ method: 'GET', url: '/login', headers: { cookie: 'trainux-lang=en' } });
   assert.match(english.body, /<html lang="en">/);
   assert.match(english.body, /<h1>Sign in<\/h1>/);
-  assert.match(english.body, /Play as a guest/);
-  assert.ok(!english.body.includes('Se connecter'));
+  assert.match(english.body, /Guest login/);
+  assert.match(english.body, /<a class="button small" href="\/lang\/fr">FR<\/a> <a class="button small current" href="\/lang\/en">EN<\/a>/);
+  assert.ok(!english.body.includes('Connexion'));
 
   for (const value of ['de', 'EN', '<script>', '../x', '']) {
     const res = await app.inject({ method: 'GET', url: '/login', headers: { cookie: `trainux-lang=${value}` } });
@@ -153,7 +155,10 @@ test('visiteur en anglais : messages d’erreur et mode invité traduits', async
   withLang();
   const home = (await client.get('/')).body;
   assert.match(home, /Guest mode: progress is not saved\./);
-  assert.match(home, /Play the quiz/);
+  // Accueil : deux gros boutons, et pas de boutons de mode dans le bandeau hors d'une partie.
+  assert.match(home, /<a class="mode" href="\/quiz">.*Quiz<\/a>/);
+  assert.match(home, /<a class="mode" href="\/live">.*Shell<\/a>/);
+  assert.ok(!/<a class="button[^"]*" href="\/quiz">/.test(home));
   const token = extractCsrf((await client.get('/quiz')).body);
   const empty = await client.post('/quiz', { _csrf: token, level: '5', category: '1', count: '3' });
   assert.match(empty.body, /No question for this level and these categories\./);
@@ -255,8 +260,9 @@ test('console admin : en français, quel que soit le cookie de langue', async ()
   const app = buildAdminApp(config, db);
   const res = await app.inject({ method: 'GET', url: '/login', headers: { 'x-forwarded-for': LAN_IP, cookie: 'trainux-lang=en' } });
   assert.match(res.body, /<html lang="fr">/);
-  assert.match(res.body, /<h1>Console admin<\/h1>/);
-  assert.match(res.body, /Se connecter/);
+  assert.match(res.body, /<h1>Connexion<\/h1>/);
+  assert.match(res.body, /<span class="console-name">Console admin<\/span>/);
+  assert.match(res.body, /<button type="submit" class="wide">Connexion<\/button>/);
   assert.equal((await app.inject({ method: 'GET', url: '/lang/en', headers: { 'x-forwarded-for': LAN_IP } })).statusCode, 303, 'route inconnue : renvoi à la connexion');
   await app.close();
 });
@@ -310,12 +316,15 @@ test('toutes les pages respectent la politique de contenu : rien en ligne, rien 
 
   const pages: Array<[Client, string]> = [
     ...['/', '/quiz', '/quiz/play', '/profile', '/achievements', '/leaderboard', '/password'].map((url): [Client, string] => [user, url]),
-    ...['/live', '/live/play'].map((url): [Client, string] => [player, url]),
-    [new Client(web), '/'],
+    ...['/', '/live', '/live/play'].map((url): [Client, string] => [player, url]),
     [new Client(web), '/login'],
     ...['/', '/users', '/users/1', '/content', '/content/new', '/content/1', '/content/import', '/categories', '/categories/1', '/levels', '/levels/1', '/achievements', '/achievements/1', '/settings', '/logs', '/password', '/exercises', '/exercises/new', '/exercises/1', '/exercises/import'].map((url): [Client, string] => [root, url]),
     [new Client(admin, { 'x-forwarded-for': LAN_IP }), '/login'],
   ];
+  // Visiteur : la racine mène directement à la connexion.
+  const visitor = await new Client(web).get('/');
+  assert.equal(visitor.statusCode, 303);
+  assert.equal(visitor.headers.location, '/login');
   for (const [client, url] of pages) {
     const res = await client.get(url);
     assert.equal(res.statusCode, 200, url);
@@ -340,11 +349,13 @@ test('habillage : logo, fond animé sur le site seulement, mention en bas de pag
   await addUser(db, 'root1', 'admin');
   const web = buildWebApp(config, db);
   const admin = buildAdminApp(config, db);
-  const site = (await new Client(web).get('/')).body;
-  assert.match(site, /<img src="\/static\/logo\.png\?v=[0-9a-f]{12}" alt="Trainux"/);
+  const site = (await new Client(web).get('/login')).body;
+  // Page de connexion : grand logo, sans bandeau de navigation.
+  assert.match(site, /<header class="welcome-box big"><img src="\/static\/logo\.png\?v=[0-9a-f]{12}" alt="Trainux" width="480"/);
+  assert.ok(!site.includes('class="menu-box"'));
   assert.match(site, /<script src="\/static\/life\.js\?v=[0-9a-f]{12}" defer><\/script>/);
   assert.match(site, /Site réalisé avec Claude/);
-  const english = await web.inject({ method: 'GET', url: '/', headers: { cookie: 'trainux-lang=en' } });
+  const english = await web.inject({ method: 'GET', url: '/login', headers: { cookie: 'trainux-lang=en' } });
   assert.match(english.body, /Site built with Claude/);
 
   const consolePage = (await new Client(admin, { 'x-forwarded-for': LAN_IP }).get('/login')).body;
@@ -374,7 +385,7 @@ test('fichiers statiques : jamais de copie périmée dans le navigateur', async 
   assert.notEqual((await app.inject({ method: 'GET', url: '/static/base.css' })).headers.etag, etag);
 
   // L'adresse porte une empreinte : elle change dès qu'un fichier change.
-  const page = (await app.inject({ method: 'GET', url: '/' })).body;
+  const page = (await app.inject({ method: 'GET', url: '/login' })).body;
   const version = /\/static\/site\.css\?v=([0-9a-f]{12})"/.exec(page)?.[1];
   assert.ok(version);
   assert.equal((await app.inject({ method: 'GET', url: `/static/site.css?v=${version}` })).statusCode, 200);
@@ -437,28 +448,51 @@ test('catégories du quizz : boutons à cocher, cochés par défaut', async () =
   await app.close();
 });
 
-test('menus en boutons, sur le site et sur la console', async () => {
+test('menus : boutons des modes seulement pendant un mode, menu latéral sur la console', async () => {
   const db = freshDb();
   await addUser(db, 'alice');
   await addUser(db, 'root1', 'admin');
   const web = buildWebApp(config, db);
   const user = new Client(web);
   await user.login('alice', USER_PASSWORD);
-  const nav = /<nav class="menu-box">([\s\S]*?)<\/nav>/.exec((await user.get('/')).body)?.[1] as string;
-  // Trois boutons (Quizz, Test live, Classement) ; Profil et Succès sont dans le menu du cartouche.
-  assert.equal((nav.match(/<a class="button/g) ?? []).length, 3);
-  assert.equal((nav.match(/<a class="item"/g) ?? []).length, 2);
-  assert.equal((nav.match(/<a /g) ?? []).length, 5, 'aucun lien nu dans le bandeau');
+  const navOf = (html: string): string => /<nav class="menu-box">([\s\S]*?)<\/nav>/.exec(html)?.[1] as string;
+  // Accueil : aucun bouton dans le bandeau ; Accueil, Profil, Succès et Classement dans le menu du cartouche.
+  const homeNav = navOf((await user.get('/')).body);
+  assert.equal((homeNav.match(/<a class="button/g) ?? []).length, 0);
+  assert.equal((homeNav.match(/<a class="item"/g) ?? []).length, 4);
+  assert.equal((homeNav.match(/<a /g) ?? []).length, 4, 'aucun lien nu dans le bandeau');
+  // Dans un mode : les deux boutons, celui du mode en cours marqué.
+  for (const [url, current] of [['/quiz', '/quiz'], ['/live', '/live']] as Array<[string, string]>) {
+    const nav = navOf((await user.get(url)).body);
+    assert.equal((nav.match(/<a class="button/g) ?? []).length, 2, url);
+    assert.match(nav, new RegExp(`<a class="button current" href="${current}" aria-current="page">`), url);
+  }
+  for (const url of ['/profile', '/achievements', '/leaderboard', '/password']) {
+    assert.equal((navOf((await user.get(url)).body).match(/<a class="button/g) ?? []).length, 0, url);
+  }
 
   const admin = buildAdminApp(config, db);
   const root = new Client(admin, { 'x-forwarded-for': LAN_IP });
   await root.login('root1', ADMIN_PASSWORD);
   const home = (await root.get('/')).body;
-  const adminNav = /<nav class="menu-box">([\s\S]*?)<\/nav>/.exec(home)?.[1] as string;
-  assert.equal((adminNav.match(/<a /g) ?? []).length, (adminNav.match(/<a class="button/g) ?? []).length);
-  const grid = /<div class="menu-grid">([\s\S]*?)<\/div>/.exec(home)?.[1] as string;
-  assert.equal((grid.match(/<a class="button"/g) ?? []).length, 11);
-  assert.equal((grid.match(/<a /g) ?? []).length, 11, 'aucun lien nu dans le menu principal');
+  // Bandeau du haut : seulement le compte connecté et la déconnexion.
+  const account = /<nav class="menu-box account">([\s\S]*?)<\/nav>/.exec(home)?.[1] as string;
+  assert.match(account, /Connecté : <strong>root1<\/strong>/);
+  assert.match(account, /action="\/logout"/);
+  assert.ok(!account.includes('<a '));
+  // Menu latéral par rubriques ; import et export rangés avec le Quizz et le Shell.
+  const sidebar = /<nav class="sidebar"[^>]*>([\s\S]*?)<\/nav>/.exec(home)?.[1] as string;
+  assert.deepEqual([...sidebar.matchAll(/<h2>([^<]+)<\/h2>/g)].map((m) => m[1]), ['Quizz', 'Shell', 'Commun', 'Serveur']);
+  assert.equal((sidebar.match(/<a /g) ?? []).length, 13);
+  assert.match(sidebar, /<h2>Quizz<\/h2>\s*<ul>\s*<li><a href="\/content">Questions<\/a><\/li>\s*<li><a href="\/content\/import">Import et export<\/a><\/li>/);
+  assert.match(sidebar, /<h2>Shell<\/h2>\s*<ul>\s*<li><a href="\/exercises">Exercices<\/a><\/li>\s*<li><a href="\/exercises\/import">Import et export<\/a><\/li>/);
+  assert.match(sidebar, /<a href="\/" class="current" aria-current="page">Accueil<\/a>/);
+  for (const [url, current] of [['/content/import', '/content/import'], ['/content/new', '/content'], ['/exercises/import', '/exercises/import'], ['/levels', '/levels']] as Array<[string, string]>) {
+    const page = (await root.get(url)).body;
+    const marked = [...page.matchAll(/<a href="([^"]+)" class="current"/g)].map((m) => m[1]);
+    assert.deepEqual(marked, [current], url);
+  }
+  assert.ok(!home.includes('menu-grid'), 'plus de grille en double sur l’accueil');
   await web.close();
   await admin.close();
 });
@@ -467,20 +501,26 @@ test('bandeau : liens selon la situation, déconnexion toujours disponible', asy
   const db = freshDb();
   await addUser(db, 'alice');
   const app = buildWebApp(config, db);
-  const visitor = (await new Client(app).get('/')).body;
-  assert.match(visitor, /<a class="button" href="\/login">Se connecter ou jouer en invité<\/a>/);
-  assert.ok(!visitor.includes('action="/logout"') && !visitor.includes('href="/profile"'));
+  // Visiteur : la racine mène à la connexion, une seule boîte, sans bandeau.
+  const visitor = new Client(app);
+  const root = await visitor.get('/');
+  assert.deepEqual([root.statusCode, root.headers.location], [303, '/login']);
+  const login = (await visitor.get('/login')).body;
+  assert.ok(!login.includes('class="menu-box"') && !login.includes('action="/logout"') && !login.includes('href="/profile"'));
+  assert.equal((login.match(/<main /g) ?? []).length, 1);
+  assert.match(login, /<main class="card narrow">\s*<div class="box-head">\s*<h1>Connexion<\/h1>/);
+  assert.ok(login.indexOf('action="/login"') < login.indexOf('action="/guest"'), 'connexion invité sous la connexion');
 
   const guest = new Client(app);
   await guest.post('/guest', { _csrf: await guest.csrf() });
   const guestHome = (await guest.get('/')).body;
-  assert.ok(guestHome.includes('href="/quiz"') && guestHome.includes('action="/logout"') && guestHome.includes('/lang/en'));
+  assert.ok(guestHome.includes('class="mode" href="/quiz"') && guestHome.includes('action="/logout"') && guestHome.includes('/lang/en'));
   assert.ok(!guestHome.includes('href="/profile"') && !guestHome.includes('href="/leaderboard"'));
 
   const user = new Client(app);
   await user.login('alice', USER_PASSWORD);
   const userHome = (await user.get('/')).body;
-  for (const link of ['/quiz', '/profile', '/achievements', '/leaderboard']) assert.ok(userHome.includes(`href="${link}"`), link);
+  for (const link of ['/quiz', '/live', '/profile', '/achievements', '/leaderboard']) assert.ok(userHome.includes(`href="${link}"`), link);
   assert.ok(userHome.includes('action="/logout"'));
   await app.close();
 });

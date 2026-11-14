@@ -194,6 +194,7 @@ export function registerLiveRoutes(app: FastifyInstance, db: Db, views: Views): 
       csrf: csrf(request),
       number: state.index + 1,
       total: state.exerciseIds.length,
+      last: state.index + 1 >= state.exerciseIds.length,
       score: state.score,
       streak: state.streak,
       level: english ? state.levelNameEn : state.levelName,
@@ -278,9 +279,11 @@ export function registerLiveRoutes(app: FastifyInstance, db: Db, views: Views): 
     if (access === null) dropExercise(db, state);
   });
 
+  // Passer : l'exercice compte comme non réussi et l'on enchaîne directement sur le suivant.
   action('/live/skip', (state, exercise, request) => {
     skipExercise(db, state, exercise, Date.now());
     store.close(keyOf(request, state));
+    nextExercise(db, state);
   });
 
   app.post('/live/next', (request, reply) => {

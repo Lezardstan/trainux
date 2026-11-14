@@ -1,0 +1,1960 @@
+# Questions de départ : Sécurité (100 questions, 20 par niveau).
+# Chargées une seule fois, au premier démarrage de trainux-admin qui trouve ce fichier.
+# Ensuite, l'admin peut les modifier ou les supprimer dans la console : elles ne reviennent pas.
+# Format : celui de l'import de la console (voir examples/import.yaml).
+category:
+  slug: securite
+questions:
+- level: bac
+  type: qcm
+  text:
+    fr: Quel mot de passe est le plus solide ?
+    en: Which password is the strongest?
+  choices:
+  - text:
+      fr: cheval-agrafe-lampe-orbite-27
+      en: horse-staple-lamp-orbit-27
+    correct: true
+  - text: P@ssw0rd
+  - text:
+      fr: azerty123
+      en: qwerty123
+  - text: 01/01/1990
+  hints:
+  - fr: Pensez à la longueur.
+    en: Think about length.
+  explanation:
+    fr: La longueur compte plus que les symboles ; les mots de passe connus sont testés en premier.
+    en: Length matters more than symbols; well-known passwords are tried first.
+- level: bac
+  type: qcm
+  text:
+    fr: À quoi sert un pare-feu ?
+    en: What is a firewall for?
+  choices:
+  - text:
+      fr: À filtrer les connexions réseau autorisées
+      en: Filtering which network connections are allowed
+    correct: true
+  - text:
+      fr: À détecter les virus dans les fichiers
+      en: Detecting viruses in files
+  - text:
+      fr: À sauvegarder les données
+      en: Backing up data
+  - text:
+      fr: À accélérer Internet
+      en: Speeding up the Internet
+  explanation:
+    fr: On n'ouvre que les ports des services réellement utilisés.
+    en: Only open the ports of services really in use.
+- level: bac
+  type: free
+  text:
+    fr: Quel est le nom du service pare-feu par défaut sur Rocky Linux ?
+    en: What is the name of the default firewall service on Rocky Linux?
+  answer: firewalld
+  hints:
+  - fr: firewall + d (démon).
+    en: firewall + d (daemon).
+  explanation:
+    fr: Il se pilote avec firewall-cmd.
+    en: It is driven with firewall-cmd.
+- level: bac
+  type: qcm
+  text:
+    fr: Pourquoi installer régulièrement les mises à jour ?
+    en: Why install updates regularly?
+  choices:
+  - text:
+      fr: Elles corrigent des failles de sécurité connues
+      en: They fix known security flaws
+    correct: true
+  - text:
+      fr: Elles libèrent de la place
+      en: They free up space
+  - text:
+      fr: Elles changent les mots de passe
+      en: They change passwords
+  - text:
+      fr: Elles sont obligatoires pour démarrer
+      en: They are required to boot
+  explanation:
+    fr: Une faille publiée est vite exploitée par des robots.
+    en: A published flaw is quickly exploited by bots.
+- level: bac
+  type: qcm
+  text:
+    fr: Pourquoi utiliser SSH plutôt que telnet ?
+    en: Why use SSH rather than telnet?
+  choices:
+  - text:
+      fr: SSH chiffre la connexion, mot de passe compris
+      en: SSH encrypts the connection, password included
+    correct: true
+  - text:
+      fr: telnet est plus lent
+      en: telnet is slower
+  - text:
+      fr: SSH ne demande jamais de mot de passe
+      en: SSH never asks for a password
+  - text:
+      fr: telnet n'existe pas sous Linux
+      en: telnet does not exist on Linux
+  explanation:
+    fr: 'telnet envoie tout en clair : n''importe qui sur le chemin peut le lire.'
+    en: 'telnet sends everything in clear text: anyone on the path can read it.'
+- level: bac
+  type: qcm
+  text:
+    fr: Que veut dire le principe du moindre privilège ?
+    en: What does the principle of least privilege mean?
+  choices:
+  - text:
+      fr: Donner à chacun seulement les droits nécessaires
+      en: Giving everyone only the rights they need
+    correct: true
+  - text:
+      fr: Donner peu de mots de passe
+      en: Giving few passwords
+  - text:
+      fr: Utiliser root le moins souvent possible, mais toujours pour installer
+      en: Use root as little as possible but always to install
+  - text:
+      fr: Interdire Internet
+      en: Forbidding the Internet
+  explanation:
+    fr: Moins de droits = moins de dégâts si un compte est piraté.
+    en: Fewer rights = less damage if an account is compromised.
+- level: bac
+  type: qcm
+  text:
+    fr: Qu'est-ce que SELinux ?
+    en: What is SELinux?
+  choices:
+  - text:
+      fr: Un contrôle d'accès obligatoire qui limite ce que chaque programme peut faire
+      en: Mandatory access control limiting what each program can do
+    correct: true
+  - text:
+      fr: Une version de Linux
+      en: A Linux version
+  - text:
+      fr: Un antivirus
+      en: An antivirus
+  - text:
+      fr: Un pare-feu réseau
+      en: A network firewall
+  explanation:
+    fr: Même root est limité par la politique SELinux.
+    en: Even root is limited by the SELinux policy.
+- level: bac
+  type: free
+  text:
+    fr: Quelle commande affiche le mode actuel de SELinux ?
+    en: Which command shows SELinux's current mode?
+  answer: getenforce
+  hints:
+  - get + enforce.
+  explanation:
+    fr: 'Réponses possibles : Enforcing, Permissive, Disabled.'
+    en: 'Possible answers: Enforcing, Permissive, Disabled.'
+- level: bac
+  type: qcm
+  text:
+    fr: En mode Enforcing, que fait SELinux ?
+    en: In Enforcing mode, what does SELinux do?
+  choices:
+  - text:
+      fr: Il bloque et journalise les actions interdites
+      en: It blocks and logs forbidden actions
+    correct: true
+  - text:
+      fr: Il journalise sans bloquer
+      en: It logs without blocking
+  - text:
+      fr: Il ne fait rien
+      en: It does nothing
+  - text:
+      fr: Il chiffre les fichiers
+      en: It encrypts files
+  explanation:
+    fr: 'Permissive journalise seulement : utile pour diagnostiquer.'
+    en: 'Permissive only logs: useful to diagnose.'
+- level: bac
+  type: qcm
+  text:
+    fr: Quel fichier enregistre les connexions et les usages de sudo sur Rocky Linux ?
+    en: Which file records logins and sudo usage on Rocky Linux?
+  choices:
+  - text: /var/log/secure
+    correct: true
+  - text: /var/log/messages
+  - text: /etc/secure
+  - text: /var/log/sudo.txt
+  explanation:
+    fr: Sur Debian ou Ubuntu, c'est /var/log/auth.log.
+    en: On Debian or Ubuntu, it is /var/log/auth.log.
+- level: bac
+  type: free
+  text:
+    fr: Quelle commande liste les dernières connexions réussies à la machine ?
+    en: Which command lists the latest successful logins to the machine?
+  answer: last
+  hints:
+  - fr: Le mot anglais pour « dernier ».
+    en: The word meaning "final" or "most recent".
+  explanation:
+    fr: lastb (avec sudo) montre les tentatives échouées.
+    en: lastb (with sudo) shows failed attempts.
+- level: bac
+  type: qcm
+  text:
+    fr: Que montre la commande w ?
+    en: What does the w command show?
+  choices:
+  - text:
+      fr: Qui est connecté et ce qu'il fait
+      en: Who is logged in and what they are doing
+    correct: true
+  - text:
+      fr: Les fichiers modifiés
+      en: Modified files
+  - text:
+      fr: Le Wi-Fi
+      en: Wi-Fi
+  - text:
+      fr: Les mots de passe faibles
+      en: Weak passwords
+  explanation:
+    fr: who donne une version plus courte.
+    en: who gives a shorter version.
+- level: bac
+  type: qcm
+  text:
+    fr: Que garantit le « S » de HTTPS ?
+    en: What does the "S" of HTTPS guarantee?
+  choices:
+  - text:
+      fr: Échanges chiffrés avec un site dont l'identité est vérifiée
+      en: Encrypted exchanges with a site whose identity is checked
+    correct: true
+  - text:
+      fr: Un site sans virus
+      en: A virus-free site
+  - text:
+      fr: Un site rapide
+      en: A fast site
+  - text:
+      fr: Un site officiel du gouvernement
+      en: An official government site
+  explanation:
+    fr: 'Un site piégé peut aussi avoir HTTPS : le cadenas ne dit pas que le site est honnête.'
+    en: 'A malicious site can have HTTPS too: the padlock does not say the site is honest.'
+- level: bac
+  type: qcm
+  text:
+    fr: Qu'est-ce qu'un rançongiciel ?
+    en: What is ransomware?
+  choices:
+  - text:
+      fr: Un programme qui chiffre vos fichiers et exige une rançon
+      en: A program that encrypts your files and demands a ransom
+    correct: true
+  - text:
+      fr: Un logiciel de sauvegarde payant
+      en: Paid backup software
+  - text:
+      fr: Un antivirus
+      en: An antivirus
+  - text:
+      fr: Une panne de disque
+      en: A disk failure
+  explanation:
+    fr: 'La meilleure parade : des sauvegardes hors ligne, testées.'
+    en: 'Best defence: offline backups, tested.'
+- level: bac
+  type: qcm
+  text:
+    fr: Qu'apporte l'authentification à deux facteurs ?
+    en: What does two-factor authentication bring?
+  choices:
+  - text:
+      fr: Un mot de passe volé ne suffit plus pour se connecter
+      en: A stolen password is no longer enough to log in
+    correct: true
+  - text:
+      fr: Deux mots de passe à retenir
+      en: Two passwords to remember
+  - text:
+      fr: Une connexion plus rapide
+      en: A faster login
+  - text:
+      fr: Le chiffrement du disque
+      en: Disk encryption
+  explanation:
+    fr: 'Deuxième facteur : code d''application, clé physique…'
+    en: 'Second factor: app code, hardware key…'
+- level: bac
+  type: qcm
+  text:
+    fr: Un courriel demande d'urgence votre mot de passe « pour vérifier votre compte ». Que faire ?
+    en: An email urgently asks for your password "to verify your account". What do you do?
+  choices:
+  - text:
+      fr: 'Ne pas répondre : c''est de l''hameçonnage'
+      en: 'Do not answer: it is phishing'
+    correct: true
+  - text:
+      fr: Répondre vite
+      en: Answer quickly
+  - text:
+      fr: Cliquer sur le lien pour vérifier
+      en: Click the link to check
+  - text:
+      fr: Le transférer à des collègues
+      en: Forward it to colleagues
+  explanation:
+    fr: Aucun service sérieux ne demande un mot de passe par courriel. Le signaler.
+    en: No serious service asks for a password by email. Report it.
+- level: bac
+  type: qcm
+  text:
+    fr: Pourquoi ne pas travailler en root au quotidien ?
+    en: Why not work as root day to day?
+  choices:
+  - text:
+      fr: Une erreur ou un programme piégé aurait tous les droits
+      en: A mistake or a malicious program would have every right
+    correct: true
+  - text:
+      fr: root est plus lent
+      en: root is slower
+  - text:
+      fr: root n'a pas accès à Internet
+      en: root has no Internet access
+  - text:
+      fr: root ne peut pas lire les fichiers
+      en: root cannot read files
+  explanation:
+    fr: On utilise sudo ponctuellement.
+    en: Use sudo occasionally.
+- level: bac
+  type: free
+  text:
+    fr: Quelle commande calcule l'empreinte SHA-256 d'un fichier pour vérifier son intégrité ?
+    en: Which command computes a file's SHA-256 fingerprint to check its integrity?
+  answer: sha256sum
+  hints:
+  - fr: Nom de l'algorithme + sum.
+    en: Algorithm name + sum.
+  explanation:
+    fr: On compare le résultat avec celui publié par l'éditeur, par exemple pour une image ISO.
+    en: Compare the result with the one published by the vendor, for instance for an ISO image.
+- level: bac
+  type: qcm
+  text:
+    fr: Où ranger un mot de passe d'administration ?
+    en: Where should you store an admin password?
+  choices:
+  - text:
+      fr: Dans un gestionnaire de mots de passe
+      en: In a password manager
+    correct: true
+  - text:
+      fr: Sur un post-it sous le clavier
+      en: On a sticky note under the keyboard
+  - text:
+      fr: Dans un fichier texte sur le bureau
+      en: In a text file on the desktop
+  - text:
+      fr: Dans un courriel à soi-même
+      en: In an email to yourself
+  explanation:
+    fr: Le gestionnaire chiffre les mots de passe et permet d'en avoir un différent par service.
+    en: The manager encrypts passwords and allows a different one per service.
+- level: bac
+  type: qcm
+  text:
+    fr: Pourquoi utiliser un mot de passe différent pour chaque service ?
+    en: Why use a different password for each service?
+  choices:
+  - text:
+      fr: Une fuite sur un site ne donne pas accès aux autres
+      en: A leak on one site does not open the others
+    correct: true
+  - text:
+      fr: C'est obligatoire par la loi
+      en: The law requires it
+  - text:
+      fr: Les sites refusent les mots de passe déjà utilisés ailleurs
+      en: Sites refuse passwords used elsewhere
+  - text:
+      fr: C'est plus rapide
+      en: It is faster
+  explanation:
+    fr: Les attaquants essaient les mots de passe volés partout.
+    en: Attackers try stolen passwords everywhere.
+- level: bac+2
+  type: qcm
+  text:
+    fr: Quel réglage de /etc/ssh/sshd_config interdit la connexion directe de root ?
+    en: Which /etc/ssh/sshd_config setting forbids direct root login?
+  choices:
+  - text: PermitRootLogin no
+    correct: true
+  - text: RootLogin off
+  - text: DenyUsers all
+  - text: AllowRoot false
+  hints:
+  - fr: Il commence par Permit.
+    en: It starts with Permit.
+  explanation:
+    fr: On se connecte avec son compte, puis sudo. Relancer sshd après le changement.
+    en: Log in with your own account, then sudo. Restart sshd after the change.
+- level: bac+2
+  type: qcm
+  text:
+    fr: Quel réglage de sshd n'accepte plus que les clés ?
+    en: Which sshd setting only accepts keys?
+  choices:
+  - text: PasswordAuthentication no
+    correct: true
+  - text: KeyOnly yes
+  - text: UsePassword false
+  - text: PubkeyAuthentication only
+  explanation:
+    fr: Vérifier d'abord que votre clé fonctionne, dans une seconde session.
+    en: First check your key works, in a second session.
+- level: bac+2
+  type: qcm
+  text:
+    fr: Avant de relancer sshd après une modification, quelle commande vérifie la configuration ?
+    en: Before restarting sshd after a change, which command checks the configuration?
+  choices:
+  - text: sshd -t
+    correct: true
+  - text: ssh -v
+  - text: sshd --dry
+  - text: systemctl check sshd
+  explanation:
+    fr: Une erreur non vue peut vous enfermer dehors.
+    en: An unnoticed error can lock you out.
+- level: bac+2
+  type: free
+  text:
+    fr: Quel outil bloque les adresses qui échouent trop souvent à se connecter, en lisant les journaux ?
+    en: Which tool bans addresses failing to log in too often, by reading logs?
+  answer: fail2ban
+  hints:
+  - fr: « échec pour bannissement », en anglais.
+    en: '"fail to ban".'
+  explanation:
+    fr: Il ajoute des règles de pare-feu temporaires. Paquet EPEL.
+    en: It adds temporary firewall rules. EPEL package.
+- level: bac+2
+  type: qcm
+  text:
+    fr: Quelle commande n'installe que les mises à jour de sécurité ?
+    en: Which command installs only security updates?
+  choices:
+  - text: dnf upgrade --security
+    correct: true
+  - text: dnf security-only
+  - text: dnf upgrade --safe
+  - text: dnf patch
+  explanation:
+    fr: dnf updateinfo list --security liste les avis disponibles.
+    en: dnf updateinfo list --security lists available advisories.
+- level: bac+2
+  type: qcm
+  text:
+    fr: Qu'est-ce qu'une CVE ?
+    en: What is a CVE?
+  choices:
+  - text:
+      fr: Un identifiant public de faille de sécurité (CVE-2024-1234)
+      en: A public security flaw identifier (CVE-2024-1234)
+    correct: true
+  - text:
+      fr: Un virus
+      en: A virus
+  - text:
+      fr: Un type de chiffrement
+      en: A type of encryption
+  - text:
+      fr: Un pare-feu
+      en: A firewall
+  explanation:
+    fr: Le score CVSS indique la gravité, de 0 à 10.
+    en: The CVSS score gives severity, from 0 to 10.
+- level: bac+2
+  type: free
+  text:
+    fr: Quel type de clé SSH recommander aujourd'hui (option -t de ssh-keygen) ?
+    en: Which SSH key type should you recommend today (ssh-keygen -t option)?
+  answer: ed25519
+  hints:
+  - fr: 'Une courbe elliptique : ed + un nombre.'
+    en: 'An elliptic curve: ed + a number.'
+  explanation:
+    fr: DSA est désactivé dans OpenSSH ; RSA demande au moins 3072 bits.
+    en: DSA is disabled in OpenSSH; RSA needs at least 3072 bits.
+- level: bac+2
+  type: qcm
+  text:
+    fr: Pourquoi protéger une clé SSH privée par une phrase de passe ?
+    en: Why protect an SSH private key with a passphrase?
+  choices:
+  - text:
+      fr: Un fichier volé reste inutilisable sans elle
+      en: A stolen file stays useless without it
+    correct: true
+  - text:
+      fr: Pour accélérer la connexion
+      en: To speed up login
+  - text:
+      fr: Le serveur l'exige
+      en: The server requires it
+  - text:
+      fr: Pour la partager
+      en: To share it
+  explanation:
+    fr: ssh-agent évite de la retaper à chaque connexion.
+    en: ssh-agent avoids retyping it for each connection.
+- level: bac+2
+  type: qcm
+  text:
+    fr: Comment passer SELinux en mode Permissive jusqu'au prochain redémarrage ?
+    en: How do you switch SELinux to Permissive until the next reboot?
+  choices:
+  - text: setenforce 0
+    correct: true
+  - text: getenforce 0
+  - text: selinux off
+  - text: systemctl stop selinux
+  explanation:
+    fr: setenforce 1 revient en Enforcing. Le réglage durable est dans /etc/selinux/config.
+    en: setenforce 1 goes back to Enforcing. The lasting setting is in /etc/selinux/config.
+- level: bac+2
+  type: free
+  text:
+    fr: Quelle option de ls affiche le contexte SELinux des fichiers ?
+    en: Which ls option shows files' SELinux context?
+  answer: -Z
+  hints:
+  - fr: Une lettre majuscule, la dernière de l'alphabet.
+    en: A capital letter, the last of the alphabet.
+  explanation:
+    fr: ps -Z et id -Z font de même pour les processus et l'utilisateur.
+    en: ps -Z and id -Z do the same for processes and the user.
+- level: bac+2
+  type: qcm
+  text:
+    fr: Où SELinux enregistre-t-il les refus (AVC) ?
+    en: Where does SELinux log denials (AVC)?
+  choices:
+  - text: /var/log/audit/audit.log
+    correct: true
+  - text: /var/log/selinux
+  - text: /etc/selinux/log
+  - text: /var/log/secure
+  explanation:
+    fr: Lignes « type=AVC … denied ». Le service auditd les écrit.
+    en: Lines "type=AVC … denied". The auditd service writes them.
+- level: bac+2
+  type: qcm
+  text:
+    fr: Que veut dire « httpd_sys_content_t » dans un contexte SELinux ?
+    en: What does "httpd_sys_content_t" mean in an SELinux context?
+  choices:
+  - text:
+      fr: C'est le type des fichiers que le serveur web peut lire
+      en: It is the type of files the web server may read
+    correct: true
+  - text:
+      fr: Le nom du service web
+      en: The web service name
+  - text:
+      fr: Un utilisateur
+      en: A user
+  - text:
+      fr: Un port réseau
+      en: A network port
+  explanation:
+    fr: SELinux décide surtout selon le type (_t) du processus et du fichier.
+    en: SELinux mainly decides by the type (_t) of the process and the file.
+- level: bac+2
+  type: qcm
+  text:
+    fr: Un fichier déplacé avec mv dans /var/www/html donne une erreur 403. Pourquoi ?
+    en: A file moved with mv into /var/www/html gives a 403 error. Why?
+  choices:
+  - text:
+      fr: mv garde l'ancien contexte SELinux du fichier
+      en: mv keeps the file's old SELinux context
+    correct: true
+  - text:
+      fr: mv retire les droits de lecture
+      en: mv removes read rights
+  - text:
+      fr: Le serveur web est arrêté
+      en: The web server is stopped
+  - text:
+      fr: Le fichier est corrompu
+      en: The file is corrupted
+  explanation:
+    fr: 'cp crée un nouveau fichier qui prend le contexte du dossier. Correction : restorecon.'
+    en: 'cp creates a new file that takes the directory''s context. Fix: restorecon.'
+- level: bac+2
+  type: free
+  text:
+    fr: Quelle commande remet le contexte SELinux par défaut sur des fichiers ?
+    en: Which command resets files to their default SELinux context?
+  answer: restorecon
+  hints:
+  - fr: restore + con(texte).
+    en: restore + con(text).
+  explanation:
+    fr: 'restorecon -Rv /var/www/html : récursif, en affichant les changements.'
+    en: 'restorecon -Rv /var/www/html: recursive, showing changes.'
+- level: bac+2
+  type: qcm
+  text:
+    fr: Qu'est-ce qu'un booléen SELinux ?
+    en: What is an SELinux boolean?
+  choices:
+  - text:
+      fr: Un interrupteur qui active une partie de la politique
+      en: A switch that turns on part of the policy
+    correct: true
+  - text:
+      fr: Un mot de passe
+      en: A password
+  - text:
+      fr: Un type de fichier
+      en: A file type
+  - text:
+      fr: Un mode de démarrage
+      en: A boot mode
+  explanation:
+    fr: getsebool -a les liste ; setsebool -P en change un durablement.
+    en: getsebool -a lists them; setsebool -P changes one permanently.
+- level: bac+2
+  type: qcm
+  text:
+    fr: Pourquoi désactiver les services inutiles ?
+    en: Why disable unused services?
+  choices:
+  - text:
+      fr: Moins de programmes exposés, moins de failles possibles
+      en: Fewer exposed programs, fewer possible flaws
+    correct: true
+  - text:
+      fr: Pour gagner de l'espace disque
+      en: To save disk space
+  - text:
+      fr: Pour accélérer le réseau
+      en: To speed up the network
+  - text:
+      fr: Ce n'est pas utile
+      en: It is not useful
+  explanation:
+    fr: On parle de réduire la surface d'attaque. ss -tlnp montre ce qui écoute.
+    en: It is called reducing the attack surface. ss -tlnp shows what listens.
+- level: bac+2
+  type: qcm
+  text:
+    fr: Que fait GPG avec une clé publique ?
+    en: What does GPG do with a public key?
+  choices:
+  - text:
+      fr: Il chiffre pour son propriétaire et vérifie ses signatures
+      en: It encrypts for its owner and checks their signatures
+    correct: true
+  - text:
+      fr: Il déchiffre les messages de son propriétaire
+      en: It decrypts the owner's messages
+  - text:
+      fr: Il signe à sa place
+      en: It signs on their behalf
+  - text:
+      fr: Il crée un certificat web
+      en: It creates a web certificate
+  explanation:
+    fr: Seule la clé privée déchiffre et signe.
+    en: Only the private key decrypts and signs.
+- level: bac+2
+  type: qcm
+  text:
+    fr: Quel fichier règle la complexité exigée des mots de passe sur Rocky ?
+    en: Which file sets the required password complexity on Rocky?
+  choices:
+  - text: /etc/security/pwquality.conf
+    correct: true
+  - text: /etc/passwd
+  - text: /etc/shadow
+  - text: /etc/ssh/sshd_config
+  explanation:
+    fr: 'Réglages : minlen, minclass, dictcheck…'
+    en: 'Settings: minlen, minclass, dictcheck…'
+- level: bac+2
+  type: qcm
+  text:
+    fr: Quel réglage de sshd limite les comptes autorisés à se connecter ?
+    en: Which sshd setting limits which accounts may log in?
+  choices:
+  - text:
+      fr: AllowUsers (ou AllowGroups)
+      en: AllowUsers (or AllowGroups)
+    correct: true
+  - text: PermitUsers
+  - text: UserList
+  - text: MaxUsers
+  explanation:
+    fr: 'Exemple : AllowGroups admins. Tout autre compte est refusé.'
+    en: 'Example: AllowGroups admins. Every other account is refused.'
+- level: bac+2
+  type: free
+  text:
+    fr: Quel est le nom du service qui écrit le journal d'audit du noyau (audit.log) ?
+    en: What is the name of the service writing the kernel audit log (audit.log)?
+  answer: auditd
+  explanation:
+    fr: auditctl ajoute des règles, ausearch et aureport lisent le journal.
+    en: auditctl adds rules, ausearch and aureport read the log.
+- level: bac+3
+  type: qcm
+  text:
+    fr: Comment rendre un nouveau dossier /srv/site lisible par Apache sous SELinux, durablement ?
+    en: How do you make a new /srv/site directory readable by Apache under SELinux, permanently?
+  choices:
+  - text:
+      fr: semanage fcontext -a -t httpd_sys_content_t '/srv/site(/.*)?' puis restorecon -R /srv/site
+      en: semanage fcontext -a -t httpd_sys_content_t '/srv/site(/.*)?' then restorecon -R /srv/site
+    correct: true
+  - text:
+      fr: chcon seulement
+      en: chcon only
+  - text: setenforce 0
+  - text: chmod 777 /srv/site
+  hints:
+  - fr: 'Deux commandes : enregistrer la règle, puis l''appliquer.'
+    en: 'Two commands: record the rule, then apply it.'
+  explanation:
+    fr: chcon change le contexte, mais un « relabel » complet l'effacera ; semanage l'enregistre dans la politique.
+    en: chcon changes the context, but a full relabel will erase it; semanage records it in the policy.
+- level: bac+3
+  type: qcm
+  text:
+    fr: Apache doit écouter sur le port 8081. Que demande SELinux ?
+    en: Apache must listen on port 8081. What does SELinux require?
+  choices:
+  - text: semanage port -a -t http_port_t -p tcp 8081
+    correct: true
+  - text: setsebool httpd_8081 on
+  - text:
+      fr: firewall-cmd --add-port=8081/tcp seulement
+      en: firewall-cmd --add-port=8081/tcp only
+  - text:
+      fr: Rien
+      en: Nothing
+  explanation:
+    fr: semanage port -l | grep http liste les ports déjà permis.
+    en: semanage port -l | grep http lists ports already allowed.
+- level: bac+3
+  type: qcm
+  text:
+    fr: Une application PHP n'arrive pas à joindre une base distante. Quel booléen essayer ?
+    en: A PHP app cannot reach a remote database. Which boolean should you try?
+  choices:
+  - text: httpd_can_network_connect_db
+    correct: true
+  - text: httpd_enable_homedirs
+  - text: allow_ftpd_full_access
+  - text: selinux_allow_all
+  explanation:
+    fr: setsebool -P httpd_can_network_connect_db on. -P le garde après redémarrage.
+    en: setsebool -P httpd_can_network_connect_db on. -P keeps it after reboot.
+- level: bac+3
+  type: qcm
+  text:
+    fr: Que fait audit2why sur un refus SELinux ?
+    en: What does audit2why do with an SELinux denial?
+  choices:
+  - text:
+      fr: Il explique la cause et propose souvent le booléen à activer
+      en: It explains the cause and often suggests the boolean to enable
+    correct: true
+  - text:
+      fr: Il désactive SELinux
+      en: It disables SELinux
+  - text:
+      fr: Il supprime le refus
+      en: It deletes the denial
+  - text:
+      fr: Il crée une règle automatiquement
+      en: It creates a rule automatically
+  explanation:
+    fr: 'Exemple d''usage : ausearch -m avc -ts recent | audit2why.'
+    en: 'Usage example: ausearch -m avc -ts recent | audit2why.'
+- level: bac+3
+  type: qcm
+  text:
+    fr: Pourquoi se méfier de audit2allow ?
+    en: Why be careful with audit2allow?
+  choices:
+  - text:
+      fr: Il autorise tout ce qui a été refusé, même ce qui devait l'être
+      en: It allows everything that was denied, even what should be
+    correct: true
+  - text:
+      fr: Il est lent
+      en: It is slow
+  - text:
+      fr: Il désactive auditd
+      en: It disables auditd
+  - text:
+      fr: Il ne marche qu'en Permissive
+      en: It only works in Permissive
+  explanation:
+    fr: Chercher d'abord un booléen ou un mauvais contexte.
+    en: First look for a boolean or a wrong context.
+- level: bac+3
+  type: qcm
+  text:
+    fr: Où se règle le mode SELinux appliqué au démarrage ?
+    en: Where is the SELinux mode applied at boot set?
+  choices:
+  - text: /etc/selinux/config (SELINUX=enforcing)
+    correct: true
+  - text: /etc/sysconfig/network
+  - text: /etc/selinux/mode
+  - text: /boot/selinux
+  explanation:
+    fr: Passer de disabled à enforcing demande un réétiquetage complet (touch /.autorelabel).
+    en: Going from disabled to enforcing needs a full relabel (touch /.autorelabel).
+- level: bac+3
+  type: qcm
+  text:
+    fr: Que fait « auditctl -w /etc/passwd -p wa -k comptes » ?
+    en: What does "auditctl -w /etc/passwd -p wa -k accounts" do?
+  choices:
+  - text:
+      fr: Il journalise les écritures et changements d'attributs de /etc/passwd
+      en: It logs writes and attribute changes on /etc/passwd
+    correct: true
+  - text:
+      fr: Il protège /etc/passwd en écriture
+      en: It write-protects /etc/passwd
+  - text:
+      fr: Il sauvegarde /etc/passwd
+      en: It backs up /etc/passwd
+  - text:
+      fr: Il chiffre /etc/passwd
+      en: It encrypts /etc/passwd
+  explanation:
+    fr: ausearch -k comptes retrouve les événements. Règles durables dans /etc/audit/rules.d/.
+    en: ausearch -k accounts finds the events. Lasting rules in /etc/audit/rules.d/.
+- level: bac+3
+  type: qcm
+  text:
+    fr: À quoi sert AIDE ?
+    en: What is AIDE for?
+  choices:
+  - text:
+      fr: Détecter les fichiers système modifiés en comparant à une base de référence
+      en: Detecting changed system files by comparing with a baseline
+    correct: true
+  - text:
+      fr: Chiffrer les disques
+      en: Encrypting disks
+  - text:
+      fr: Bloquer les virus
+      en: Blocking viruses
+  - text:
+      fr: Aider à écrire des scripts
+      en: Helping write scripts
+  explanation:
+    fr: aide --init crée la base ; aide --check compare. Garder la base hors de la machine.
+    en: aide --init creates the baseline; aide --check compares. Keep the baseline off the machine.
+- level: bac+3
+  type: qcm
+  text:
+    fr: Que fait « openssl x509 -in cert.pem -noout -dates » ?
+    en: What does "openssl x509 -in cert.pem -noout -dates" do?
+  choices:
+  - text:
+      fr: Il affiche les dates de validité du certificat
+      en: It shows the certificate's validity dates
+    correct: true
+  - text:
+      fr: Il renouvelle le certificat
+      en: It renews the certificate
+  - text:
+      fr: Il chiffre le certificat
+      en: It encrypts the certificate
+  - text:
+      fr: Il crée une clé
+      en: It creates a key
+  explanation:
+    fr: -subject et -issuer donnent le titulaire et l'émetteur.
+    en: -subject and -issuer give the holder and the issuer.
+- level: bac+3
+  type: qcm
+  text:
+    fr: Pourquoi un navigateur avertit-il face à un certificat auto-signé ?
+    en: Why does a browser warn about a self-signed certificate?
+  choices:
+  - text:
+      fr: Aucune autorité de confiance n'a vérifié l'identité du site
+      en: No trusted authority checked the site's identity
+    correct: true
+  - text:
+      fr: Le chiffrement est plus faible
+      en: Encryption is weaker
+  - text:
+      fr: Le certificat a expiré
+      en: The certificate expired
+  - text:
+      fr: Le site est forcément malveillant
+      en: The site is necessarily malicious
+  explanation:
+    fr: Le chiffrement est le même ; c'est l'identité qui n'est pas prouvée.
+    en: Encryption is the same; it is the identity that is not proven.
+- level: bac+3
+  type: qcm
+  text:
+    fr: Que propose Let's Encrypt ?
+    en: What does Let's Encrypt offer?
+  choices:
+  - text:
+      fr: Des certificats TLS gratuits, renouvelés automatiquement
+      en: Free TLS certificates, renewed automatically
+    correct: true
+  - text:
+      fr: Un pare-feu gratuit
+      en: A free firewall
+  - text:
+      fr: Un antivirus
+      en: An antivirus
+  - text:
+      fr: Un VPN
+      en: A VPN
+  explanation:
+    fr: Protocole ACME, client certbot par exemple. Durée de validité courte.
+    en: ACME protocol, certbot client for instance. Short validity.
+- level: bac+3
+  type: qcm
+  text:
+    fr: Quelle est la différence entre chiffrement symétrique et asymétrique ?
+    en: What is the difference between symmetric and asymmetric encryption?
+  choices:
+  - text:
+      fr: 'Symétrique : une seule clé partagée ; asymétrique : une paire publique/privée'
+      en: 'Symmetric: one shared key; asymmetric: a public/private pair'
+    correct: true
+  - text:
+      fr: Le symétrique est toujours plus sûr
+      en: Symmetric is always safer
+  - text:
+      fr: L'asymétrique ne chiffre pas
+      en: Asymmetric does not encrypt
+  - text:
+      fr: Aucune
+      en: None
+  explanation:
+    fr: 'TLS combine les deux : l''asymétrique sert à convenir d''une clé symétrique, plus rapide.'
+    en: 'TLS combines both: asymmetric is used to agree on a faster symmetric key.'
+- level: bac+3
+  type: qcm
+  text:
+    fr: Que fait « update-crypto-policies --set FUTURE » ?
+    en: What does "update-crypto-policies --set FUTURE" do?
+  choices:
+  - text:
+      fr: Il durcit les algorithmes permis pour tout le système
+      en: It hardens the allowed algorithms system-wide
+    correct: true
+  - text:
+      fr: Il met à jour OpenSSL
+      en: It updates OpenSSL
+  - text:
+      fr: Il chiffre le disque
+      en: It encrypts the disk
+  - text:
+      fr: Il active SELinux
+      en: It enables SELinux
+  explanation:
+    fr: 'Politiques : DEFAULT, LEGACY, FUTURE, FIPS. S''applique à OpenSSL, SSH, GnuTLS…'
+    en: 'Policies: DEFAULT, LEGACY, FUTURE, FIPS. Applies to OpenSSL, SSH, GnuTLS…'
+- level: bac+3
+  type: qcm
+  text:
+    fr: Pourquoi envoyer les journaux vers un serveur distant ?
+    en: Why send logs to a remote server?
+  choices:
+  - text:
+      fr: Un attaquant qui prend la machine ne peut pas effacer les traces déjà parties
+      en: An attacker taking the machine cannot erase traces already sent
+    correct: true
+  - text:
+      fr: Pour libérer de la place
+      en: To free space
+  - text:
+      fr: C'est plus rapide
+      en: It is faster
+  - text:
+      fr: Pour les chiffrer
+      en: To encrypt them
+  explanation:
+    fr: 'Avec rsyslog : *.* @@serveur:514 (TCP).'
+    en: 'With rsyslog: *.* @@server:514 (TCP).'
+- level: bac+3
+  type: free
+  text:
+    fr: Quel port utilise traditionnellement syslog pour la journalisation distante ?
+    en: Which port does syslog traditionally use for remote logging?
+  answer: '514'
+  explanation:
+    fr: UDP 514 historiquement, TCP 514 avec rsyslog ; 6514 pour syslog sur TLS.
+    en: UDP 514 historically, TCP 514 with rsyslog; 6514 for syslog over TLS.
+- level: bac+3
+  type: qcm
+  text:
+    fr: Que fait « ausearch -m avc -ts today » ?
+    en: What does "ausearch -m avc -ts today" do?
+  choices:
+  - text:
+      fr: Il affiche les refus SELinux du jour
+      en: It shows today's SELinux denials
+    correct: true
+  - text:
+      fr: Il supprime les refus
+      en: It deletes denials
+  - text:
+      fr: Il audite les comptes
+      en: It audits accounts
+  - text:
+      fr: Il recherche des virus
+      en: It searches for viruses
+  explanation:
+    fr: -ts recent = 10 dernières minutes.
+    en: -ts recent = last 10 minutes.
+- level: bac+3
+  type: qcm
+  text:
+    fr: Pourquoi monter /tmp avec noexec,nosuid,nodev ?
+    en: Why mount /tmp with noexec,nosuid,nodev?
+  choices:
+  - text:
+      fr: Empêcher d'y lancer un programme déposé par un attaquant
+      en: Preventing programs dropped by an attacker from running there
+    correct: true
+  - text:
+      fr: Accélérer /tmp
+      en: Speeding up /tmp
+  - text:
+      fr: Chiffrer /tmp
+      en: Encrypting /tmp
+  - text:
+      fr: Vider /tmp au démarrage
+      en: Emptying /tmp at boot
+  explanation:
+    fr: Barrière simple, pas absolue (un interpréteur peut encore lire un script).
+    en: A simple barrier, not absolute (an interpreter can still read a script).
+- level: bac+3
+  type: qcm
+  text:
+    fr: Que fait sshd avec « MaxAuthTries 3 » ?
+    en: What does sshd do with "MaxAuthTries 3"?
+  choices:
+  - text:
+      fr: Il coupe la connexion après 3 échecs d'authentification
+      en: It drops the connection after 3 failed authentications
+    correct: true
+  - text:
+      fr: Il bannit l'adresse pour toujours
+      en: It bans the address forever
+  - text:
+      fr: Il limite à 3 utilisateurs
+      en: It limits to 3 users
+  - text:
+      fr: Il bloque le compte
+      en: It locks the account
+  explanation:
+    fr: Le blocage durable des adresses est le rôle de fail2ban.
+    en: Lasting address blocking is fail2ban's job.
+- level: bac+3
+  type: qcm
+  text:
+    fr: Pourquoi mettre « X11Forwarding no » dans sshd_config sur un serveur ?
+    en: Why set "X11Forwarding no" in sshd_config on a server?
+  choices:
+  - text:
+      fr: Fonction graphique inutile qui ouvre une voie d'attaque de plus
+      en: Unneeded graphical feature that opens one more attack path
+    correct: true
+  - text:
+      fr: Elle ralentit SSH
+      en: It slows SSH down
+  - text:
+      fr: Elle est interdite par la loi
+      en: It is forbidden by law
+  - text:
+      fr: Elle chiffre mal
+      en: It encrypts badly
+  explanation:
+    fr: 'Règle générale : couper ce qui ne sert pas.'
+    en: 'General rule: turn off what is not used.'
+- level: bac+3
+  type: qcm
+  text:
+    fr: Qu'indique un compte en « unconfined_t » sous SELinux ?
+    en: What does an account in "unconfined_t" indicate under SELinux?
+  choices:
+  - text:
+      fr: Il n'est presque pas limité par la politique ciblée
+      en: It is barely limited by the targeted policy
+    correct: true
+  - text:
+      fr: Il est bloqué
+      en: It is locked
+  - text:
+      fr: Il n'a pas de mot de passe
+      en: It has no password
+  - text:
+      fr: Il est root
+      en: It is root
+  explanation:
+    fr: La politique « targeted » confine surtout les services réseau.
+    en: The "targeted" policy mainly confines network services.
+- level: pro
+  type: qcm
+  text:
+    fr: Dans authorized_keys, que fait le préfixe command="/usr/local/bin/sauve" devant une clé ?
+    en: In authorized_keys, what does the command="/usr/local/bin/backup" prefix before a key do?
+  choices:
+  - text:
+      fr: Cette clé ne peut lancer que cette commande
+      en: This key can only run that command
+    correct: true
+  - text:
+      fr: La commande est lancée à chaque connexion de tout le monde
+      en: The command runs at everyone's login
+  - text:
+      fr: La clé est désactivée
+      en: The key is disabled
+  - text:
+      fr: La commande est interdite
+      en: The command is forbidden
+  hints:
+  - fr: La clé est liée à une seule action.
+    en: The key is tied to a single action.
+  explanation:
+    fr: Idéal pour une clé de sauvegarde automatique ; ajouter restrict pour couper le reste.
+    en: Ideal for an automated backup key; add restrict to turn the rest off.
+- level: pro
+  type: qcm
+  text:
+    fr: Dans authorized_keys, que fait from="192.168.1.0/24" ?
+    en: In authorized_keys, what does from="192.168.1.0/24" do?
+  choices:
+  - text:
+      fr: La clé n'est acceptée que depuis ce réseau
+      en: The key is only accepted from that network
+    correct: true
+  - text:
+      fr: La clé ne sert qu'à se connecter vers ce réseau
+      en: The key only connects to that network
+  - text:
+      fr: Le réseau est bloqué
+      en: The network is blocked
+  - text:
+      fr: La clé est copiée sur ce réseau
+      en: The key is copied to that network
+  explanation:
+    fr: Une clé volée devient inutilisable depuis ailleurs.
+    en: A stolen key becomes useless from elsewhere.
+- level: pro
+  type: qcm
+  text:
+    fr: Que fait fapolicyd ?
+    en: What does fapolicyd do?
+  choices:
+  - text:
+      fr: Il n'autorise que l'exécution de programmes approuvés
+      en: It only allows approved programs to run
+    correct: true
+  - text:
+      fr: Il filtre le réseau
+      en: It filters the network
+  - text:
+      fr: Il chiffre les fichiers
+      en: It encrypts files
+  - text:
+      fr: Il gère les mots de passe
+      en: It manages passwords
+  explanation:
+    fr: Liste blanche fondée par défaut sur la base RPM.
+    en: Allow-list based on the RPM database by default.
+- level: pro
+  type: qcm
+  text:
+    fr: À quoi sert OpenSCAP (oscap) ?
+    en: What is OpenSCAP (oscap) for?
+  choices:
+  - text:
+      fr: À vérifier la conformité du système à un profil de sécurité (CIS, ANSSI…)
+      en: Checking the system against a security profile (CIS, ANSSI…)
+    correct: true
+  - text:
+      fr: À analyser le réseau
+      en: Scanning the network
+  - text:
+      fr: À chiffrer les disques
+      en: Encrypting disks
+  - text:
+      fr: À installer SELinux
+      en: Installing SELinux
+  explanation:
+    fr: Paquet scap-security-guide ; le rapport HTML liste chaque règle et sa correction.
+    en: scap-security-guide package; the HTML report lists each rule and its fix.
+- level: pro
+  type: qcm
+  text:
+    fr: Que fait l'ASLR du noyau ?
+    en: What does the kernel's ASLR do?
+  choices:
+  - text:
+      fr: Il place la mémoire des programmes à des adresses aléatoires
+      en: It places programs' memory at random addresses
+    correct: true
+  - text:
+      fr: Il chiffre la mémoire
+      en: It encrypts memory
+  - text:
+      fr: Il limite la mémoire
+      en: It limits memory
+  - text:
+      fr: Il vérifie les signatures
+      en: It checks signatures
+  explanation:
+    fr: Rend l'exploitation des débordements de mémoire bien plus difficile.
+    en: Makes exploiting memory overflows much harder.
+- level: pro
+  type: qcm
+  text:
+    fr: À quoi sert net.ipv4.tcp_syncookies=1 ?
+    en: What is net.ipv4.tcp_syncookies=1 for?
+  choices:
+  - text:
+      fr: À résister à une inondation de demandes de connexion (SYN flood)
+      en: Withstanding a flood of connection requests (SYN flood)
+    correct: true
+  - text:
+      fr: À activer les cookies web
+      en: Enabling web cookies
+  - text:
+      fr: À accélérer TCP
+      en: Speeding up TCP
+  - text:
+      fr: À bloquer les pings
+      en: Blocking pings
+  explanation:
+    fr: Le serveur ne garde pas d'état tant que la poignée de main n'est pas finie.
+    en: The server keeps no state until the handshake completes.
+- level: pro
+  type: qcm
+  text:
+    fr: Que fait USBGuard ?
+    en: What does USBGuard do?
+  choices:
+  - text:
+      fr: Il n'accepte que les périphériques USB autorisés
+      en: It only accepts authorised USB devices
+    correct: true
+  - text:
+      fr: Il chiffre les clés USB
+      en: It encrypts USB sticks
+  - text:
+      fr: Il recharge les batteries
+      en: It charges batteries
+  - text:
+      fr: Il sauvegarde sur USB
+      en: It backs up to USB
+  explanation:
+    fr: Protège contre une clé USB piégée se faisant passer pour un clavier.
+    en: Protects against a rigged USB stick posing as a keyboard.
+- level: pro
+  type: qcm
+  text:
+    fr: Que vérifie Secure Boot ?
+    en: What does Secure Boot check?
+  choices:
+  - text:
+      fr: Que le chargeur et le noyau sont signés par une clé de confiance
+      en: That the bootloader and kernel are signed by a trusted key
+    correct: true
+  - text:
+      fr: Que le mot de passe est fort
+      en: That the password is strong
+  - text:
+      fr: Que le disque est chiffré
+      en: That the disk is encrypted
+  - text:
+      fr: Que le réseau est sûr
+      en: That the network is safe
+  explanation:
+    fr: mokutil --sb-state affiche son état. Un module non signé est refusé.
+    en: mokutil --sb-state shows its state. An unsigned module is refused.
+- level: pro
+  type: qcm
+  text:
+    fr: Pourquoi lancer des conteneurs sans root (rootless) ?
+    en: Why run rootless containers?
+  choices:
+  - text:
+      fr: Une évasion du conteneur ne donne que les droits d'un compte ordinaire
+      en: A container escape only yields an ordinary account's rights
+    correct: true
+  - text:
+      fr: Ils démarrent plus vite
+      en: They start faster
+  - text:
+      fr: Ils n'ont pas besoin d'image
+      en: They need no image
+  - text:
+      fr: Ils ont accès au matériel
+      en: They get hardware access
+  explanation:
+    fr: Podman le permet nativement.
+    en: Podman supports it natively.
+- level: pro
+  type: qcm
+  text:
+    fr: Dans une unité systemd, que fait NoNewPrivileges=yes ?
+    en: In a systemd unit, what does NoNewPrivileges=yes do?
+  choices:
+  - text:
+      fr: Le service ne peut plus gagner de droits (setuid, capacités)
+      en: The service can no longer gain rights (setuid, capabilities)
+    correct: true
+  - text:
+      fr: Le service tourne en root
+      en: The service runs as root
+  - text:
+      fr: Le service ne peut pas écrire
+      en: The service cannot write
+  - text:
+      fr: Le service n'a pas de réseau
+      en: The service has no network
+  explanation:
+    fr: Souvent avec ProtectHome=, PrivateTmp=, CapabilityBoundingSet=.
+    en: Often with ProtectHome=, PrivateTmp=, CapabilityBoundingSet=.
+- level: pro
+  type: qcm
+  text:
+    fr: Que limite seccomp (SystemCallFilter= dans systemd) ?
+    en: What does seccomp (SystemCallFilter= in systemd) limit?
+  choices:
+  - text:
+      fr: Les appels système qu'un processus peut faire
+      en: The system calls a process may make
+    correct: true
+  - text:
+      fr: Les ports réseau
+      en: Network ports
+  - text:
+      fr: La mémoire
+      en: Memory
+  - text:
+      fr: Les fichiers lisibles
+      en: Readable files
+  explanation:
+    fr: 'Exemple : SystemCallFilter=@system-service.'
+    en: 'Example: SystemCallFilter=@system-service.'
+- level: pro
+  type: qcm
+  text:
+    fr: Qu'apporte la confidentialité persistante (forward secrecy) en TLS ?
+    en: What does forward secrecy bring in TLS?
+  choices:
+  - text:
+      fr: Le vol futur de la clé du serveur ne déchiffre pas les échanges passés
+      en: Future theft of the server key does not decrypt past exchanges
+    correct: true
+  - text:
+      fr: Le certificat dure plus longtemps
+      en: The certificate lasts longer
+  - text:
+      fr: Le serveur garde les échanges
+      en: The server keeps exchanges
+  - text:
+      fr: La connexion est plus rapide
+      en: The connection is faster
+  explanation:
+    fr: Obtenue par un échange de clés éphémère (ECDHE). Toujours le cas en TLS 1.3.
+    en: Obtained through an ephemeral key exchange (ECDHE). Always the case in TLS 1.3.
+- level: pro
+  type: qcm
+  text:
+    fr: Pourquoi ajouter un sel aléatoire avant de hacher un mot de passe ?
+    en: Why add a random salt before hashing a password?
+  choices:
+  - text:
+      fr: Deux mots de passe identiques donnent des empreintes différentes
+      en: Two identical passwords give different hashes
+    correct: true
+  - text:
+      fr: Pour pouvoir le déchiffrer
+      en: To be able to decrypt it
+  - text:
+      fr: Pour raccourcir l'empreinte
+      en: To shorten the hash
+  - text:
+      fr: Pour accélérer la vérification
+      en: To speed up checking
+  explanation:
+    fr: Les tables précalculées deviennent inutiles.
+    en: Precomputed tables become useless.
+- level: pro
+  type: qcm
+  text:
+    fr: Pourquoi hacher les mots de passe avec argon2id ou bcrypt plutôt que SHA-256 ?
+    en: Why hash passwords with argon2id or bcrypt rather than SHA-256?
+  choices:
+  - text:
+      fr: Ils sont volontairement lents, ce qui freine les essais en masse
+      en: They are deliberately slow, which hampers mass guessing
+    correct: true
+  - text:
+      fr: SHA-256 est réversible
+      en: SHA-256 is reversible
+  - text:
+      fr: Ils produisent des empreintes plus courtes
+      en: They produce shorter hashes
+  - text:
+      fr: SHA-256 n'existe pas sous Linux
+      en: SHA-256 does not exist on Linux
+  explanation:
+    fr: Une carte graphique calcule des milliards de SHA-256 par seconde.
+    en: A graphics card computes billions of SHA-256 per second.
+- level: pro
+  type: qcm
+  text:
+    fr: À quoi sert un HMAC ?
+    en: What is an HMAC for?
+  choices:
+  - text:
+      fr: Prouver qu'un message vient de qui détient la clé et n'a pas été modifié
+      en: Proving a message comes from the key holder and was not altered
+    correct: true
+  - text:
+      fr: Chiffrer un message
+      en: Encrypting a message
+  - text:
+      fr: Compresser un message
+      en: Compressing a message
+  - text:
+      fr: Hacher un mot de passe
+      en: Hashing a password
+  explanation:
+    fr: Il ne cache pas le contenu ; il le rend infalsifiable sans la clé.
+    en: It does not hide the content; it makes it unforgeable without the key.
+- level: pro
+  type: qcm
+  text:
+    fr: Qu'est-ce qu'une attaque CSRF ?
+    en: What is a CSRF attack?
+  choices:
+  - text:
+      fr: Un autre site fait envoyer une requête par le navigateur connecté de la victime
+      en: Another site makes the victim's logged-in browser send a request
+    correct: true
+  - text:
+      fr: Un vol de mot de passe par écoute
+      en: Password theft by sniffing
+  - text:
+      fr: Une injection SQL
+      en: An SQL injection
+  - text:
+      fr: Une saturation du serveur
+      en: Server flooding
+  explanation:
+    fr: 'Parades : jeton anti-CSRF dans les formulaires, cookies SameSite.'
+    en: 'Defences: anti-CSRF token in forms, SameSite cookies.'
+- level: pro
+  type: qcm
+  text:
+    fr: Qu'est-ce qu'une faille XSS ?
+    en: What is an XSS flaw?
+  choices:
+  - text:
+      fr: Du script injecté dans une page et exécuté chez les visiteurs
+      en: Script injected into a page and run in visitors' browsers
+    correct: true
+  - text:
+      fr: Un fichier trop gros
+      en: An oversized file
+  - text:
+      fr: Un mot de passe faible
+      en: A weak password
+  - text:
+      fr: Une erreur de certificat
+      en: A certificate error
+  explanation:
+    fr: 'Parades : échapper toute donnée affichée, et une CSP stricte.'
+    en: 'Defences: escape every displayed value, and a strict CSP.'
+- level: pro
+  type: qcm
+  text:
+    fr: Que fait l'attribut SameSite=Strict d'un cookie ?
+    en: What does a cookie's SameSite=Strict attribute do?
+  choices:
+  - text:
+      fr: Le cookie n'est pas envoyé lors d'une requête venant d'un autre site
+      en: The cookie is not sent on a request coming from another site
+    correct: true
+  - text:
+      fr: Il chiffre le cookie
+      en: It encrypts the cookie
+  - text:
+      fr: Il le rend illisible en JavaScript
+      en: It makes it unreadable from JavaScript
+  - text:
+      fr: Il le limite à HTTPS
+      en: It limits it to HTTPS
+  explanation:
+    fr: 'HttpOnly bloque JavaScript, Secure impose HTTPS : trois réglages distincts.'
+    en: 'HttpOnly blocks JavaScript, Secure enforces HTTPS: three distinct settings.'
+- level: pro
+  type: qcm
+  text:
+    fr: Que permet l'en-tête Content-Security-Policy ?
+    en: What does the Content-Security-Policy header allow?
+  choices:
+  - text:
+      fr: Limiter d'où une page peut charger scripts, styles et images
+      en: Restricting where a page may load scripts, styles and images from
+    correct: true
+  - text:
+      fr: Chiffrer la page
+      en: Encrypting the page
+  - text:
+      fr: Compresser la page
+      en: Compressing the page
+  - text:
+      fr: Bloquer les robots
+      en: Blocking bots
+  explanation:
+    fr: Sans 'unsafe-inline', un script injecté dans la page ne s'exécute pas.
+    en: Without 'unsafe-inline', a script injected into the page does not run.
+- level: pro
+  type: free
+  text:
+    fr: Combien de bits fait la clé de AES-256 ?
+    en: How many bits long is an AES-256 key?
+  answer: '256'
+  explanation:
+    fr: La taille de bloc d'AES reste 128 bits, quelle que soit la clé.
+    en: AES block size stays 128 bits, whatever the key size.
+- level: expert
+  type: qcm
+  text:
+    fr: Qu'est-ce qu'une faille TOCTOU ?
+    en: What is a TOCTOU flaw?
+  choices:
+  - text:
+      fr: Ce qui est vérifié change avant d'être utilisé
+      en: What is checked changes before it is used
+    correct: true
+  - text:
+      fr: Un débordement de tampon
+      en: A buffer overflow
+  - text:
+      fr: Une clé trop courte
+      en: A key too short
+  - text:
+      fr: Un mot de passe par défaut
+      en: A default password
+  explanation:
+    fr: 'Exemple : vérifier un fichier de /tmp, puis l''ouvrir après qu''il est devenu un lien.'
+    en: 'Example: check a /tmp file, then open it after it became a link.'
+- level: expert
+  type: free
+  text:
+    fr: Quel en-tête HTTP impose HTTPS au navigateur pour les visites suivantes ?
+    en: Which HTTP header forces HTTPS in the browser for later visits?
+  answer: Strict-Transport-Security
+  explanation:
+    fr: Sigle HSTS ; max-age fixe la durée.
+    en: Acronym HSTS; max-age sets the duration.
+- level: expert
+  type: qcm
+  text:
+    fr: Qu'est-ce que la défense en profondeur ?
+    en: What is defence in depth?
+  choices:
+  - text:
+      fr: Plusieurs protections indépendantes empilées
+      en: Several independent protections stacked
+    correct: true
+  - text:
+      fr: Un pare-feu très strict
+      en: A very strict firewall
+  - text:
+      fr: Un chiffrement doublé
+      en: Double encryption
+  - text:
+      fr: Un seul point de contrôle
+      en: A single checkpoint
+  explanation:
+    fr: 'Pare-feu, SELinux, droits, journaux : chaque couche couvre un échec de l''autre.'
+    en: 'Firewall, SELinux, rights, logs: each layer covers another''s failure.'
+- level: expert
+  type: qcm
+  text:
+    fr: Quel type de règle SELinux associe un processus à ses fichiers permis ?
+    en: Which SELinux rule kind ties a process to its allowed files?
+  choices:
+  - text:
+      fr: Type enforcement (allow source_t cible_t:classe perms)
+      en: Type enforcement (allow source_t target_t:class perms)
+    correct: true
+  - text:
+      fr: RBAC seul
+      en: RBAC alone
+  - text:
+      fr: Une ACL POSIX
+      en: A POSIX ACL
+  - text:
+      fr: Une règle de pare-feu
+      en: A firewall rule
+  explanation:
+    fr: La politique ciblée repose surtout là-dessus.
+    en: The targeted policy mostly relies on it.
+- level: expert
+  type: qcm
+  text:
+    fr: Pourquoi un refus SELinux peut-il manquer dans audit.log ?
+    en: Why can an SELinux denial be missing from audit.log?
+  choices:
+  - text:
+      fr: Une règle dontaudit le masque
+      en: A dontaudit rule hides it
+    correct: true
+  - text:
+      fr: auditd est trop lent
+      en: auditd is too slow
+  - text:
+      fr: Les refus vont dans /tmp
+      en: Denials go to /tmp
+  - text:
+      fr: Le noyau l'a corrigé
+      en: The kernel fixed it
+  explanation:
+    fr: semodule -DB les rend visibles ; semodule -B les remasque.
+    en: semodule -DB shows them; semodule -B hides them again.
+- level: expert
+  type: free
+  text:
+    fr: Quelle commande installe ou liste les modules de politique SELinux ?
+    en: Which command installs or lists SELinux policy modules?
+  answer: semodule
+  explanation:
+    fr: -i installe un .pp, -l liste, -r retire.
+    en: -i installs a .pp, -l lists, -r removes.
+- level: expert
+  type: qcm
+  text:
+    fr: À quoi servent les catégories MCS (s0:c1,c2) ?
+    en: What are MCS categories (s0:c1,c2) for?
+  choices:
+  - text:
+      fr: Isoler entre eux des processus de même type
+      en: Isolating processes of the same type from each other
+    correct: true
+  - text:
+      fr: Classer les fichiers par taille
+      en: Grading files by size
+  - text:
+      fr: Donner des priorités
+      en: Setting priorities
+  - text:
+      fr: Chiffrer
+      en: Encrypting
+  explanation:
+    fr: Deux conteneurs container_t ne lisent pas leurs fichiers mutuels.
+    en: Two container_t containers cannot read each other's files.
+- level: expert
+  type: qcm
+  text:
+    fr: Effet de :Z sur un volume Podman ?
+    en: Effect of :Z on a Podman volume?
+  choices:
+  - text:
+      fr: Réétiquette le dossier pour ce seul conteneur
+      en: Relabels the directory for that container only
+    correct: true
+  - text:
+      fr: Le compresse
+      en: Compresses it
+  - text:
+      fr: Le monte en lecture seule
+      en: Mounts it read-only
+  - text:
+      fr: Le chiffre
+      en: Encrypts it
+  explanation:
+    fr: :z (minuscule) le partage entre conteneurs. Jamais sur /home ou /etc.
+    en: :z (lowercase) shares it among containers. Never on /home or /etc.
+- level: expert
+  type: free
+  text:
+    fr: Quel outil cherche des signes connus de rootkits (paquet EPEL) ?
+    en: Which tool looks for known signs of rootkits (EPEL package)?
+  answer: rkhunter
+  explanation:
+    fr: 'Une machine compromise peut mentir : vérifier depuis un système sain.'
+    en: 'A compromised machine can lie: check from a clean system.'
+- level: expert
+  type: qcm
+  text:
+    fr: Que fait la politique crypto FIPS ?
+    en: What does the FIPS crypto policy do?
+  choices:
+  - text:
+      fr: Limite aux algorithmes validés FIPS 140
+      en: Restricts to FIPS 140 validated algorithms
+    correct: true
+  - text:
+      fr: Désactive TLS
+      en: Disables TLS
+  - text:
+      fr: Chiffre le disque
+      en: Encrypts the disk
+  - text:
+      fr: Active SELinux
+      en: Enables SELinux
+  explanation:
+    fr: Le mode complet s'active avec fips-mode-setup --enable.
+    en: Full mode is enabled with fips-mode-setup --enable.
+- level: expert
+  type: qcm
+  text:
+    fr: Pourquoi ne pas comparer deux secrets avec == ?
+    en: Why not compare two secrets with ==?
+  choices:
+  - text:
+      fr: Le temps de réponse révèle le préfixe correct
+      en: Response time reveals the correct prefix
+    correct: true
+  - text:
+      fr: == modifie le secret
+      en: == modifies the secret
+  - text:
+      fr: C'est trop lent
+      en: It is too slow
+  - text:
+      fr: == est réservé aux nombres
+      en: == is for numbers only
+  explanation:
+    fr: Utiliser une comparaison à temps constant (timingSafeEqual).
+    en: Use a constant-time comparison (timingSafeEqual).
+- level: expert
+  type: qcm
+  text:
+    fr: Qu'est-ce qu'une attaque par rejeu ?
+    en: What is a replay attack?
+  choices:
+  - text:
+      fr: Renvoyer un message valide capturé plus tôt
+      en: Resending a valid message captured earlier
+    correct: true
+  - text:
+      fr: Deviner un mot de passe
+      en: Guessing a password
+  - text:
+      fr: Saturer un serveur
+      en: Flooding a server
+  - text:
+      fr: Voler un cookie par XSS
+      en: Stealing a cookie through XSS
+  explanation:
+    fr: 'Parades : nonce, horodatage, jeton à usage unique.'
+    en: 'Defences: nonce, timestamp, one-time token.'
+- level: expert
+  type: qcm
+  text:
+    fr: Pourquoi régénérer l'identifiant de session à la connexion ?
+    en: Why regenerate the session ID at login?
+  choices:
+  - text:
+      fr: Contrer la fixation de session
+      en: Counter session fixation
+    correct: true
+  - text:
+      fr: Accélérer le site
+      en: Speed up the site
+  - text:
+      fr: Réduire les cookies
+      en: Reduce cookies
+  - text:
+      fr: Chiffrer le mot de passe
+      en: Encrypt the password
+  explanation:
+    fr: Sinon un identifiant imposé avant connexion reste valable après.
+    en: Otherwise an ID planted before login stays valid after.
+- level: expert
+  type: qcm
+  text:
+    fr: Qu'est-ce qu'une injection de commande ?
+    en: What is command injection?
+  choices:
+  - text:
+      fr: Une donnée passée à un shell devient une commande
+      en: Data passed to a shell becomes a command
+    correct: true
+  - text:
+      fr: Un virus dans un paquet
+      en: A virus in a package
+  - text:
+      fr: Une requête SQL lente
+      en: A slow SQL query
+  - text:
+      fr: Un mauvais certificat
+      en: A bad certificate
+  explanation:
+    fr: 'Ne jamais construire de ligne shell avec une saisie : passer les arguments en tableau.'
+    en: 'Never build a shell line from input: pass arguments as an array.'
+- level: expert
+  type: qcm
+  text:
+    fr: Comment éviter une injection SQL ?
+    en: How do you avoid SQL injection?
+  choices:
+  - text:
+      fr: Requêtes préparées avec paramètres liés
+      en: Prepared statements with bound parameters
+    correct: true
+  - text:
+      fr: Retirer les apostrophes
+      en: Removing apostrophes
+  - text:
+      fr: Limiter la longueur
+      en: Limiting length
+  - text:
+      fr: Chiffrer la base
+      en: Encrypting the database
+  explanation:
+    fr: La donnée ne peut alors jamais devenir du code SQL.
+    en: The data can then never become SQL code.
+- level: expert
+  type: qcm
+  text:
+    fr: Que signale « kernel.yama.ptrace_scope = 1 » ?
+    en: What does "kernel.yama.ptrace_scope = 1" signal?
+  choices:
+  - text:
+      fr: Un processus ne peut tracer que ses descendants
+      en: A process can only trace its descendants
+    correct: true
+  - text:
+      fr: ptrace est interdit à root
+      en: ptrace is forbidden to root
+  - text:
+      fr: Le noyau est en débogage
+      en: The kernel is in debug mode
+  - text:
+      fr: Les journaux sont tracés
+      en: Logs are traced
+  explanation:
+    fr: Empêche un programme piégé de lire la mémoire de votre agent SSH.
+    en: Stops a malicious program reading your SSH agent's memory.
+- level: expert
+  type: qcm
+  text:
+    fr: Pourquoi « kernel.kptr_restrict=2 » ?
+    en: Why "kernel.kptr_restrict=2"?
+  choices:
+  - text:
+      fr: Cacher les adresses du noyau, même à root
+      en: Hide kernel addresses, even from root
+    correct: true
+  - text:
+      fr: Limiter la mémoire
+      en: Limit memory
+  - text:
+      fr: Interdire les modules
+      en: Forbid modules
+  - text:
+      fr: Activer l'ASLR
+      en: Enable ASLR
+  explanation:
+    fr: Ces adresses aident à contourner l'ASLR du noyau.
+    en: These addresses help bypass kernel ASLR.
+- level: expert
+  type: qcm
+  text:
+    fr: Qu'empêche « kernel.modules_disabled=1 » ?
+    en: What does "kernel.modules_disabled=1" prevent?
+  choices:
+  - text:
+      fr: Tout chargement de module jusqu'au redémarrage
+      en: Any module loading until reboot
+    correct: true
+  - text:
+      fr: Le démarrage
+      en: Booting
+  - text:
+      fr: Les mises à jour
+      en: Updates
+  - text: SELinux
+  explanation:
+    fr: 'Irréversible à chaud : à poser une fois les modules utiles chargés.'
+    en: 'Not reversible at runtime: set it once needed modules are loaded.'
+- level: expert
+  type: qcm
+  text:
+    fr: Qu'est-ce qu'une attaque de la chaîne d'approvisionnement ?
+    en: What is a supply-chain attack?
+  choices:
+  - text:
+      fr: Piéger un logiciel ou une dépendance en amont
+      en: Tampering with software or a dependency upstream
+    correct: true
+  - text:
+      fr: Voler un camion de serveurs
+      en: Stealing a truck of servers
+  - text:
+      fr: Saturer un fournisseur
+      en: Flooding a supplier
+  - text:
+      fr: Un hameçonnage ciblé
+      en: Targeted phishing
+  explanation:
+    fr: 'Parades : signatures, versions figées, peu de dépendances, audit.'
+    en: 'Defences: signatures, pinned versions, few dependencies, auditing.'
+- level: expert
+  type: qcm
+  text:
+    fr: Qu'indique un « S » dans « rpm -Va » sur /usr/bin/ls ?
+    en: What does an "S" in "rpm -Va" on /usr/bin/ls indicate?
+  choices:
+  - text:
+      fr: 'La taille diffère de l''original : alerte'
+      en: 'Size differs from the original: alert'
+    correct: true
+  - text:
+      fr: Fichier de configuration
+      en: Configuration file
+  - text:
+      fr: Fichier signé
+      en: Signed file
+  - text:
+      fr: Lien symbolique
+      en: Symbolic link
+  explanation:
+    fr: Un binaire système modifié est un signe fort de compromission.
+    en: A modified system binary is a strong sign of compromise.

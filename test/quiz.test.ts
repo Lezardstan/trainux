@@ -474,11 +474,14 @@ test('site : indices demandés, affichés un par un et limités', async () => {
   const { client, csrf } = await asGuest(app);
   await client.post('/quiz', setup(csrf));
   let page = (await client.get('/quiz/play')).body;
-  assert.match(page, /3 restant/);
+  assert.match(page, /<form method="post" action="\/quiz\/hint" class="hint-corner">/);
+  assert.match(page, /<button type="submit" class="hint" title="3 indice\(s\) restant\(s\), chaque indice réduit les points">Indice<\/button>/);
+  // Menu « Options » : arrêter la partie.
+  assert.match(page, /<details class="badge game-menu">[\s\S]*action="\/quiz\/abandon"[\s\S]*Arrêter la partie[\s\S]*<\/details>/);
   await Promise.all(Array.from({ length: 8 }, () => client.post('/quiz/hint', { _csrf: csrf })));
   page = (await client.get('/quiz/play')).body;
   assert.ok(page.includes('indice A') && page.includes('indice C') && !page.includes('indice D'));
-  assert.ok(!page.includes('Demander un indice'));
+  assert.ok(!page.includes('action="/quiz/hint"'), 'plus d’indice disponible : bouton retiré');
   await client.post('/quiz/answer', { _csrf: csrf, q: questionId(page), answer: 'r1' });
   assert.match((await client.get('/quiz/play')).body, /Points gagnés : <strong>3<\/strong> \(indices utilisés : 3\)/);
   await app.close();

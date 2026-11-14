@@ -1,0 +1,1872 @@
+# Questions de départ : Réseau (100 questions, 20 par niveau).
+# Chargées une seule fois, au premier démarrage de trainux-admin qui trouve ce fichier.
+# Ensuite, l'admin peut les modifier ou les supprimer dans la console : elles ne reviennent pas.
+# Format : celui de l'import de la console (voir examples/import.yaml).
+category:
+  slug: reseau
+questions:
+- level: bac
+  type: qcm
+  text:
+    fr: À quoi sert une adresse IP ?
+    en: What is an IP address for?
+  choices:
+  - text:
+      fr: À identifier une machine sur un réseau
+      en: Identifying a machine on a network
+    correct: true
+  - text:
+      fr: À chiffrer les échanges
+      en: Encrypting traffic
+  - text:
+      fr: À nommer un fichier
+      en: Naming a file
+  - text:
+      fr: À protéger un mot de passe
+      en: Protecting a password
+  hints:
+  - fr: 'IP : Internet Protocol.'
+    en: 'IP: Internet Protocol.'
+  explanation:
+    fr: 'Comme une adresse postale : les paquets sont acheminés vers elle.'
+    en: 'Like a postal address: packets are delivered to it.'
+- level: bac
+  type: free
+  text:
+    fr: Quelle commande vérifie qu'une machine répond sur le réseau ?
+    en: Which command checks that a machine answers on the network?
+  answer: ping
+  hints:
+  - fr: Le bruit d'une balle de ping-pong.
+    en: The sound of a table tennis ball.
+  explanation:
+    fr: ping envoie des petits paquets et mesure le temps de réponse. Sous Linux, Ctrl+C l'arrête.
+    en: ping sends small packets and measures the reply time. On Linux, Ctrl+C stops it.
+- level: bac
+  type: qcm
+  text:
+    fr: Quelle commande affiche les adresses IP de la machine sur Rocky Linux ?
+    en: Which command shows the machine's IP addresses on Rocky Linux?
+  choices:
+  - text:
+      fr: ip address (ou ip a)
+      en: ip address (or ip a)
+    correct: true
+  - text: ipconfig
+  - text: netstat -ip
+  - text: show ip
+  explanation:
+    fr: ipconfig est la commande de Windows. ifconfig, ancienne, n'est plus installée par défaut.
+    en: ipconfig is the Windows command. ifconfig, the old one, is no longer installed by default.
+- level: bac
+  type: qcm
+  text:
+    fr: Que désigne l'adresse 127.0.0.1 ?
+    en: What does the address 127.0.0.1 refer to?
+  choices:
+  - text:
+      fr: La machine elle-même (localhost)
+      en: The machine itself (localhost)
+    correct: true
+  - text:
+      fr: Le routeur
+      en: The router
+  - text:
+      fr: Le serveur DNS
+      en: The DNS server
+  - text:
+      fr: Une adresse publique
+      en: A public address
+  explanation:
+    fr: 'Adresse de bouclage : le trafic ne sort jamais de la machine.'
+    en: 'Loopback address: traffic never leaves the machine.'
+- level: bac
+  type: qcm
+  text:
+    fr: À quoi sert le DNS ?
+    en: What is DNS for?
+  choices:
+  - text:
+      fr: À traduire un nom (exemple.fr) en adresse IP
+      en: Turning a name (example.com) into an IP address
+    correct: true
+  - text:
+      fr: À attribuer les adresses IP
+      en: Assigning IP addresses
+  - text:
+      fr: À chiffrer le trafic
+      en: Encrypting traffic
+  - text:
+      fr: À stocker les sites web
+      en: Storing websites
+  explanation:
+    fr: Sans DNS, il faudrait retenir les adresses IP de chaque site.
+    en: Without DNS, you would have to remember every site's IP address.
+- level: bac
+  type: qcm
+  text:
+    fr: Qu'est-ce que la passerelle par défaut ?
+    en: What is the default gateway?
+  choices:
+  - text:
+      fr: Le routeur par lequel on sort du réseau local
+      en: The router used to leave the local network
+    correct: true
+  - text:
+      fr: Le premier ordinateur du réseau
+      en: The first computer of the network
+  - text:
+      fr: Le serveur de fichiers
+      en: The file server
+  - text:
+      fr: Le câble réseau
+      en: The network cable
+  explanation:
+    fr: Tout ce qui n'est pas sur le réseau local lui est envoyé. ip route l'affiche (ligne default).
+    en: Everything outside the local network is sent to it. ip route shows it (default line).
+- level: bac
+  type: free
+  text:
+    fr: Quelle commande ouvre une session chiffrée sur une machine distante ?
+    en: Which command opens an encrypted session on a remote machine?
+  answer: ssh
+  hints:
+  - Secure SHell.
+  explanation:
+    fr: ssh utilisateur@serveur. Remplace telnet, qui envoyait tout en clair.
+    en: ssh user@server. Replaces telnet, which sent everything in clear text.
+- level: bac
+  type: qcm
+  text:
+    fr: Quel est le port par défaut du service SSH ?
+    en: What is the default port of the SSH service?
+  choices:
+  - text: '22'
+    correct: true
+  - text: '21'
+  - text: '80'
+  - text: '443'
+  explanation:
+    fr: 'Pour mémoire : 21 = FTP, 80 = HTTP, 443 = HTTPS.'
+    en: 'For reference: 21 = FTP, 80 = HTTP, 443 = HTTPS.'
+- level: bac
+  type: qcm
+  text:
+    fr: Quel est le port par défaut de HTTPS ?
+    en: What is the default HTTPS port?
+  choices:
+  - text: '443'
+    correct: true
+  - text: '80'
+  - text: '8080'
+  - text: '22'
+  explanation:
+    fr: HTTP utilise 80, HTTPS (HTTP chiffré par TLS) 443.
+    en: HTTP uses 80, HTTPS (HTTP encrypted with TLS) uses 443.
+- level: bac
+  type: qcm
+  text:
+    fr: Que fait la commande hostname ?
+    en: What does the hostname command do?
+  choices:
+  - text:
+      fr: Elle affiche le nom de la machine
+      en: It shows the machine's name
+    correct: true
+  - text:
+      fr: Elle affiche l'adresse du routeur
+      en: It shows the router's address
+  - text:
+      fr: Elle liste les machines du réseau
+      en: It lists the machines on the network
+  - text:
+      fr: Elle affiche le nom de l'utilisateur
+      en: It shows the user's name
+  explanation:
+    fr: hostnamectl affiche plus de détails et permet de le changer durablement.
+    en: hostnamectl shows more details and can change it permanently.
+- level: bac
+  type: qcm
+  text:
+    fr: Laquelle de ces adresses est une adresse privée (réseau local) ?
+    en: Which of these addresses is a private (local network) address?
+  choices:
+  - text: 192.168.1.10
+    correct: true
+  - text: 8.8.8.8
+  - text: 1.1.1.1
+  - text: 93.184.216.34
+  explanation:
+    fr: 'Plages privées : 10.0.0.0/8, 172.16.0.0/12, 192.168.0.0/16. Elles ne sont pas routées sur Internet.'
+    en: 'Private ranges: 10.0.0.0/8, 172.16.0.0/12, 192.168.0.0/16. They are not routed on the Internet.'
+- level: bac
+  type: qcm
+  text:
+    fr: Quel masque correspond à la notation /24 ?
+    en: Which netmask matches the /24 notation?
+  choices:
+  - text: 255.255.255.0
+    correct: true
+  - text: 255.255.0.0
+  - text: 255.0.0.0
+  - text: 255.255.255.255
+  explanation:
+    fr: /24 = 24 bits à 1, soit trois octets à 255.
+    en: /24 = 24 bits set to 1, i.e. three bytes at 255.
+- level: bac
+  type: qcm
+  text:
+    fr: Quel fichier associe localement des noms à des adresses IP, sans passer par le DNS ?
+    en: Which file maps names to IP addresses locally, without DNS?
+  choices:
+  - text: /etc/hosts
+    correct: true
+  - text: /etc/hostname
+  - text: /etc/dns
+  - text: /etc/networks.conf
+  explanation:
+    fr: Une ligne « 192.168.1.20 serveur-web » suffit pour cette machine seulement.
+    en: A line "192.168.1.20 web-server" is enough, for this machine only.
+- level: bac
+  type: qcm
+  text:
+    fr: Combien de bits compte une adresse IPv4 ?
+    en: How many bits does an IPv4 address have?
+  choices:
+  - text: '32'
+    correct: true
+  - text: '64'
+  - text: '128'
+  - text: '16'
+  explanation:
+    fr: Quatre octets écrits en décimal. Une adresse IPv6 en compte 128.
+    en: Four bytes written in decimal. An IPv6 address has 128.
+- level: bac
+  type: qcm
+  text:
+    fr: Laquelle de ces adresses est une adresse IPv6 ?
+    en: Which of these addresses is an IPv6 address?
+  choices:
+  - text: 2001:db8::1
+    correct: true
+  - text: 192.168.0.1
+  - text: 255.255.255.0
+  - text: 10.0.0.256
+  explanation:
+    fr: 'Groupes hexadécimaux séparés par « : » ; « :: » remplace une suite de zéros.'
+    en: Hexadecimal groups separated by ":"; "::" replaces a run of zeros.
+- level: bac
+  type: qcm
+  text:
+    fr: À quoi sert la commande curl ?
+    en: What is the curl command for?
+  choices:
+  - text:
+      fr: À récupérer le contenu d'une adresse web (URL)
+      en: Fetching the content of a web address (URL)
+    correct: true
+  - text:
+      fr: À couper une connexion
+      en: Cutting a connection
+  - text:
+      fr: À changer d'adresse IP
+      en: Changing IP address
+  - text:
+      fr: À lister les ports ouverts
+      en: Listing open ports
+  explanation:
+    fr: curl https://exemple.fr affiche la page ; très utile pour tester un serveur web.
+    en: curl https://example.com prints the page; very useful to test a web server.
+- level: bac
+  type: free
+  text:
+    fr: Quelle commande copie un fichier vers une autre machine en passant par SSH ?
+    en: Which command copies a file to another machine over SSH?
+  answer: scp
+  hints:
+  - fr: « secure copy ».
+    en: '"secure copy".'
+  explanation:
+    fr: scp fichier alice@serveur:/tmp/ ; rsync fait de même en mieux pour de gros transferts.
+    en: scp file alice@server:/tmp/; rsync does it better for big transfers.
+- level: bac
+  type: qcm
+  text:
+    fr: Sous Linux, comment arrêter un ping lancé sans option ?
+    en: On Linux, how do you stop a ping started without options?
+  choices:
+  - text:
+      fr: Avec Ctrl+C
+      en: With Ctrl+C
+    correct: true
+  - text:
+      fr: Il s'arrête seul après 4 envois
+      en: It stops by itself after 4 packets
+  - text:
+      fr: En fermant le pare-feu
+      en: By closing the firewall
+  - text:
+      fr: Avec la touche Entrée
+      en: With the Enter key
+  explanation:
+    fr: Contrairement à Windows, ping continue sans fin ; -c 4 limite le nombre d'envois.
+    en: Unlike Windows, ping runs forever; -c 4 limits the number of packets.
+- level: bac
+  type: qcm
+  text:
+    fr: Que désignent des noms comme « eth0 » ou « enp1s0 » ?
+    en: What do names such as "eth0" or "enp1s0" refer to?
+  choices:
+  - text:
+      fr: Des interfaces réseau (cartes réseau)
+      en: Network interfaces (network cards)
+    correct: true
+  - text:
+      fr: Des disques
+      en: Disks
+  - text:
+      fr: Des comptes
+      en: Accounts
+  - text:
+      fr: Des services
+      en: Services
+  explanation:
+    fr: 'enp1s0 : nom stable fondé sur l''emplacement de la carte (bus PCI 1, emplacement 0).'
+    en: 'enp1s0: a stable name based on the card''s location (PCI bus 1, slot 0).'
+- level: bac
+  type: qcm
+  text:
+    fr: Qu'est-ce qu'une adresse MAC ?
+    en: What is a MAC address?
+  choices:
+  - text:
+      fr: L'adresse matérielle d'une carte réseau
+      en: A network card's hardware address
+    correct: true
+  - text:
+      fr: L'adresse d'un ordinateur Apple
+      en: The address of an Apple computer
+  - text:
+      fr: Une adresse IP fixe
+      en: A fixed IP address
+  - text:
+      fr: Un mot de passe Wi-Fi
+      en: A Wi-Fi password
+  explanation:
+    fr: 6 octets en hexadécimal (52:54:00:12:34:56), utilisés sur le réseau local.
+    en: 6 bytes in hexadecimal (52:54:00:12:34:56), used on the local network.
+- level: bac+2
+  type: qcm
+  text:
+    fr: Que montre « ip route » ?
+    en: What does "ip route" show?
+  choices:
+  - text:
+      fr: La table de routage, dont la passerelle par défaut
+      en: The routing table, including the default gateway
+    correct: true
+  - text:
+      fr: Le chemin vers un site web
+      en: The path to a website
+  - text:
+      fr: Les ports ouverts
+      en: Open ports
+  - text:
+      fr: Les adresses MAC voisines
+      en: Neighbour MAC addresses
+  hints:
+  - fr: route = itinéraire.
+    en: Think of routes.
+  explanation:
+    fr: 'Ligne « default via 192.168.1.1 dev eth0 » : la passerelle.'
+    en: 'Line "default via 192.168.1.1 dev eth0": the gateway.'
+- level: bac+2
+  type: qcm
+  text:
+    fr: Que montre « ss -tln » ?
+    en: What does "ss -tln" show?
+  choices:
+  - text:
+      fr: Les ports TCP en écoute, en chiffres
+      en: Listening TCP ports, as numbers
+    correct: true
+  - text:
+      fr: Les connexions SSH
+      en: SSH connections
+  - text:
+      fr: Les sites visités
+      en: Visited websites
+  - text:
+      fr: La vitesse des interfaces
+      en: Interface speeds
+  explanation:
+    fr: -t TCP, -l en écoute (listen), -n sans traduire en noms. ss remplace netstat.
+    en: -t TCP, -l listening, -n no name lookup. ss replaces netstat.
+- level: bac+2
+  type: free
+  text:
+    fr: Quelle commande interroge un serveur DNS et affiche la réponse en détail ?
+    en: Which command queries a DNS server and shows the answer in detail?
+  answer: dig
+  hints:
+  - fr: Le verbe anglais « creuser ».
+    en: The verb meaning "to excavate".
+  explanation:
+    fr: dig exemple.fr ; dig @1.1.1.1 exemple.fr interroge un serveur précis. Paquet bind-utils.
+    en: dig example.com; dig @1.1.1.1 example.com queries a given server. Package bind-utils.
+- level: bac+2
+  type: qcm
+  text:
+    fr: Quel fichier indique les serveurs DNS utilisés par la machine ?
+    en: Which file lists the DNS servers used by the machine?
+  choices:
+  - text: /etc/resolv.conf
+    correct: true
+  - text: /etc/hosts
+  - text: /etc/dns.conf
+  - text: /etc/hostname
+  explanation:
+    fr: 'Sur Rocky, NetworkManager l''écrit : on règle les DNS avec nmcli plutôt qu''à la main.'
+    en: 'On Rocky, NetworkManager writes it: set DNS with nmcli rather than by hand.'
+- level: bac+2
+  type: qcm
+  text:
+    fr: Quel outil en ligne de commande gère le réseau sur Rocky Linux ?
+    en: Which command-line tool manages networking on Rocky Linux?
+  choices:
+  - text: nmcli
+    correct: true
+  - text: netconf
+  - text: ifup-all
+  - text: netplan
+  explanation:
+    fr: 'Interface de NetworkManager : nmcli connection show, nmcli device status. netplan est propre à Ubuntu.'
+    en: 'NetworkManager''s interface: nmcli connection show, nmcli device status. netplan is Ubuntu-specific.'
+- level: bac+2
+  type: qcm
+  text:
+    fr: Quelle est la principale différence entre TCP et UDP ?
+    en: What is the main difference between TCP and UDP?
+  choices:
+  - text:
+      fr: TCP établit une connexion et garantit la livraison ; UDP non
+      en: TCP sets up a connection and guarantees delivery; UDP does not
+    correct: true
+  - text:
+      fr: UDP est chiffré, TCP non
+      en: UDP is encrypted, TCP is not
+  - text:
+      fr: TCP est réservé au web
+      en: TCP is only for the web
+  - text:
+      fr: Aucune différence
+      en: No difference
+  explanation:
+    fr: 'UDP est plus léger : DNS, voix, vidéo en direct. TCP : web, SSH, transferts.'
+    en: 'UDP is lighter: DNS, voice, live video. TCP: web, SSH, transfers.'
+- level: bac+2
+  type: qcm
+  text:
+    fr: Quel port utilise le DNS ?
+    en: Which port does DNS use?
+  choices:
+  - text: '53'
+    correct: true
+  - text: '25'
+  - text: '67'
+  - text: '123'
+  explanation:
+    fr: UDP 53 surtout, TCP 53 pour les grosses réponses. 67 = DHCP, 123 = NTP.
+    en: UDP 53 mostly, TCP 53 for big answers. 67 = DHCP, 123 = NTP.
+- level: bac+2
+  type: qcm
+  text:
+    fr: À quoi sert DHCP ?
+    en: What is DHCP for?
+  choices:
+  - text:
+      fr: À donner automatiquement une adresse IP aux machines
+      en: Giving machines an IP address automatically
+    correct: true
+  - text:
+      fr: À traduire les noms en adresses
+      en: Turning names into addresses
+  - text:
+      fr: À chiffrer le Wi-Fi
+      en: Encrypting Wi-Fi
+  - text:
+      fr: À filtrer les connexions
+      en: Filtering connections
+  explanation:
+    fr: Le serveur DHCP fournit aussi masque, passerelle et DNS. Un serveur a souvent une adresse fixe.
+    en: The DHCP server also provides mask, gateway and DNS. A server often has a fixed address.
+- level: bac+2
+  type: qcm
+  text:
+    fr: Que montre « firewall-cmd --list-all » ?
+    en: What does "firewall-cmd --list-all" show?
+  choices:
+  - text:
+      fr: 'Les règles de la zone active : services, ports, interfaces'
+      en: 'The active zone''s rules: services, ports, interfaces'
+    correct: true
+  - text:
+      fr: Tous les paquets bloqués
+      en: All blocked packets
+  - text:
+      fr: Les connexions en cours
+      en: Current connections
+  - text:
+      fr: Les zones DNS
+      en: DNS zones
+  explanation:
+    fr: --zone=public pour une zone précise ; --get-active-zones pour savoir laquelle s'applique.
+    en: --zone=public for a given zone; --get-active-zones to know which applies.
+- level: bac+2
+  type: qcm
+  text:
+    fr: Vous lancez « firewall-cmd --permanent --add-service=http ». Que faut-il ensuite ?
+    en: You run "firewall-cmd --permanent --add-service=http". What is needed next?
+  choices:
+  - text:
+      fr: firewall-cmd --reload, pour l'appliquer
+      en: firewall-cmd --reload, to apply it
+    correct: true
+  - text:
+      fr: Redémarrer la machine
+      en: Reboot the machine
+  - text:
+      fr: Rien, c'est déjà actif
+      en: Nothing, it is already active
+  - text: systemctl restart httpd
+  explanation:
+    fr: --permanent écrit la règle sans l'activer ; sans --permanent elle est active mais perdue au redémarrage.
+    en: --permanent writes the rule without activating it; without --permanent it is active but lost at reboot.
+- level: bac+2
+  type: qcm
+  text:
+    fr: Combien d'adresses utilisables pour des machines dans un réseau /24 ?
+    en: How many usable host addresses in a /24 network?
+  choices:
+  - text: '254'
+    correct: true
+  - text: '256'
+  - text: '255'
+  - text: '24'
+  explanation:
+    fr: 256 adresses moins l'adresse du réseau (.0) et celle de diffusion (.255).
+    en: 256 addresses minus the network address (.0) and the broadcast address (.255).
+- level: bac+2
+  type: qcm
+  text:
+    fr: Que montre tracepath (ou traceroute) ?
+    en: What does tracepath (or traceroute) show?
+  choices:
+  - text:
+      fr: Les routeurs traversés jusqu'à une destination
+      en: The routers crossed on the way to a destination
+    correct: true
+  - text:
+      fr: Le contenu d'une page
+      en: The content of a page
+  - text:
+      fr: La vitesse de téléchargement
+      en: The download speed
+  - text:
+      fr: Les ports ouverts
+      en: Open ports
+  explanation:
+    fr: Utile pour voir où un trajet se bloque.
+    en: Useful to see where a route gets stuck.
+- level: bac+2
+  type: free
+  text:
+    fr: Quelle commande ouvre une interface texte à menus pour configurer le réseau avec NetworkManager ?
+    en: Which command opens a menu-driven text interface to configure networking with NetworkManager?
+  answer: nmtui
+  hints:
+  - fr: nm, puis « text user interface ».
+    en: nm, then "text user interface".
+  explanation:
+    fr: 'nmtui : pratique sur une console sans interface graphique.'
+    en: 'nmtui: handy on a console without a graphical interface.'
+- level: bac+2
+  type: qcm
+  text:
+    fr: Que fait ssh-keygen ?
+    en: What does ssh-keygen do?
+  choices:
+  - text:
+      fr: Il crée une paire de clés SSH (publique et privée)
+      en: It creates an SSH key pair (public and private)
+    correct: true
+  - text:
+      fr: Il génère un mot de passe
+      en: It generates a password
+  - text:
+      fr: Il ouvre une connexion
+      en: It opens a connection
+  - text:
+      fr: Il installe le serveur SSH
+      en: It installs the SSH server
+  explanation:
+    fr: 'Les clés vont dans ~/.ssh/ : id_ed25519 (privée) et id_ed25519.pub (publique).'
+    en: 'Keys go into ~/.ssh/: id_ed25519 (private) and id_ed25519.pub (public).'
+- level: bac+2
+  type: qcm
+  text:
+    fr: Que fait « ssh-copy-id alice@serveur » ?
+    en: What does "ssh-copy-id alice@server" do?
+  choices:
+  - text:
+      fr: Il ajoute votre clé publique aux clés autorisées d'alice sur le serveur
+      en: It adds your public key to alice's authorised keys on the server
+    correct: true
+  - text:
+      fr: Il copie votre clé privée sur le serveur
+      en: It copies your private key to the server
+  - text:
+      fr: Il copie votre dossier personnel
+      en: It copies your home directory
+  - text:
+      fr: Il crée le compte alice
+      en: It creates the alice account
+  explanation:
+    fr: La clé est ajoutée à ~/.ssh/authorized_keys ; ensuite la connexion se fait sans mot de passe.
+    en: The key is added to ~/.ssh/authorized_keys; then login works without a password.
+- level: bac+2
+  type: qcm
+  text:
+    fr: Laquelle de vos clés SSH ne doit jamais quitter votre poste ?
+    en: Which of your SSH keys must never leave your computer?
+  choices:
+  - text:
+      fr: La clé privée
+      en: The private key
+    correct: true
+  - text:
+      fr: La clé publique
+      en: The public key
+  - text:
+      fr: Les deux
+      en: Both
+  - text:
+      fr: Aucune
+      en: Neither
+  explanation:
+    fr: La clé publique se distribue librement ; la privée prouve votre identité.
+    en: The public key can be shared freely; the private one proves who you are.
+- level: bac+2
+  type: qcm
+  text:
+    fr: Dans la sortie de ss, que signifie « 0.0.0.0:22 » ?
+    en: In ss output, what does "0.0.0.0:22" mean?
+  choices:
+  - text:
+      fr: Le service écoute sur le port 22 de toutes les adresses IPv4
+      en: The service listens on port 22 of every IPv4 address
+    correct: true
+  - text:
+      fr: Le port 22 est fermé
+      en: Port 22 is closed
+  - text:
+      fr: Aucune adresse n'est configurée
+      en: No address is configured
+  - text:
+      fr: Le service n'accepte que localhost
+      en: The service only accepts localhost
+  explanation:
+    fr: 127.0.0.1:22 voudrait dire « seulement depuis la machine elle-même ».
+    en: 127.0.0.1:22 would mean "only from the machine itself".
+- level: bac+2
+  type: qcm
+  text:
+    fr: Comment changer durablement le nom de la machine ?
+    en: How do you change the machine's name permanently?
+  choices:
+  - text: hostnamectl set-hostname srv01
+    correct: true
+  - text: hostname srv01
+  - text: echo srv01
+  - text: nmcli rename srv01
+  explanation:
+    fr: hostname seul ne change le nom que jusqu'au redémarrage ; hostnamectl écrit /etc/hostname.
+    en: hostname alone only changes it until reboot; hostnamectl writes /etc/hostname.
+- level: bac+2
+  type: qcm
+  text:
+    fr: Quelles commandes téléchargent un fichier dans le dossier courant ? (2 réponses)
+    en: Which commands download a file into the current directory? (2 answers)
+  choices:
+  - text:
+      fr: wget https://exemple.fr/f.iso
+      en: wget https://example.com/f.iso
+    correct: true
+  - text:
+      fr: curl -O https://exemple.fr/f.iso
+      en: curl -O https://example.com/f.iso
+    correct: true
+  - text:
+      fr: curl https://exemple.fr/f.iso
+      en: curl https://example.com/f.iso
+  - text:
+      fr: ping https://exemple.fr/f.iso
+      en: ping https://example.com/f.iso
+  explanation:
+    fr: Sans -O, curl écrit le contenu à l'écran.
+    en: Without -O, curl writes the content to the screen.
+- level: bac+2
+  type: free
+  text:
+    fr: Quel port TCP utilise SMTP pour l'échange de courriels entre serveurs ?
+    en: Which TCP port does SMTP use for mail exchange between servers?
+  answer: '25'
+  explanation:
+    fr: Les clients envoient plutôt sur 587 (soumission) ; 25 sert au relais entre serveurs.
+    en: Clients rather send on 587 (submission); 25 is for relaying between servers.
+- level: bac+3
+  type: qcm
+  text:
+    fr: Combien d'adresses contient un réseau /26 ?
+    en: How many addresses does a /26 network contain?
+  choices:
+  - text:
+      fr: 64 (62 utilisables)
+      en: 64 (62 usable)
+    correct: true
+  - text: '26'
+  - text:
+      fr: 128 (126 utilisables)
+      en: 128 (126 usable)
+  - text:
+      fr: 32 (30 utilisables)
+      en: 32 (30 usable)
+  hints:
+  - fr: Il reste 6 bits pour les machines.
+    en: 6 bits are left for hosts.
+  explanation:
+    fr: '32 − 26 = 6 bits pour les machines : 2⁶ = 64.'
+    en: '32 − 26 = 6 bits for hosts: 2⁶ = 64.'
+- level: bac+3
+  type: qcm
+  text:
+    fr: Quelle est l'adresse du réseau de 192.168.1.130/25 ?
+    en: What is the network address of 192.168.1.130/25?
+  choices:
+  - text: 192.168.1.128
+    correct: true
+  - text: 192.168.1.0
+  - text: 192.168.1.130
+  - text: 192.168.1.255
+  explanation:
+    fr: 'Un /25 coupe le dernier octet en deux : 0 à 127 et 128 à 255.'
+    en: 'A /25 splits the last byte in two: 0 to 127 and 128 to 255.'
+- level: bac+3
+  type: free
+  text:
+    fr: Quelle est l'adresse de diffusion (broadcast) du réseau 192.168.1.0/24 ?
+    en: What is the broadcast address of the 192.168.1.0/24 network?
+  answer: 192.168.1.255
+  hints:
+  - fr: La dernière adresse du réseau.
+    en: The last address of the network.
+  explanation:
+    fr: Tous les bits de la partie machine à 1.
+    en: All host bits set to 1.
+- level: bac+3
+  type: qcm
+  text:
+    fr: À quoi sert le NAT sur une box ou un routeur ?
+    en: What is NAT for on a home router?
+  choices:
+  - text:
+      fr: À faire sortir plusieurs adresses privées par une seule adresse publique
+      en: Letting several private addresses go out through one public address
+    correct: true
+  - text:
+      fr: À chiffrer le trafic
+      en: Encrypting traffic
+  - text:
+      fr: À attribuer les noms DNS
+      en: Assigning DNS names
+  - text:
+      fr: À accélérer le Wi-Fi
+      en: Speeding up Wi-Fi
+  explanation:
+    fr: Le routeur réécrit l'adresse source et garde la correspondance pour les réponses.
+    en: The router rewrites the source address and keeps the mapping for replies.
+- level: bac+3
+  type: qcm
+  text:
+    fr: Dans firewalld, qu'est-ce qu'une zone ?
+    en: In firewalld, what is a zone?
+  choices:
+  - text:
+      fr: Un ensemble de règles appliqué selon l'interface ou l'adresse source
+      en: A set of rules applied by interface or source address
+    correct: true
+  - text:
+      fr: Une plage d'adresses DNS
+      en: A range of DNS addresses
+  - text:
+      fr: Un VLAN
+      en: A VLAN
+  - text:
+      fr: Un fichier journal
+      en: A log file
+  explanation:
+    fr: 'Exemples : public (défaut), internal, trusted, drop.'
+    en: 'Examples: public (default), internal, trusted, drop.'
+- level: bac+3
+  type: qcm
+  text:
+    fr: Dans « ss -tlnp », que fait l'option p (avec sudo) ?
+    en: In "ss -tlnp", what does the p option do (with sudo)?
+  choices:
+  - text:
+      fr: Elle affiche le processus qui écoute sur chaque port
+      en: It shows the process listening on each port
+    correct: true
+  - text:
+      fr: Elle affiche les paquets
+      en: It shows packets
+  - text:
+      fr: Elle affiche les ports en pourcentage
+      en: It shows ports as a percentage
+  - text:
+      fr: Elle n'affiche que les ports privés
+      en: It only shows private ports
+  explanation:
+    fr: Sans droits root, on ne voit pas les processus des autres comptes.
+    en: Without root, you cannot see other accounts' processes.
+- level: bac+3
+  type: qcm
+  text:
+    fr: 'Avec « hosts: files dns » dans /etc/nsswitch.conf, que se passe-t-il ?'
+    en: 'With "hosts: files dns" in /etc/nsswitch.conf, what happens?'
+  choices:
+  - text:
+      fr: /etc/hosts est consulté avant le DNS
+      en: /etc/hosts is checked before DNS
+    correct: true
+  - text:
+      fr: Le DNS est consulté avant /etc/hosts
+      en: DNS is checked before /etc/hosts
+  - text:
+      fr: Seul le DNS est utilisé
+      en: Only DNS is used
+  - text:
+      fr: Les noms sont désactivés
+      en: Names are disabled
+  explanation:
+    fr: 'Une entrée de /etc/hosts l''emporte donc sur le DNS : piège classique en dépannage.'
+    en: 'An /etc/hosts entry therefore beats DNS: a classic troubleshooting trap.'
+- level: bac+3
+  type: qcm
+  text:
+    fr: Que fait « dig +short exemple.fr » ?
+    en: What does "dig +short example.com" do?
+  choices:
+  - text:
+      fr: Il n'affiche que la réponse (les adresses)
+      en: It only prints the answer (the addresses)
+    correct: true
+  - text:
+      fr: Il fait une requête plus rapide
+      en: It makes a faster query
+  - text:
+      fr: Il raccourcit le nom
+      en: It shortens the name
+  - text:
+      fr: Il ignore le cache
+      en: It ignores the cache
+  explanation:
+    fr: Pratique dans un script.
+    en: Handy in a script.
+- level: bac+3
+  type: qcm
+  text:
+    fr: Quel type d'enregistrement DNS désigne le serveur de messagerie d'un domaine ?
+    en: Which DNS record type points to a domain's mail server?
+  choices:
+  - text: MX
+    correct: true
+  - text: A
+  - text: CNAME
+  - text: TXT
+  explanation:
+    fr: A = adresse IPv4, CNAME = alias, TXT = texte (SPF, vérifications…).
+    en: A = IPv4 address, CNAME = alias, TXT = text (SPF, verifications…).
+- level: bac+3
+  type: qcm
+  text:
+    fr: À quoi sert un enregistrement PTR ?
+    en: What is a PTR record for?
+  choices:
+  - text:
+      fr: 'À la résolution inverse : adresse IP → nom'
+      en: 'Reverse lookup: IP address → name'
+    correct: true
+  - text:
+      fr: À désigner un alias
+      en: Pointing to an alias
+  - text:
+      fr: À donner la priorité d'un serveur
+      en: Giving a server's priority
+  - text:
+      fr: À rediriger un site web
+      en: Redirecting a website
+  explanation:
+    fr: dig -x 192.0.2.10 l'interroge. Les serveurs de courriel le vérifient souvent.
+    en: dig -x 192.0.2.10 queries it. Mail servers often check it.
+- level: bac+3
+  type: free
+  text:
+    fr: Quel type d'enregistrement DNS associe un nom à une adresse IPv6 ?
+    en: Which DNS record type maps a name to an IPv6 address?
+  answer: AAAA
+  explanation:
+    fr: 'Quatre A : une adresse IPv6 est quatre fois plus longue qu''une IPv4.'
+    en: 'Four A''s: an IPv6 address is four times longer than an IPv4 one.'
+- level: bac+3
+  type: qcm
+  text:
+    fr: Que fait « ssh -L 8080:localhost:80 serveur » ?
+    en: What does "ssh -L 8080:localhost:80 server" do?
+  choices:
+  - text:
+      fr: Le port 8080 local mène au port 80 du serveur, à travers SSH
+      en: Local port 8080 leads to the server's port 80, through SSH
+    correct: true
+  - text:
+      fr: Il ouvre le port 8080 sur le serveur
+      en: It opens port 8080 on the server
+  - text:
+      fr: Il limite SSH au port 8080
+      en: It limits SSH to port 8080
+  - text:
+      fr: Il redirige le trafic web du serveur vers vous
+      en: It redirects the server's web traffic to you
+  explanation:
+    fr: 'Tunnel local : on atteint un service non exposé en le traversant de façon chiffrée.'
+    en: 'Local tunnel: reach a non-exposed service by going through it encrypted.'
+- level: bac+3
+  type: qcm
+  text:
+    fr: À quoi sert ~/.ssh/known_hosts ?
+    en: What is ~/.ssh/known_hosts for?
+  choices:
+  - text:
+      fr: À retenir l'empreinte des serveurs déjà contactés
+      en: Remembering the fingerprints of servers already contacted
+    correct: true
+  - text:
+      fr: À lister les comptes autorisés
+      en: Listing allowed accounts
+  - text:
+      fr: À stocker vos clés privées
+      en: Storing your private keys
+  - text:
+      fr: À enregistrer les mots de passe
+      en: Saving passwords
+  explanation:
+    fr: Il protège contre l'usurpation d'un serveur à la connexion suivante.
+    en: It protects against server impersonation at the next connection.
+- level: bac+3
+  type: qcm
+  text:
+    fr: Que signale l'avertissement SSH « REMOTE HOST IDENTIFICATION HAS CHANGED » ?
+    en: What does the SSH warning "REMOTE HOST IDENTIFICATION HAS CHANGED" signal?
+  choices:
+  - text:
+      fr: La clé du serveur n'est plus celle enregistrée
+      en: The server's key is no longer the recorded one
+    correct: true
+  - text:
+      fr: Le mot de passe a expiré
+      en: The password has expired
+  - text:
+      fr: Le nom du serveur a changé
+      en: The server's name changed
+  - text:
+      fr: Le pare-feu a bloqué la connexion
+      en: The firewall blocked the connection
+  explanation:
+    fr: Réinstallation du serveur… ou attaque. Vérifier avant de faire ssh-keygen -R serveur.
+    en: Server reinstall… or an attack. Check before running ssh-keygen -R server.
+- level: bac+3
+  type: qcm
+  text:
+    fr: Avec nmcli, quel réglage donne une adresse fixe à une connexion ?
+    en: With nmcli, which setting gives a connection a fixed address?
+  choices:
+  - text:
+      fr: ipv4.method manual (avec ipv4.addresses)
+      en: ipv4.method manual (with ipv4.addresses)
+    correct: true
+  - text: ipv4.method auto
+  - text: ipv4.static yes
+  - text: ipv4.dhcp off
+  explanation:
+    fr: Puis nmcli connection up NOM pour appliquer.
+    en: Then nmcli connection up NAME to apply.
+- level: bac+3
+  type: qcm
+  text:
+    fr: Que fait « ip link set eth0 down » ?
+    en: What does "ip link set eth0 down" do?
+  choices:
+  - text:
+      fr: Il désactive l'interface eth0
+      en: It disables the eth0 interface
+    correct: true
+  - text:
+      fr: Il baisse sa vitesse
+      en: It lowers its speed
+  - text:
+      fr: Il supprime sa configuration
+      en: It deletes its configuration
+  - text:
+      fr: Il la met en dernier dans les routes
+      en: It puts it last in the routes
+  explanation:
+    fr: 'Attention à distance : couper l''interface utilisée par SSH coupe la session.'
+    en: 'Careful remotely: disabling SSH''s interface cuts the session.'
+- level: bac+3
+  type: qcm
+  text:
+    fr: Que représente la MTU d'une interface (souvent 1500) ?
+    en: What does an interface's MTU (often 1500) represent?
+  choices:
+  - text:
+      fr: La taille maximale d'un paquet envoyé sans découpage
+      en: The maximum size of a packet sent without splitting
+    correct: true
+  - text:
+      fr: Le débit maximal en Mbit/s
+      en: The maximum rate in Mbit/s
+  - text:
+      fr: Le nombre de connexions
+      en: The number of connections
+  - text:
+      fr: Le délai maximal
+      en: The maximum delay
+  explanation:
+    fr: Une MTU mal réglée (VPN, tunnel) donne des connexions qui se bloquent sur les gros transferts.
+    en: A wrong MTU (VPN, tunnel) gives connections that hang on big transfers.
+- level: bac+3
+  type: qcm
+  text:
+    fr: À quoi sert ARP, et quelle commande affiche sa table ?
+    en: What is ARP for, and which command shows its table?
+  choices:
+  - text:
+      fr: Trouver l'adresse MAC d'une IP du réseau local ; ip neigh
+      en: Finding the MAC address of a local IP; ip neigh
+    correct: true
+  - text:
+      fr: Traduire les noms ; ip dns
+      en: Resolving names; ip dns
+  - text:
+      fr: Router les paquets ; ip route
+      en: Routing packets; ip route
+  - text:
+      fr: Chiffrer le réseau ; ip crypt
+      en: Encrypting the network; ip crypt
+  explanation:
+    fr: Les machines du même réseau se parlent par adresse MAC.
+    en: Machines on the same network talk by MAC address.
+- level: bac+3
+  type: free
+  text:
+    fr: Quel protocole (sigle) sert à synchroniser l'heure des machines par le réseau ?
+    en: Which protocol (acronym) synchronises machines' clocks over the network?
+  answer: NTP
+  hints:
+  - Network Time Protocol.
+  explanation:
+    fr: Network Time Protocol, port UDP 123. Sur Rocky, c'est le service chronyd.
+    en: Network Time Protocol, UDP port 123. On Rocky, the chronyd service.
+- level: bac+3
+  type: qcm
+  text:
+    fr: Que montre « chronyc sources » ?
+    en: What does "chronyc sources" show?
+  choices:
+  - text:
+      fr: Les serveurs de temps utilisés et leur état
+      en: The time servers used and their state
+    correct: true
+  - text:
+      fr: Les sources de paquets
+      en: Package sources
+  - text:
+      fr: L'origine des connexions
+      en: Connection sources
+  - text:
+      fr: Les journaux de chronyd
+      en: chronyd logs
+  explanation:
+    fr: « ^* » marque la source choisie. Une heure fausse casse TLS, Kerberos, les journaux…
+    en: '"^*" marks the selected source. A wrong clock breaks TLS, Kerberos, logs…'
+- level: pro
+  type: qcm
+  text:
+    fr: Comment n'autoriser le port 5432 qu'à la machine 192.168.1.30 avec firewalld ?
+    en: How do you allow port 5432 only for host 192.168.1.30 with firewalld?
+  choices:
+  - text:
+      fr: Avec une règle riche (rich rule) sur l'adresse source
+      en: With a rich rule on the source address
+    correct: true
+  - text: --add-port=5432/tcp
+  - text:
+      fr: En changeant le port de PostgreSQL
+      en: By changing PostgreSQL's port
+  - text: Avec /etc/hosts.allow
+  hints:
+  - fr: Une règle « riche » peut combiner source et port.
+    en: A "rich" rule can combine source and port.
+  explanation:
+    fr: 'Exemple : --add-rich-rule=''rule family=ipv4 source address=192.168.1.30/32 port port=5432 protocol=tcp accept''.'
+    en: 'Example: --add-rich-rule=''rule family=ipv4 source address=192.168.1.30/32 port port=5432 protocol=tcp accept''.'
+- level: pro
+  type: qcm
+  text:
+    fr: Une règle ajoutée avec --permanent ne fonctionne pas. Cause probable ?
+    en: A rule added with --permanent does not work. Likely cause?
+  choices:
+  - text:
+      fr: firewall-cmd --reload n'a pas été lancé
+      en: firewall-cmd --reload was not run
+    correct: true
+  - text:
+      fr: Le service firewalld doit être réinstallé
+      en: firewalld must be reinstalled
+  - text:
+      fr: --permanent ne marche qu'après un redémarrage de la machine
+      en: --permanent only works after a reboot
+  - text:
+      fr: Les règles sont limitées à 10
+      en: Rules are limited to 10
+  explanation:
+    fr: firewall-cmd --list-all montre ce qui est actif ; --permanent --list-all ce qui est enregistré.
+    en: firewall-cmd --list-all shows what is active; --permanent --list-all what is saved.
+- level: pro
+  type: qcm
+  text:
+    fr: Que fait « tcpdump -i eth0 port 53 » ?
+    en: What does "tcpdump -i eth0 port 53" do?
+  choices:
+  - text:
+      fr: Il affiche le trafic DNS qui passe par eth0
+      en: It shows DNS traffic going through eth0
+    correct: true
+  - text:
+      fr: Il bloque le port 53
+      en: It blocks port 53
+  - text:
+      fr: Il vide le cache DNS
+      en: It flushes the DNS cache
+  - text:
+      fr: Il ouvre le port 53
+      en: It opens port 53
+  explanation:
+    fr: -w fichier.pcap enregistre la capture pour l'ouvrir ensuite dans Wireshark.
+    en: -w file.pcap saves the capture to open later in Wireshark.
+- level: pro
+  type: free
+  text:
+    fr: Quelle commande capture les paquets réseau en ligne de commande ?
+    en: Which command captures network packets on the command line?
+  answer: tcpdump
+  explanation:
+    fr: 'Demande les droits root. Filtre : host, port, net, tcp, udp…'
+    en: 'Needs root rights. Filters: host, port, net, tcp, udp…'
+- level: pro
+  type: qcm
+  text:
+    fr: Que fait « curl -I https://exemple.fr » ?
+    en: What does "curl -I https://example.com" do?
+  choices:
+  - text:
+      fr: Il n'affiche que les en-têtes de la réponse
+      en: It only shows the response headers
+    correct: true
+  - text:
+      fr: Il affiche l'adresse IP du site
+      en: It shows the site's IP address
+  - text:
+      fr: Il ignore les erreurs
+      en: It ignores errors
+  - text:
+      fr: Il installe le certificat
+      en: It installs the certificate
+  explanation:
+    fr: Pratique pour voir le code (200, 301, 404…) et les en-têtes de sécurité.
+    en: Handy to see the status code (200, 301, 404…) and security headers.
+- level: pro
+  type: qcm
+  text:
+    fr: Que fait l'option -k de curl ?
+    en: What does curl's -k option do?
+  choices:
+  - text:
+      fr: Elle accepte un certificat non vérifiable
+      en: It accepts a certificate that cannot be verified
+    correct: true
+  - text:
+      fr: Elle garde la connexion ouverte
+      en: It keeps the connection open
+  - text:
+      fr: Elle affiche la clé privée
+      en: It shows the private key
+  - text:
+      fr: Elle chiffre la requête
+      en: It encrypts the request
+  explanation:
+    fr: 'À réserver aux essais (certificat auto-signé) : elle supprime la protection contre l''usurpation.'
+    en: 'Keep it for tests (self-signed certificate): it removes protection against impersonation.'
+- level: pro
+  type: qcm
+  text:
+    fr: À quoi sert « openssl s_client -connect exemple.fr:443 » ?
+    en: What is "openssl s_client -connect example.com:443" for?
+  choices:
+  - text:
+      fr: À tester la connexion TLS et voir le certificat présenté
+      en: Testing the TLS connection and seeing the certificate presented
+    correct: true
+  - text:
+      fr: À créer un certificat
+      en: Creating a certificate
+  - text:
+      fr: À chiffrer un fichier
+      en: Encrypting a file
+  - text:
+      fr: À ouvrir un tunnel SSH
+      en: Opening an SSH tunnel
+  explanation:
+    fr: Ajouter -servername exemple.fr pour envoyer le nom attendu (SNI).
+    en: Add -servername example.com to send the expected name (SNI).
+- level: pro
+  type: qcm
+  text:
+    fr: Comment se connecter à « interne » en passant par la machine « bastion » ?
+    en: How do you connect to "internal" going through the "bastion" host?
+  choices:
+  - text:
+      fr: ssh -J bastion interne
+      en: ssh -J bastion internal
+    correct: true
+  - text:
+      fr: ssh bastion interne
+      en: ssh bastion internal
+  - text:
+      fr: ssh -B bastion interne
+      en: ssh -B bastion internal
+  - text:
+      fr: ssh interne@bastion
+      en: ssh internal@bastion
+  explanation:
+    fr: '-J (ProxyJump) : la session est chiffrée de bout en bout, le bastion ne voit rien.'
+    en: '-J (ProxyJump): the session is encrypted end to end, the bastion sees nothing.'
+- level: pro
+  type: qcm
+  text:
+    fr: Derrière un reverse proxy, d'où une application tire-t-elle l'adresse réelle du visiteur ?
+    en: Behind a reverse proxy, where does an application get the visitor's real address from?
+  choices:
+  - text:
+      fr: De l'en-tête X-Forwarded-For, à ne croire que s'il vient du proxy
+      en: From the X-Forwarded-For header, to be trusted only if it comes from the proxy
+    correct: true
+  - text:
+      fr: De l'adresse source de la connexion
+      en: From the connection's source address
+  - text:
+      fr: De l'en-tête Host
+      en: From the Host header
+  - text:
+      fr: Du cookie de session
+      en: From the session cookie
+  explanation:
+    fr: L'adresse source est celle du proxy. Un en-tête envoyé directement par un client peut être falsifié.
+    en: The source address is the proxy's. A header sent directly by a client can be forged.
+- level: pro
+  type: qcm
+  text:
+    fr: Qu'est-ce que l'agrégation de liens (bonding ou teaming) ?
+    en: What is link aggregation (bonding or teaming)?
+  choices:
+  - text:
+      fr: Plusieurs cartes réseau réunies pour la tolérance de panne ou le débit
+      en: Several network cards combined for fault tolerance or throughput
+    correct: true
+  - text:
+      fr: Un tunnel chiffré
+      en: An encrypted tunnel
+  - text:
+      fr: Un réseau virtuel
+      en: A virtual network
+  - text:
+      fr: Un pare-feu matériel
+      en: A hardware firewall
+  explanation:
+    fr: 'Mode active-backup : une carte prend le relais si l''autre tombe.'
+    en: 'active-backup mode: one card takes over if the other fails.'
+- level: pro
+  type: qcm
+  text:
+    fr: À quoi sert un VLAN ?
+    en: What is a VLAN for?
+  choices:
+  - text:
+      fr: À séparer des réseaux isolés sur le même équipement physique
+      en: Separating isolated networks on the same physical equipment
+    correct: true
+  - text:
+      fr: À accélérer le réseau
+      en: Speeding up the network
+  - text:
+      fr: À chiffrer le Wi-Fi
+      en: Encrypting Wi-Fi
+  - text:
+      fr: À remplacer le DNS
+      en: Replacing DNS
+  explanation:
+    fr: 'Norme 802.1Q : chaque trame porte un numéro de VLAN.'
+    en: '802.1Q standard: each frame carries a VLAN number.'
+- level: pro
+  type: qcm
+  text:
+    fr: Que contient /etc/services ?
+    en: What does /etc/services contain?
+  choices:
+  - text:
+      fr: La correspondance entre noms de services et numéros de port
+      en: The mapping between service names and port numbers
+    correct: true
+  - text:
+      fr: La liste des services systemd
+      en: The list of systemd services
+  - text:
+      fr: Les services autorisés dans le pare-feu
+      en: Services allowed in the firewall
+  - text:
+      fr: Les services démarrés
+      en: Started services
+  explanation:
+    fr: C'est pour cela que ss affiche « ssh » au lieu de 22 sans l'option -n.
+    en: That is why ss shows "ssh" instead of 22 without the -n option.
+- level: pro
+  type: qcm
+  text:
+    fr: Que signifie l'état TIME-WAIT d'une connexion TCP ?
+    en: What does the TIME-WAIT state of a TCP connection mean?
+  choices:
+  - text:
+      fr: Connexion fermée, gardée un moment pour les paquets en retard
+      en: Connection closed, kept for a while for late packets
+    correct: true
+  - text:
+      fr: Connexion en attente d'authentification
+      en: Connection waiting for authentication
+  - text:
+      fr: Connexion trop lente
+      en: Connection too slow
+  - text:
+      fr: Connexion bloquée par le pare-feu
+      en: Connection blocked by the firewall
+  explanation:
+    fr: Beaucoup de TIME-WAIT est normal sur un serveur chargé.
+    en: Lots of TIME-WAIT is normal on a busy server.
+- level: pro
+  type: qcm
+  text:
+    fr: « ping 1.1.1.1 » fonctionne mais « ping exemple.fr » répond « Name or service not known ». Que vérifier ?
+    en: '"ping 1.1.1.1" works but "ping example.com" answers "Name or service not known". What to check?'
+  choices:
+  - text:
+      fr: La résolution DNS
+      en: DNS resolution
+    correct: true
+  - text:
+      fr: La passerelle par défaut
+      en: The default gateway
+  - text:
+      fr: Le câble réseau
+      en: The network cable
+  - text:
+      fr: Le pare-feu local
+      en: The local firewall
+  explanation:
+    fr: 'Le réseau marche (l''IP répond) : seuls les noms posent problème. Voir /etc/resolv.conf et dig.'
+    en: 'The network works (the IP answers): only names fail. Check /etc/resolv.conf and dig.'
+- level: pro
+  type: qcm
+  text:
+    fr: Que fait « nc -zv serveur 22 » ?
+    en: What does "nc -zv server 22" do?
+  choices:
+  - text:
+      fr: Il teste si le port 22 du serveur accepte les connexions
+      en: It tests whether the server's port 22 accepts connections
+    correct: true
+  - text:
+      fr: Il ouvre une session SSH
+      en: It opens an SSH session
+  - text:
+      fr: Il ferme le port 22
+      en: It closes port 22
+  - text:
+      fr: Il chiffre le port 22
+      en: It encrypts port 22
+  explanation:
+    fr: -z sans envoyer de données, -v pour afficher le résultat.
+    en: -z without sending data, -v to show the result.
+- level: pro
+  type: free
+  text:
+    fr: Quelle commande affiche le chemin vers une machine sans demander les droits root (paquet iputils) ?
+    en: Which command shows the path to a host without root rights (iputils package)?
+  answer: tracepath
+  explanation:
+    fr: Elle indique aussi la MTU du chemin. traceroute fait de même (paquet à part).
+    en: It also shows the path MTU. traceroute does the same (separate package).
+- level: pro
+  type: qcm
+  text:
+    fr: Quel préfixe IPv6 désigne une adresse de lien local ?
+    en: Which IPv6 prefix denotes a link-local address?
+  choices:
+  - text: fe80::/10
+    correct: true
+  - text: 2001::/16
+  - text: ::1/128
+  - text: ff00::/8
+  explanation:
+    fr: Chaque interface IPv6 en a une, valable seulement sur le réseau local. ff00::/8 = multidiffusion.
+    en: Every IPv6 interface has one, valid on the local link only. ff00::/8 = multicast.
+- level: pro
+  type: qcm
+  text:
+    fr: Que fait « hostname -I » ?
+    en: What does "hostname -I" do?
+  choices:
+  - text:
+      fr: Il affiche toutes les adresses IP de la machine
+      en: It prints all the machine's IP addresses
+    correct: true
+  - text:
+      fr: Il affiche le nom complet
+      en: It prints the full name
+  - text:
+      fr: Il change le nom
+      en: It changes the name
+  - text:
+      fr: Il affiche l'adresse publique
+      en: It prints the public address
+  explanation:
+    fr: Pratique dans un script ; l'adresse publique (derrière un NAT) n'est pas visible ainsi.
+    en: Handy in a script; the public address (behind NAT) is not visible this way.
+- level: pro
+  type: qcm
+  text:
+    fr: Une session SSH se coupe après quelques minutes d'inactivité. Quel réglage client aide ?
+    en: An SSH session drops after a few idle minutes. Which client setting helps?
+  choices:
+  - text: ServerAliveInterval
+    correct: true
+  - text: PermitRootLogin
+  - text: MaxSessions
+  - text: PubkeyAuthentication
+  explanation:
+    fr: Le client envoie régulièrement un message pour garder la connexion ouverte à travers les pare-feu.
+    en: The client regularly sends a message to keep the connection open through firewalls.
+- level: pro
+  type: free
+  text:
+    fr: Quel port TCP utilise LDAP sur TLS (LDAPS) ?
+    en: Which TCP port does LDAP over TLS (LDAPS) use?
+  answer: '636'
+  explanation:
+    fr: LDAP en clair utilise 389 (ou 389 avec STARTTLS).
+    en: Plain LDAP uses 389 (or 389 with STARTTLS).
+- level: expert
+  type: qcm
+  text:
+    fr: Ordre des paquets d'ouverture d'une connexion TCP ?
+    en: Packet order when opening a TCP connection?
+  choices:
+  - text: SYN, SYN-ACK, ACK
+    correct: true
+  - text: ACK, SYN, FIN
+  - text: SYN, ACK, FIN
+  - text: HELLO, OK, START
+  explanation:
+    fr: La poignée de main en trois temps.
+    en: The three-way handshake.
+- level: expert
+  type: qcm
+  text:
+    fr: Une connexion reçoit RST aussitôt. Signification la plus probable ?
+    en: A connection gets RST right away. Most likely meaning?
+  choices:
+  - text:
+      fr: Rien n'écoute sur ce port
+      en: Nothing listens on that port
+    correct: true
+  - text:
+      fr: Le pare-feu ignore les paquets
+      en: The firewall drops packets
+  - text:
+      fr: Le serveur est éteint
+      en: The server is off
+  - text:
+      fr: DNS en panne
+      en: DNS is down
+  explanation:
+    fr: '« Connection refused » : la machine répond, le port est fermé.'
+    en: '"Connection refused": the host answers, the port is closed.'
+- level: expert
+  type: qcm
+  text:
+    fr: Une connexion attend puis expire sans réponse. Cause probable ?
+    en: A connection waits then times out with no answer. Likely cause?
+  choices:
+  - text:
+      fr: Un pare-feu jette les paquets (DROP)
+      en: A firewall drops the packets (DROP)
+    correct: true
+  - text:
+      fr: Le port est fermé
+      en: The port is closed
+  - text:
+      fr: Le service a planté
+      en: The service crashed
+  - text:
+      fr: Mot de passe faux
+      en: Wrong password
+  explanation:
+    fr: DROP ne répond rien ; REJECT renvoie une erreur immédiate.
+    en: DROP answers nothing; REJECT sends an immediate error.
+- level: expert
+  type: free
+  text:
+    fr: Combien d'adresses contient un réseau /28 ?
+    en: How many addresses does a /28 network contain?
+  answer: '16'
+  explanation:
+    fr: 2^(32-28) = 16, dont 14 utilisables.
+    en: 2^(32-28) = 16, of which 14 usable.
+- level: expert
+  type: qcm
+  text:
+    fr: Effet de net.ipv4.ip_forward=1 ?
+    en: Effect of net.ipv4.ip_forward=1?
+  choices:
+  - text:
+      fr: La machine route les paquets entre ses interfaces
+      en: The machine routes packets between its interfaces
+    correct: true
+  - text:
+      fr: Elle transfère ses courriels
+      en: It forwards its mail
+  - text:
+      fr: Elle accélère le réseau
+      en: It speeds up the network
+  - text:
+      fr: Elle désactive IPv6
+      en: It disables IPv6
+  explanation:
+    fr: Nécessaire pour un routeur, un NAT ou des conteneurs en mode pont.
+    en: Required for a router, NAT or bridged containers.
+- level: expert
+  type: qcm
+  text:
+    fr: Que fait le filtre rp_filter du noyau ?
+    en: What does the kernel's rp_filter do?
+  choices:
+  - text:
+      fr: Rejette les paquets dont la source n'est pas joignable par l'interface d'arrivée
+      en: Drops packets whose source is not reachable via the incoming interface
+    correct: true
+  - text:
+      fr: Filtre les ports
+      en: Filters ports
+  - text:
+      fr: Bloque les pings
+      en: Blocks pings
+  - text:
+      fr: Chiffre le routage
+      en: Encrypts routing
+  explanation:
+    fr: Protection contre l'usurpation d'adresse source.
+    en: Protection against source address spoofing.
+- level: expert
+  type: qcm
+  text:
+    fr: Sur Rocky Linux, quel moteur utilise firewalld ?
+    en: On Rocky Linux, which backend does firewalld use?
+  choices:
+  - text: nftables
+    correct: true
+  - text: iptables-legacy
+  - text: ipfw
+  - text: pf
+  explanation:
+    fr: Les règles sont visibles avec nft list ruleset.
+    en: Rules are visible with nft list ruleset.
+- level: expert
+  type: free
+  text:
+    fr: Quel outil manipule directement les règles nftables ?
+    en: Which tool handles nftables rules directly?
+  answer: nft
+  explanation:
+    fr: 'Mélanger nft et firewalld à la main est déconseillé : firewalld réécrit ses tables.'
+    en: 'Mixing hand-made nft and firewalld is discouraged: firewalld rewrites its tables.'
+- level: expert
+  type: qcm
+  text:
+    fr: À quoi sert conntrack dans le pare-feu ?
+    en: What is conntrack for in the firewall?
+  choices:
+  - text:
+      fr: Suivre l'état des connexions (ESTABLISHED, RELATED…)
+      en: Tracking connection state (ESTABLISHED, RELATED…)
+    correct: true
+  - text:
+      fr: Compter les utilisateurs
+      en: Counting users
+  - text:
+      fr: Mesurer le débit
+      en: Measuring throughput
+  - text:
+      fr: Détecter les virus
+      en: Detecting viruses
+  explanation:
+    fr: Les réponses aux connexions sortantes sont acceptées sans règle dédiée.
+    en: Replies to outgoing connections are accepted without a dedicated rule.
+- level: expert
+  type: qcm
+  text:
+    fr: Que teste « ping -M do -s 1472 hôte » ?
+    en: What does "ping -M do -s 1472 host" test?
+  choices:
+  - text:
+      fr: Le passage d'un paquet de 1500 octets sans fragmentation
+      en: A 1500-byte packet getting through without fragmentation
+    correct: true
+  - text:
+      fr: 1472 envois
+      en: 1472 pings
+  - text:
+      fr: Le débit en Mo
+      en: Throughput in MB
+  - text:
+      fr: Le délai DNS
+      en: DNS delay
+  explanation:
+    fr: 1472 + 28 octets d'en-têtes = 1500. Échec = MTU plus petite sur le chemin.
+    en: 1472 + 28 header bytes = 1500. Failure = smaller MTU on the path.
+- level: expert
+  type: qcm
+  text:
+    fr: À quoi sert le TTL d'un paquet IP ?
+    en: What is an IP packet's TTL for?
+  choices:
+  - text:
+      fr: Limiter le nombre de routeurs traversés
+      en: Limiting the number of routers crossed
+    correct: true
+  - text:
+      fr: Fixer sa durée en cache DNS
+      en: Setting its DNS cache time
+  - text:
+      fr: Chiffrer le paquet
+      en: Encrypting the packet
+  - text:
+      fr: Donner sa priorité
+      en: Giving its priority
+  explanation:
+    fr: Chaque routeur le diminue ; traceroute s'en sert pour découvrir le chemin.
+    en: Each router decrements it; traceroute uses it to discover the path.
+- level: expert
+  type: qcm
+  text:
+    fr: À quoi sert SNI dans TLS ?
+    en: What is SNI for in TLS?
+  choices:
+  - text:
+      fr: Envoyer le nom du site, pour plusieurs certificats sur une IP
+      en: Sending the site name, for several certificates on one IP
+    correct: true
+  - text:
+      fr: Chiffrer le DNS
+      en: Encrypting DNS
+  - text:
+      fr: Signer les paquets
+      en: Signing packets
+  - text:
+      fr: Compresser les données
+      en: Compressing data
+  explanation:
+    fr: Le nom passe en clair dans la poignée de main (sauf ECH).
+    en: The name travels in clear in the handshake (except with ECH).
+- level: expert
+  type: qcm
+  text:
+    fr: À quoi sert ALPN dans TLS ?
+    en: What is ALPN for in TLS?
+  choices:
+  - text:
+      fr: Négocier le protocole (h2, http/1.1) pendant la poignée de main
+      en: Negotiating the protocol (h2, http/1.1) during the handshake
+    correct: true
+  - text:
+      fr: Choisir l'adresse IP
+      en: Choosing the IP address
+  - text:
+      fr: Vérifier le certificat
+      en: Checking the certificate
+  - text:
+      fr: Limiter le débit
+      en: Limiting throughput
+  explanation:
+    fr: Le client et le serveur s'accordent sans aller-retour supplémentaire.
+    en: Client and server agree without an extra round trip.
+- level: expert
+  type: qcm
+  text:
+    fr: Que règle le TTL d'un enregistrement DNS ?
+    en: What does a DNS record's TTL set?
+  choices:
+  - text:
+      fr: Sa durée de mise en cache
+      en: How long it is cached
+    correct: true
+  - text:
+      fr: Son nombre de serveurs
+      en: Its number of servers
+  - text:
+      fr: Sa priorité
+      en: Its priority
+  - text:
+      fr: Sa date d'expiration
+      en: Its expiry date
+  explanation:
+    fr: Le baisser avant une migration accélère la prise en compte du changement.
+    en: Lowering it before a migration speeds up the change.
+- level: expert
+  type: qcm
+  text:
+    fr: Que garantit DNSSEC ?
+    en: What does DNSSEC guarantee?
+  choices:
+  - text:
+      fr: L'authenticité des réponses DNS
+      en: The authenticity of DNS answers
+    correct: true
+  - text:
+      fr: La confidentialité des requêtes
+      en: Query confidentiality
+  - text:
+      fr: La rapidité
+      en: Speed
+  - text:
+      fr: L'anonymat
+      en: Anonymity
+  explanation:
+    fr: Réponses signées ; elles restent lisibles. DoT/DoH chiffrent le transport.
+    en: Answers are signed; they stay readable. DoT/DoH encrypt the transport.
+- level: expert
+  type: qcm
+  text:
+    fr: Risque du transfert d'agent SSH (ssh -A) ?
+    en: Risk of SSH agent forwarding (ssh -A)?
+  choices:
+  - text:
+      fr: root du serveur peut utiliser votre agent
+      en: root on the server can use your agent
+    correct: true
+  - text:
+      fr: Votre clé privée est copiée
+      en: Your private key is copied
+  - text:
+      fr: Le mot de passe circule en clair
+      en: The password travels in clear
+  - text:
+      fr: Aucun
+      en: None
+  explanation:
+    fr: Préférer ssh -J pour rebondir sans exposer l'agent.
+    en: Prefer ssh -J to hop without exposing the agent.
+- level: expert
+  type: qcm
+  text:
+    fr: Où se règle la plage des ports sources éphémères ?
+    en: Where is the range of ephemeral source ports set?
+  choices:
+  - text: net.ipv4.ip_local_port_range
+    correct: true
+  - text: /etc/services
+  - text: firewalld
+  - text: net.ipv4.tcp_ports
+  explanation:
+    fr: Par défaut 32768 à 60999 ; à élargir pour un proxy très sollicité.
+    en: Default 32768 to 60999; widen it for a very busy proxy.
+- level: expert
+  type: free
+  text:
+    fr: Quel préfixe IPv6 est réservé à la documentation (exemples) ?
+    en: Which IPv6 prefix is reserved for documentation (examples)?
+  answer: 2001:db8::/32
+  explanation:
+    fr: 'Équivalent IPv4 : 192.0.2.0/24, 198.51.100.0/24, 203.0.113.0/24.'
+    en: 'IPv4 equivalent: 192.0.2.0/24, 198.51.100.0/24, 203.0.113.0/24.'
+- level: expert
+  type: qcm
+  text:
+    fr: Qu'est-ce que l'empoisonnement ARP ?
+    en: What is ARP spoofing?
+  choices:
+  - text:
+      fr: Fausses réponses ARP pour intercepter le trafic local
+      en: Forged ARP replies to intercept local traffic
+    correct: true
+  - text:
+      fr: Saturation du DNS
+      en: DNS flooding
+  - text:
+      fr: Vol de mot de passe Wi-Fi
+      en: Wi-Fi password theft
+  - text:
+      fr: Attaque par force brute SSH
+      en: SSH brute force
+  explanation:
+    fr: 'L''attaquant se fait passer pour la passerelle : attaque de l''homme du milieu.'
+    en: 'The attacker poses as the gateway: man-in-the-middle attack.'
+- level: expert
+  type: qcm
+  text:
+    fr: Que veut dire « Temporary failure in name resolution » ?
+    en: What does "Temporary failure in name resolution" mean?
+  choices:
+  - text:
+      fr: Aucun serveur DNS n'a répondu
+      en: No DNS server answered
+    correct: true
+  - text:
+      fr: Le nom n'existe pas
+      en: The name does not exist
+  - text:
+      fr: Le port est fermé
+      en: The port is closed
+  - text:
+      fr: Le certificat a expiré
+      en: The certificate expired
+  explanation:
+    fr: Un nom inexistant donne « Name or service not known » (NXDOMAIN).
+    en: A non-existent name gives "Name or service not known" (NXDOMAIN).

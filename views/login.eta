@@ -1,17 +1,23 @@
-<h1><%= it.title %></h1>
+<div class="box-head">
+  <h1><%= it.title %></h1>
+<% if (it.allowGuest) { %>
+  <span class="lang" title="<%= it.t('nav.language') %>"><a class="button small<%= it.locale === 'fr' ? ' current' : '' %>" href="/lang/fr">FR</a> <a class="button small<%= it.locale === 'en' ? ' current' : '' %>" href="/lang/en">EN</a></span>
+<% } %>
+</div>
 <% if (it.error) { %>
 <p role="alert"><%= it.error %></p>
 <% } %>
-<form method="post" action="/login" autocomplete="off">
+<form method="post" action="/login" autocomplete="off" class="stacked">
   <input type="hidden" name="_csrf" value="<%= it.csrf %>">
-  <p><label><%= it.t('login.username') %> <input type="text" name="username" required minlength="3" maxlength="32" autocomplete="username"></label></p>
-  <p><label><%= it.t('login.password') %> <input type="password" name="password" required maxlength="128" autocomplete="current-password"></label></p>
-  <p><button type="submit"><%= it.t('login.submit') %></button></p>
+  <label><%= it.t('login.username') %> <input type="text" name="username" required minlength="3" maxlength="32" autocomplete="username" autofocus></label>
+  <label><%= it.t('login.password') %> <input type="password" name="password" required maxlength="128" autocomplete="current-password"></label>
+  <p class="center"><button type="submit" class="wide"><%= it.t('login.submit') %></button></p>
 </form>
-<p class="note"><%= it.t('login.lock') %></p>
 <% if (it.allowGuest) { %>
-<form method="post" action="/guest">
+<form method="post" action="/guest" class="center">
   <input type="hidden" name="_csrf" value="<%= it.csrf %>">
-  <p><button type="submit"><%= it.t('login.guest') %></button> <span class="note"><%= it.t('login.guest.note') %></span></p>
+  <button type="submit" class="wide secondary"><%= it.t('login.guest') %></button>
+  <span class="note block"><%= it.t('login.guest.note') %></span>
 </form>
 <% } %>
+<p class="note center"><%= it.t('login.lock') %></p>

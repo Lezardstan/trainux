@@ -76,7 +76,7 @@ export function registerAuthRoutes(app: FastifyInstance, options: AuthRoutesOpti
   app.get('/login', (request, reply) => {
     if (request.user !== null) return reply.redirect('/', 303);
     const session = security.ensureSession(request, reply);
-    return views.send(reply, 'login', { titleKey, csrf: session.data.csrf, allowGuest, error: null });
+    return views.send(reply, 'login', { titleKey, bare: true, csrf: session.data.csrf, allowGuest, error: null });
   });
 
   app.post<{ Body: LoginBody }>(
@@ -87,6 +87,7 @@ export function registerAuthRoutes(app: FastifyInstance, options: AuthRoutesOpti
       const refuse = (status: number, key: string) =>
         views.send(reply.code(status), 'login', {
           titleKey,
+          bare: true,
           csrf: session.data.csrf,
           allowGuest,
           error: views.t(request, key),

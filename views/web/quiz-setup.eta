@@ -1,3 +1,4 @@
+<div class="setup">
 <h1><%= it.t('quiz.title') %></h1>
 <% if (it.error) { %>
 <p role="alert"><%= it.error %></p>
@@ -38,3 +39,4 @@
   <p><label><input type="checkbox" name="random" value="1" checked> <%= it.t('quiz.random') %></label></p>
   <p><button type="submit"><%= it.t('quiz.start') %></button></p>
 </form>
+</div>
