@@ -279,7 +279,7 @@ test('catégories : création, modification, suppression protégée', async () =
   await client.post('/content/new', qcmForm(csrf));
   const blocked = await client.post('/categories/1', { _csrf: csrf, action: 'delete' });
   assert.equal(blocked.statusCode, 400);
-  assert.match(blocked.body, /des questions y sont rattachées/);
+  assert.match(blocked.body, /des questions ou des exercices y sont rattachés/);
   assert.equal((await client.post('/categories/8', { _csrf: csrf, action: 'delete' })).statusCode, 303);
   assert.equal(count(db, 'categories'), 7);
   assert.equal((await client.get('/categories/8')).statusCode, 404);

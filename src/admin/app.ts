@@ -1,5 +1,6 @@
 // Console d'administration. Service séparé du site public.
 
+import fs from 'node:fs';
 import type { FastifyInstance } from 'fastify';
 import { registerAuthRoutes } from '../core/auth-routes.js';
 import { ipInCidrs } from '../core/cidr.js';
@@ -11,7 +12,9 @@ import { registerSecurity, type RateSetting } from '../core/security.js';
 import { registerStatic, STATIC_ROUTE } from '../core/static.js';
 import { createViews } from '../core/views.js';
 import { registerAchievementRoutes } from './achievements-routes.js';
+import { registerBackupRoutes } from './backup-routes.js';
 import { registerContentRoutes } from './content-routes.js';
+import { registerExerciseRoutes } from './exercise-routes.js';
 import { registerAdminRoutes } from './routes.js';
 import { registerSettingsRoutes } from './settings-routes.js';
 
@@ -22,10 +25,19 @@ export interface AppOverrides {
 }
 
 export function buildAdminApp(config: Config, db: Db, overrides: AppOverrides = {}): FastifyInstance {
-  const app = createBaseApp({ config, bodyLimit: 64 * 1024, logger: overrides.logger });
+  // Console servie en HTTPS par le service lui-même quand un certificat est configuré.
+  let https: { cert: Buffer; key: Buffer } | undefined;
+  if (config.adminTls !== null) {
+    try {
+      https = { cert: fs.readFileSync(config.adminTls.certPath), key: fs.readFileSync(config.adminTls.keyPath) };
+    } catch (err) {
+      throw new Error(`certificat de la console illisible (${(err as NodeJS.ErrnoException).code ?? 'erreur'}) : vérifier TRAINUX_ADMIN_TLS_CERT et TRAINUX_ADMIN_TLS_KEY`);
+    }
+  }
+  const app = createBaseApp({ config, bodyLimit: 64 * 1024, logger: overrides.logger, secure: config.adminSecure, https });
 
-  // Troisième barrière après firewalld et nginx : toute adresse hors du réseau local
-  // autorisé est refusée avant le moindre traitement.
+  // Deuxième barrière après firewalld : toute adresse hors du réseau local autorisé est
+  // refusée avant le moindre traitement.
   app.addHook('onRequest', async (request, reply) => {
     if (!ipInCidrs(request.ip, config.adminAllowedCidrs)) {
       request.log.warn({ ip: request.ip }, 'accès admin refusé : adresse hors plage');
@@ -74,8 +86,10 @@ export function buildAdminApp(config: Config, db: Db, overrides: AppOverrides = 
 
   registerAdminRoutes(app, db, views);
   registerContentRoutes(app, db, views);
+  registerExerciseRoutes(app, db, views);
   registerSettingsRoutes(app, db, views);
   registerAchievementRoutes(app, db, views);
+  registerBackupRoutes(app, db, views, config.backupDir);
   registerStatic(app);
 
   return app;

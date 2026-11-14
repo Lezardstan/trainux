@@ -64,11 +64,16 @@ const SAFE_METHODS = new Set(['GET', 'HEAD', 'OPTIONS']);
 // Seules pages permises tant qu'un mot de passe provisoire n'a pas été changé.
 const PASSWORD_PATHS = new Set(['/password', '/logout', '/healthz', '/static/:name']);
 
+/** Vrai si le navigateur voit ce service en https : cookies Secure et préfixe __Host-. */
+export function isSecure(config: Config, scope: Scope): boolean {
+  return config.env === 'production' && (scope === 'admin' ? config.adminSecure : config.webSecure);
+}
+
 export function cookieName(config: Config, scope: Scope): string {
   const base = scope === 'admin' ? 'trainux-admin' : 'trainux';
   // Préfixe __Host- : le navigateur n'accepte le cookie que s'il est Secure, sans domaine,
   // avec Path=/. Un sous-domaine ne peut donc pas l'écraser.
-  return config.env === 'production' ? `__Host-${base}` : base;
+  return isSecure(config, scope) ? `__Host-${base}` : base;
 }
 
 /** Lit un cookie dans l'en-tête Cookie. Retourne null s'il est absent. */
@@ -91,7 +96,7 @@ function safeEqual(a: string, b: string): boolean {
 export function registerSecurity(app: FastifyInstance, options: SecurityOptions): Security {
   const { config, db, scope } = options;
   const name = cookieName(config, scope);
-  const secure = config.env === 'production';
+  const secure = isSecure(config, scope);
   const allowedOrigins = new Set(scope === 'admin' ? config.adminOrigins : [config.publicOrigin]);
   const globalRate = options.globalRate ?? { limit: 240, windowMs: 60_000 };
   const loginRate = options.loginRate ?? { limit: 10, windowMs: 60_000 };

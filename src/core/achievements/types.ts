@@ -23,6 +23,31 @@ export type GameEvent =
       readonly correct: number;
       readonly score: number;
       readonly abandoned: boolean;
+    }
+  | {
+      /** Test live : une ligne tapée dans le terminal simulé. */
+      readonly type: 'command';
+      /** Longueur de la ligne, en caractères. */
+      readonly length: number;
+      /** Nombre de « | » dans la ligne. */
+      readonly pipes: number;
+      /** Vrai si la ligne s'est terminée sans erreur (code de sortie 0). */
+      readonly succeeded: boolean;
+      /** Commandes du simulateur exécutées par la ligne. */
+      readonly commands: readonly string[];
+      /** Vrai si la ligne contient un geste dangereux (rm -rf /, kill 1, reboot…). */
+      readonly dangerous: boolean;
+      /** Vrai si la ligne demande une commande Linux que le simulateur n'a pas. */
+      readonly unavailable: boolean;
+    }
+  | {
+      /** Test live : fin d'un exercice. */
+      readonly type: 'exercise';
+      readonly success: boolean;
+      readonly hintsUsed: number;
+      /** Lignes de commande tapées pour cet exercice. */
+      readonly commands: number;
+      readonly durationMs: number;
     };
 
 export interface RuleContext {

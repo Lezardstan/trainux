@@ -1,0 +1,53 @@
+<p class="status"><%= it.t('live.progress', { n: it.number, total: it.total }) %> · <%= it.t('question.level', { level: it.level }) %> · <span id="score"><%= it.t('question.score', { score: it.score }) %></span> · <%= it.t('question.streak', { streak: it.streak }) %></p>
+<h1><%= it.exerciseTitle %></h1>
+<p class="statement"><%= it.statement %></p>
+<% if (it.hints.length > 0) { %>
+<h2><%= it.t('question.hints') %></h2>
+<ol>
+<% for (const hint of it.hints) { %>
+  <li><%= hint %></li>
+<% } %>
+</ol>
+<% } %>
+<h2><%= it.t('live.objectives') %></h2>
+<ul class="checks" id="checks">
+<% it.checks.forEach((check, index) => { %>
+  <li class="<%= check.ok ? 'ok' : '' %>" data-index="<%= index %>"><span class="mark" aria-hidden="true"><%= check.ok ? '✓' : '○' %></span> <%= check.label %><span class="visually-hidden"> : <%= it.t(check.ok ? 'live.check.ok' : 'live.check.todo') %></span></li>
+<% }) %>
+</ul>
+<div class="term" id="term" data-reset="<%= it.t('live.reset') %>" data-exit="<%= it.t('live.exit') %>" data-unlocked="<%= it.t('live.unlocked', { name: '{name}' }) %>" data-network="<%= it.t('live.network') %>" data-score="<%= it.t('question.score', { score: '{score}' }) %>" data-points="<%= it.t('live.points', { points: '{points}' }) %>" data-ok="<%= it.t('live.check.ok') %>" data-todo="<%= it.t('live.check.todo') %>">
+<pre class="screen" id="screen" aria-label="<%= it.t('live.terminal') %>"><% if (it.reset) { %><%= it.t('live.reset') %>
+<% } %><%= it.transcript %></pre>
+  <form method="post" action="/live/run" id="term-form" class="term-line" autocomplete="off">
+    <input type="hidden" name="_csrf" value="<%= it.csrf %>">
+    <label for="line" class="prompt" id="prompt"><%= it.prompt %></label>
+    <input type="text" name="line" id="line" maxlength="<%= it.maxLine %>" autofocus spellcheck="false" autocapitalize="off" autocomplete="off" aria-label="<%= it.t('live.command') %>">
+    <noscript><button type="submit"><%= it.t('live.send') %></button></noscript>
+  </form>
+  <div id="solved" class="solved" role="status" hidden>
+    <p><strong><%= it.t('live.solved') %></strong> <span id="solved-points"></span></p>
+    <p><a class="button" href="/live/play" id="solved-next"><%= it.t('live.continue') %></a></p>
+  </div>
+</div>
+<p class="note"><%= it.t('live.help') %></p>
+<div class="actions">
+<% if (it.hintsLeft > 0) { %>
+<form method="post" action="/live/hint">
+  <input type="hidden" name="_csrf" value="<%= it.csrf %>">
+  <button type="submit" class="secondary"><%= it.t('question.hint') %></button> <span class="note"><%= it.t('question.hint.note', { left: it.hintsLeft }) %></span>
+</form>
+<% } %>
+<form method="post" action="/live/restart">
+  <input type="hidden" name="_csrf" value="<%= it.csrf %>">
+  <button type="submit" class="secondary"><%= it.t('live.restart') %></button>
+</form>
+<form method="post" action="/live/skip">
+  <input type="hidden" name="_csrf" value="<%= it.csrf %>">
+  <button type="submit" class="secondary"><%= it.t('live.skip') %></button>
+</form>
+<form method="post" action="/live/abandon">
+  <input type="hidden" name="_csrf" value="<%= it.csrf %>">
+  <button type="submit" class="secondary"><%= it.t('question.abandon') %></button>
+</form>
+</div>
+<script src="/static/live.js?v=<%= it.v %>" defer></script>

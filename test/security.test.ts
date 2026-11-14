@@ -64,7 +64,7 @@ test('en-têtes de sécurité présents sur toutes les réponses, erreurs compri
 test('production : HSTS, cookie __Host- et Secure', async () => {
   const db = freshDb();
   await addUser(db, 'alice');
-  const app = buildWebApp({ ...config, env: 'production' }, db, { logger: false });
+  const app = buildWebApp({ ...config, env: 'production', webSecure: true }, db, { logger: false });
   const client = new Client(app);
   const res = await client.get('/login');
   assert.match(res.headers['strict-transport-security'] as string, /max-age=31536000/);
@@ -80,7 +80,7 @@ test('les pages HTML n’ont ni script ni style en ligne', async () => {
   const { app, client } = await web();
   for (const url of ['/', '/login']) {
     const html = (await client.get(url)).body;
-    assert.ok(!/<script/i.test(html), url);
+    assert.ok(!/<script(?![^>]*\ssrc="\/static\/[a-z.]+\?v=[0-9a-f]{12}")/i.test(html), `${url} : script en ligne`);
     assert.ok(!/<style/i.test(html), url);
     assert.ok(!/\son[a-z]+=/i.test(html), url);
     assert.ok(!/style="/i.test(html), url);
@@ -95,7 +95,7 @@ test('connexion réussie : redirection, page d’accueil personnalisée', async 
   const res = await client.login('alice', USER_PASSWORD);
   assert.equal(res.statusCode, 303);
   assert.equal(res.headers.location, '/');
-  assert.match((await client.get('/')).body, /Connecté : <strong>alice<\/strong>/);
+  assert.match((await client.get('/')).body, /aria-label="Connecté : alice"/);
   await app.close();
 });
 

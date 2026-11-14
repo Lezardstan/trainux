@@ -104,19 +104,19 @@ export function parseContent(text: string): unknown[] {
 // Validation
 // ---------------------------------------------------------------------------
 
-type Errors = string[];
+export type Errors = string[];
 
-function isObject(value: unknown): value is Record<string, unknown> {
+export function isObject(value: unknown): value is Record<string, unknown> {
   return typeof value === 'object' && value !== null && !Array.isArray(value);
 }
 
-function checkKeys(object: Record<string, unknown>, allowed: readonly string[], path: string, errors: Errors): void {
+export function checkKeys(object: Record<string, unknown>, allowed: readonly string[], path: string, errors: Errors): void {
   for (const key of Object.keys(object)) {
     if (!allowed.includes(key)) errors.push(`${path} : champ inconnu « ${key.slice(0, 40)} »`);
   }
 }
 
-function readText(value: unknown, path: string, max: number, errors: Errors): string | null {
+export function readText(value: unknown, path: string, max: number, errors: Errors): string | null {
   if (typeof value !== 'string') {
     errors.push(`${path} : texte attendu`);
     return null;
@@ -139,7 +139,7 @@ function readText(value: unknown, path: string, max: number, errors: Errors): st
   return text;
 }
 
-function readBilingual(value: unknown, path: string, max: number, errors: Errors): Bilingual | null {
+export function readBilingual(value: unknown, path: string, max: number, errors: Errors): Bilingual | null {
   if (typeof value === 'string') {
     const text = readText(value, path, max, errors);
     return text === null ? null : { fr: text, en: text };
@@ -155,7 +155,7 @@ function readBilingual(value: unknown, path: string, max: number, errors: Errors
   return fr === null || en === null ? null : { fr, en };
 }
 
-function readSlug(value: unknown, path: string, errors: Errors): string | null {
+export function readSlug(value: unknown, path: string, errors: Errors): string | null {
   if (typeof value !== 'string' || !SLUG.test(value)) {
     errors.push(`${path} : identifiant invalide (minuscules, chiffres, + _ -, 40 caractères maximum)`);
     return null;
@@ -163,7 +163,7 @@ function readSlug(value: unknown, path: string, errors: Errors): string | null {
   return value;
 }
 
-function readNumber(
+export function readNumber(
   value: unknown,
   path: string,
   errors: Errors,
@@ -416,7 +416,7 @@ function writeQuestion(
   return questionId;
 }
 
-function levelIdOf(db: Db, slug: string): number | null {
+export function levelIdOf(db: Db, slug: string): number | null {
   const row = db.prepare('SELECT id FROM levels WHERE slug = ?').get(slug) as { id: number } | undefined;
   return row?.id ?? null;
 }
@@ -654,6 +654,35 @@ export function toYaml(documents: ReadonlyArray<Record<string, unknown>>): strin
   return documents.map((document) => stringify(document, { lineWidth: 0 })).join('---\n');
 }
 
+/**
+ * Lit une seule valeur YAML ou JSON (champ de formulaire de la console). Mêmes protections
+ * que pour un fichier : pas d'alias, pas de clé en double. Texte vide : undefined.
+ */
+export function parseValue(text: string): unknown {
+  if (text.trim() === '') return undefined;
+  if (text.length > 300_000) throw new ContentError('Texte trop long.');
+  let documents;
+  try {
+    documents = parseAllDocuments(text, { uniqueKeys: true, strict: true, version: '1.2' });
+  } catch (err) {
+    throw new ContentError(`texte illisible : ${(err as Error).message.split('\n')[0]}`);
+  }
+  const document = documents[0];
+  if (document === undefined || documents.length > 1) throw new ContentError('une seule valeur attendue (pas de « --- »)');
+  const problem = document.errors[0];
+  if (problem !== undefined) throw new ContentError(`texte illisible : ${problem.message.split('\n')[0]}`);
+  try {
+    return document.toJS({ maxAliasCount: 0 }) as unknown;
+  } catch {
+    throw new ContentError('les alias YAML (&nom, *nom) ne sont pas acceptés');
+  }
+}
+
+/** Écrit une valeur en YAML (pour l'afficher dans un champ de formulaire). */
+export function valueToYaml(value: unknown): string {
+  return stringify(value, { lineWidth: 0 });
+}
+
 export function toJson(documents: ReadonlyArray<Record<string, unknown>>): string {
   return `${JSON.stringify(documents, null, 2)}\n`;
 }
@@ -882,7 +911,7 @@ export function deleteTaxon(db: Db, table: 'categories' | 'levels', id: number):
     return { ok: true };
   } catch (err) {
     if (isConstraint(err, 'FOREIGN')) {
-      return { ok: false, errors: ['suppression impossible : des questions y sont rattachées'] };
+      return { ok: false, errors: ['suppression impossible : des questions ou des exercices y sont rattachés'] };
     }
     throw err;
   }

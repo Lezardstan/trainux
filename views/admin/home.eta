@@ -1,11 +1,14 @@
 <h1>Console admin</h1>
-<ul>
-  <li><a href="/users">Comptes</a> : création, blocage, progression des joueurs</li>
-  <li><a href="/content">Questions</a> : tableau de suivi, édition</li>
-  <li><a href="/content/import">Import et export</a> des questions</li>
-  <li><a href="/categories">Catégories</a> et <a href="/levels">niveaux</a></li>
-  <li><a href="/achievements">Succès</a></li>
-  <li><a href="/settings">Paramètres du jeu</a></li>
-  <li><a href="/logs">Journal</a></li>
-  <li><a href="/password">Changer mon mot de passe</a></li>
-</ul>
+<div class="menu-grid">
+  <a class="button" href="/users">Comptes<span>création, blocage, progression des joueurs</span></a>
+  <a class="button" href="/content">Questions<span>tableau de suivi, édition</span></a>
+  <a class="button" href="/content/import">Import et export<span>fichiers de questions YAML ou JSON</span></a>
+  <a class="button" href="/exercises">Exercices<span>terminal simulé : édition, import, export</span></a>
+  <a class="button" href="/categories">Catégories<span>noms et ordre d'affichage</span></a>
+  <a class="button" href="/levels">Niveaux<span>multiplicateur, indices, temps</span></a>
+  <a class="button" href="/achievements">Succès<span>règles, paramètres, import</span></a>
+  <a class="button" href="/settings">Paramètres du jeu<span>questions par partie, chrono, score</span></a>
+  <a class="button" href="/backups">Sauvegardes<span>créer, télécharger, restaurer</span></a>
+  <a class="button" href="/logs">Journal<span>connexions et actions</span></a>
+  <a class="button" href="/password">Mot de passe<span>changer le mien</span></a>
+</div>

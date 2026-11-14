@@ -354,7 +354,7 @@ test('console : création d’un compte, puis première connexion sur le site', 
   const _csrf = extractCsrf((await bob.get('/password')).body);
   const next = 'le mot de passe de bob';
   assert.equal((await bob.post('/password', { current: temp, next, confirm: next, _csrf })).statusCode, 303);
-  assert.match((await bob.get('/')).body, /Connecté : <strong>bob<\/strong>/);
+  assert.match((await bob.get('/')).body, /aria-label="Connecté : bob"/);
   await app.close();
   await webApp.close();
 });

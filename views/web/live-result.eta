@@ -1,0 +1,37 @@
+<h1><%= it.t('result.heading') %></h1>
+<ul>
+  <li><%= it.t('result.score') %> <strong><%= it.score %></strong></li>
+  <li><%= it.t('live.result.solved', { solved: it.solved, done: it.done }) %><%= it.done < it.total ? ' ' + it.t('live.result.stopped', { total: it.total }) : '' %></li>
+  <li><%= it.t('result.streak', { streak: it.bestStreak }) %></li>
+</ul>
+<% if (it.guest) { %>
+<p class="note"><%= it.t('result.guest') %></p>
+<% } else if (it.level !== null) { %>
+<p><%= it.levelUp ? it.t('result.levelup') + ' ' : '' %><%= it.t('result.level') %> <strong><%= it.level %></strong>. <%= it.t('result.next', { points: it.nextLevelAt }) %></p>
+<% } %>
+<% if (it.unlocked.length > 0) { %>
+<h2><%= it.t('result.unlocked') %></h2>
+<ul>
+<% for (const name of it.unlocked) { %>
+  <li><%= name %></li>
+<% } %>
+</ul>
+<% } %>
+<% if (it.rows.length > 0) { %>
+<table>
+  <thead><tr><th>N°</th><th><%= it.t('live.col.exercise') %></th><th><%= it.t('result.col.result') %></th><th><%= it.t('live.col.commands') %></th><th><%= it.t('result.col.hints') %></th><th><%= it.t('result.col.points') %></th></tr></thead>
+  <tbody>
+<% for (const row of it.rows) { %>
+    <tr>
+      <td><%= row.number %></td>
+      <td><%= row.exerciseTitle %></td>
+      <td><%= it.t(row.success ? 'live.result.success' : 'live.result.skipped') %></td>
+      <td><%= row.commands %></td>
+      <td><%= row.hintsUsed %></td>
+      <td><%= row.points %></td>
+    </tr>
+<% } %>
+  </tbody>
+</table>
+<% } %>
+<p><a class="button" href="/live"><%= it.t('result.again') %></a></p>

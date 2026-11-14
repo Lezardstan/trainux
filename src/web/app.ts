@@ -8,7 +8,9 @@ import { createBaseApp } from '../core/http.js';
 import { registerSecurity, type RateSetting } from '../core/security.js';
 import { registerStatic } from '../core/static.js';
 import { isLocale } from '../core/i18n.js';
+import { rankOf } from '../core/profile.js';
 import { createViews, LANG_COOKIE } from '../core/views.js';
+import { registerLiveRoutes } from './live-routes.js';
 import { registerProfileRoutes } from './profile-routes.js';
 import { registerQuizRoutes } from './quiz-routes.js';
 
@@ -19,7 +21,7 @@ export interface AppOverrides {
 }
 
 export function buildWebApp(config: Config, db: Db, overrides: AppOverrides = {}): FastifyInstance {
-  const app = createBaseApp({ config, bodyLimit: 64 * 1024, logger: overrides.logger });
+  const app = createBaseApp({ config, bodyLimit: 64 * 1024, logger: overrides.logger, secure: config.webSecure });
   const security = registerSecurity(app, {
     config,
     db,
@@ -27,7 +29,14 @@ export function buildWebApp(config: Config, db: Db, overrides: AppOverrides = {}
     ...(overrides.globalRate ? { globalRate: overrides.globalRate } : {}),
     ...(overrides.loginRate ? { loginRate: overrides.loginRate } : {}),
   });
-  const views = createViews(config, 'web');
+  const levelOf = db.prepare('SELECT level FROM user_stats WHERE user_id = ?');
+  const views = createViews(config, 'web', {
+    badge: (request) => {
+      if (request.user === null) return null;
+      const stats = levelOf.get(request.user.id) as { level: number } | undefined;
+      return { level: stats?.level ?? 1, rank: rankOf(db, request.user.id) };
+    },
+  });
 
   const ping = db.prepare('SELECT 1 AS ok');
 
@@ -49,7 +58,7 @@ export function buildWebApp(config: Config, db: Db, overrides: AppOverrides = {}
   app.get<{ Params: { code: string } }>('/lang/:code', (request, reply) => {
     if (!isLocale(request.params.code)) return reply.code(404).send({ error: 'Page introuvable' });
     const attributes = [`${LANG_COOKIE}=${request.params.code}`, 'Path=/', 'HttpOnly', 'SameSite=Lax', 'Max-Age=31536000'];
-    if (config.env === 'production') attributes.push('Secure');
+    if (config.env === 'production' && config.webSecure) attributes.push('Secure');
     // Retour à la page d'où l'on vient, seulement si elle appartient au site.
     let target = '/';
     try {
@@ -66,6 +75,7 @@ export function buildWebApp(config: Config, db: Db, overrides: AppOverrides = {}
 
   registerAuthRoutes(app, { db, scope: 'web', security, views, allowGuest: true });
   registerQuizRoutes(app, db, views);
+  registerLiveRoutes(app, db, views);
   registerProfileRoutes(app, db, views);
   registerStatic(app);
 

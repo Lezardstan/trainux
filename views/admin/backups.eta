@@ -1,0 +1,50 @@
+<p><a href="/">Console admin</a></p>
+<h1>Sauvegardes</h1>
+<% if (it.message) { %>
+<p role="status"><%= it.message %></p>
+<% } %>
+<% if (it.error) { %>
+<p role="alert"><%= it.error %></p>
+<% } %>
+<% if (!it.enabled) { %>
+<p>Les sauvegardes sont désactivées : aucun dossier de sauvegarde n'est configuré.</p>
+<% } else { %>
+<p>Une sauvegarde automatique est faite chaque jour. Les <%= it.keep %> plus récentes sont conservées (réglable dans <a href="/settings">Paramètres</a>) ; les sauvegardes manuelles ne sont jamais supprimées automatiquement.</p>
+<p class="note">Dossier : <code><%= it.dir %></code>. Une sauvegarde contient les comptes et les empreintes des mots de passe : gardez-la en lieu sûr. Les sessions n'y figurent pas.</p>
+<form method="post" action="/backups">
+  <input type="hidden" name="_csrf" value="<%= it.csrf %>">
+  <button type="submit">Créer une sauvegarde maintenant</button>
+</form>
+<table>
+  <thead><tr><th>Date</th><th>Type</th><th>Taille</th><th>Fichier</th><th>Actions</th></tr></thead>
+  <tbody>
+<% for (const backup of it.backups) { %>
+    <tr>
+      <td><%= backup.date %></td>
+      <td><%= backup.kind %></td>
+      <td><%= backup.size %></td>
+      <td><a href="/backups/<%= backup.name %>"><%= backup.name %></a></td>
+      <td>
+        <form method="post" action="/backups/<%= backup.name %>" autocomplete="off">
+          <input type="hidden" name="_csrf" value="<%= it.csrf %>">
+          <input type="text" name="confirm" size="10" maxlength="12" placeholder="<%= it.word %>" aria-label="Retaper <%= it.word %> pour restaurer">
+          <button type="submit" name="action" value="restore">Restaurer</button>
+          <button type="submit" name="action" value="delete" class="secondary">Supprimer</button>
+        </form>
+      </td>
+    </tr>
+<% } %>
+  </tbody>
+</table>
+<% if (it.backups.length === 0) { %>
+<p>Aucune sauvegarde pour l'instant.</p>
+<% } %>
+<h2>Restaurer</h2>
+<ul>
+  <li>Pour restaurer, retapez <strong><%= it.word %></strong> dans la case de la ligne voulue, puis cliquez « Restaurer ».</li>
+  <li>La restauration remplace tout le contenu actuel : comptes, questions, scores, succès, paramètres, journal.</li>
+  <li>Une sauvegarde de l'état actuel est faite juste avant (type « avant restauration »), pour pouvoir revenir en arrière.</li>
+  <li>Toutes les sessions sont fermées : tout le monde doit se reconnecter, vous compris.</li>
+  <li>Pour restaurer un fichier venu d'ailleurs, déposez-le dans le dossier ci-dessus en gardant son nom d'origine : il apparaîtra dans la liste. Il est contrôlé avant d'être restauré.</li>
+</ul>
+<% } %>

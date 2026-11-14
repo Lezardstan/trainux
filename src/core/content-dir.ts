@@ -6,6 +6,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { ContentError, importDocuments, LIMITS, parseContent } from './content.js';
 import type { Db } from './db.js';
+import { importExercises, isExerciseDocument } from './exercises.js';
 
 const MAX_FILES = 100;
 const EXTENSIONS = new Set(['.yaml', '.yml', '.json']);
@@ -30,7 +31,15 @@ export function importDirectory(db: Db, dir: string): string[] {
     const file = path.join(dir, name);
     try {
       if (fs.statSync(file).size > LIMITS.fileBytes) throw new ContentError('fichier trop gros');
-      const report = importDocuments(db, parseContent(fs.readFileSync(file, 'utf8')), {
+      const documents = parseContent(fs.readFileSync(file, 'utf8'));
+      // Fichier d'exercices du Test live (clé « exercises ») : même dossier, autre contrôle.
+      if (documents.every(isExerciseDocument)) {
+        const result = importExercises(db, documents, { source: 'seed', dryRun: false });
+        if (!result.ok) messages.push(`import de ${name} refusé (${result.errorCount} erreur(s)) : ${result.errors[0]}`);
+        else if (result.created > 0) messages.push(`import de ${name} : ${result.created} exercice(s) créé(s)`);
+        continue;
+      }
+      const report = importDocuments(db, documents, {
         source: 'seed',
         dryRun: false,
       });

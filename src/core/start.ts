@@ -12,6 +12,8 @@ export async function startService(
   pickPort: (config: Config) => number,
   /** Préparation facultative avant l'écoute. Retourne un message à journaliser. */
   prepare?: (db: Db, config: Config) => Promise<string[]>,
+  /** Tâche facultative lancée une fois le service à l'écoute (ex. sauvegardes planifiées). */
+  background?: (db: Db, config: Config, app: FastifyInstance) => NodeJS.Timeout | null,
 ): Promise<void> {
   let config: Config;
   let db: Db;
@@ -24,7 +26,17 @@ export async function startService(
     process.exit(1);
   }
 
-  const app = build(config, db);
+  let app: FastifyInstance;
+  try {
+    app = build(config, db);
+  } catch (err) {
+    console.error(`${name} : démarrage impossible. ${(err as Error).message}`);
+    process.exit(1);
+  }
+  // Console ouverte en http : à réserver à un réseau local de confiance.
+  if (name === 'trainux-admin' && config.env === 'production' && !config.adminSecure) {
+    app.log.warn('console admin servie en http : les mots de passe circulent en clair sur le réseau local');
+  }
 
   // Nettoyage des sessions expirées : au démarrage puis toutes les 15 minutes.
   purgeExpiredSessions(db);
@@ -37,11 +49,13 @@ export async function startService(
   }, 15 * 60 * 1000);
   purge.unref();
 
+  let timer: NodeJS.Timeout | null = null;
   let stopping = false;
   const stop = (signal: string): void => {
     if (stopping) return;
     stopping = true;
     clearInterval(purge);
+    if (timer !== null) clearInterval(timer);
     app.log.info(`${name} : arrêt (${signal})`);
     app
       .close()
@@ -59,6 +73,7 @@ export async function startService(
       app.log.warn(`${name} : ${message}`);
     }
     await app.listen({ host: config.bindHost, port: pickPort(config) });
+    timer = background ? background(db, config, app) : null;
   } catch (err) {
     app.log.error({ err }, `${name} : écoute impossible`);
     db.close();

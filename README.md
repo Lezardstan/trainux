@@ -15,9 +15,11 @@ npm run start:web  # site public (127.0.0.1:3000)
 npm run start:admin  # console admin (127.0.0.1:3001)
 ```
 
-Configuration : variables d'environnement, voir `trainux.env.example`.
+Configuration : variables d'environnement, décrites dans `packaging/trainux.env`.
 
-## Essai en local (sans nginx)
+Installation sur Rocky Linux 10 (paquet RPM, systemd, pare-feu) : voir `packaging/INSTALL.md`.
+
+## Essai en local (sans paquet)
 
 ```
 export TRAINUX_ENV=development
@@ -44,11 +46,21 @@ Utiliser `127.0.0.1` dans le navigateur, pas `localhost`. Depuis un autre poste 
 - [x] Étape 5 : moteur de quizz, score, niveaux
 - [x] Étape 6 : profil, classement, succès
 - [x] Étape 7 : traductions FR/EN, mise en forme
-- [ ] Étape 8 : sauvegardes et restauration
-- [ ] Étapes 9 et 10 : voir le document d'architecture
+- [x] Étape 8 : sauvegardes et restauration
+- [x] Test live A : moteur du faux shell (analyse de la ligne, système de fichiers simulé)
+- [x] Test live B : commandes du simulateur, expressions régulières bornées
+- [x] Test live C : exercices (état de départ, conditions de réussite, import/export, console)
+- [x] Test live D : page de jeu (terminal dans le navigateur)
+- [x] Test live E : succès liés aux commandes
+- [x] Étape 9 : paquet RPM, systemd, SELinux, firewalld (`packaging/`)
+- [ ] Étape 10 : rédaction des 700 questions
 
-Format des fichiers de questions : voir `examples/import.yaml`. Format des fichiers de succès : voir `examples/succes.yaml`.
+Format des fichiers de questions : voir `examples/import.yaml`. Format des fichiers de succès : voir `examples/succes.yaml`. Format des fichiers d'exercices : voir `data/exercices.yaml` (chargé une seule fois au premier démarrage de la console).
 
 Textes de l'interface : `locales/fr.json` et `locales/en.json` (mêmes clés dans les deux ; un test le vérifie). Mise en forme : `public/base.css`, `public/site.css`, `public/admin.css`.
 
+Habillage du site : le logo est `public/logo.png` (pour le changer, remplacer ce fichier par un PNG de 512 Kio au plus, puis relancer les services) ; le fond animé est `public/life.js`, ses règles de style sont dans `public/site.css`.
+
 Ajouter un type de règle de succès : créer un fichier dans `src/core/achievements/rules/` (modèle : `streak.ts`), l'ajouter à la liste de `src/core/achievements/registry.ts`, et écrire son test.
+
+Simulateur de terminal (`src/shell/`) : aucune commande réelle n'est lancée. Ajouter une commande : écrire un objet `CommandDef` (modèle : `pwd` dans `commands/core.ts`), l'ajouter à la liste de sa famille puis vérifier qu'elle apparaît dans `commands/index.ts`, et écrire son test. Essai rapide après `npm run build` : `node -e "import('./dist/src/shell/commands/index.js').then(async ({COMMANDS}) => { const {Shell} = await import('./dist/src/shell/shell.js'); const {createBaseSystem} = await import('./dist/src/shell/vfs.js'); const s = new Shell(createBaseSystem(), COMMANDS); console.log(s.run(process.argv[1]).output); })" 'ls -l /etc | head -3'`.

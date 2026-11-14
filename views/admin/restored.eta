@@ -1,0 +1,8 @@
+<h1>Restauration terminée</h1>
+<p role="status">La base a été restaurée depuis <strong><%= it.name %></strong>.</p>
+<ul>
+  <li>Comptes : <%= it.info.users %> (dont <%= it.info.admins %> admin actif(s))</li>
+  <li>Questions : <%= it.info.questions %></li>
+  <li>L'état d'avant a été sauvegardé dans <code><%= it.safety %></code>.</li>
+</ul>
+<p>Toutes les sessions ont été fermées. <a class="button" href="/login">Se reconnecter</a></p>

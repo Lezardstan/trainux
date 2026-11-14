@@ -22,10 +22,10 @@
 <% } %>
     </select>
   </label></p>
-  <fieldset>
+  <fieldset class="toggles">
     <legend><%= it.t('quiz.categories') %></legend>
 <% for (const category of it.categories) { %>
-    <label><input type="checkbox" name="category" value="<%= category.id %>" checked> <%= category.name %></label><br>
+    <label class="toggle"><input type="checkbox" name="category" value="<%= category.id %>" checked><span><%= category.name %></span></label>
 <% } %>
   </fieldset>
   <p><label><%= it.t('quiz.count', { min: it.settings.quiz_questions_min, max: it.settings.quiz_questions_max }) %>

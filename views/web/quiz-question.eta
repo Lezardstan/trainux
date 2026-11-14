@@ -38,5 +38,5 @@
   <button type="submit" class="secondary"><%= it.t('question.abandon') %></button>
 </form>
 <% if (it.remaining !== null) { %>
-<script src="/static/quiz.js" defer></script>
+<script src="/static/quiz.js?v=<%= it.v %>" defer></script>
 <% } %>

@@ -5,27 +5,29 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="robots" content="noindex">
   <title><%= it.title %> · Trainux admin</title>
-  <link rel="stylesheet" href="/static/base.css">
-  <link rel="stylesheet" href="/static/admin.css">
-  <link rel="icon" href="/static/favicon.svg">
+  <link rel="stylesheet" href="/static/base.css?v=<%= it.v %>">
+  <link rel="stylesheet" href="/static/admin.css?v=<%= it.v %>">
+  <link rel="icon" href="/static/favicon.svg?v=<%= it.v %>">
 </head>
 <body>
   <div class="wrapper">
-    <header class="welcome-box"><a href="/">Trainux · console admin</a></header>
+    <header class="welcome-box"><a href="/"><img src="/static/logo.png?v=<%= it.v %>" alt="Trainux" width="170" height="34"><span>Console admin</span></a></header>
 <% if (it.session.username) { %>
     <nav class="menu-box">
       <span class="who">Connecté : <strong><%= it.session.username %></strong></span>
-      <a href="/users">Comptes</a>
-      <a href="/content">Questions</a>
-      <a href="/content/import">Import</a>
-      <a href="/categories">Catégories</a>
-      <a href="/levels">Niveaux</a>
-      <a href="/achievements">Succès</a>
-      <a href="/settings">Paramètres</a>
-      <a href="/logs">Journal</a>
+      <a class="button" href="/users">Comptes</a>
+      <a class="button" href="/content">Questions</a>
+      <a class="button" href="/content/import">Import</a>
+      <a class="button" href="/exercises">Exercices</a>
+      <a class="button" href="/categories">Catégories</a>
+      <a class="button" href="/levels">Niveaux</a>
+      <a class="button" href="/achievements">Succès</a>
+      <a class="button" href="/settings">Paramètres</a>
+      <a class="button" href="/backups">Sauvegardes</a>
+      <a class="button" href="/logs">Journal</a>
       <form method="post" action="/logout">
         <input type="hidden" name="_csrf" value="<%= it.session.csrf %>">
-        <button type="submit">Se déconnecter</button>
+        <button type="submit" class="secondary">Se déconnecter</button>
       </form>
     </nav>
 <% } %>
@@ -33,6 +35,6 @@
 <%~ it.body %>
     </main>
   </div>
-  <footer>Trainux · console d'administration</footer>
+  <footer>Trainux · console d'administration · Site réalisé avec Claude</footer>
 </body>
 </html>

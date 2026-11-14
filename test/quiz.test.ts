@@ -490,7 +490,7 @@ test('site : chrono affiché, script servi, temps écoulé sanctionné', async (
   await client.post('/quiz', setup(csrf, { timed: '1' }));
   const page = (await client.get('/quiz/play')).body;
   assert.match(page, /id="timer" data-remaining="60"/);
-  assert.match(page, /<script src="\/static\/quiz\.js" defer><\/script>/);
+  assert.match(page, /<script src="\/static\/quiz\.js\?v=[0-9a-f]{12}" defer><\/script>/);
   assert.ok(!/<script(?![^>]*\ssrc=)/.test(page), 'aucun script en ligne');
 
   // On recule l'heure d'affichage en base pour simuler une réponse tardive.
@@ -505,7 +505,7 @@ test('site : chrono affiché, script servi, temps écoulé sanctionné', async (
 
   const untimed = await asGuest(app);
   await untimed.client.post('/quiz', setup(untimed.csrf));
-  assert.ok(!(await untimed.client.get('/quiz/play')).body.includes('<script'));
+  assert.ok(!(await untimed.client.get('/quiz/play')).body.includes('quiz.js'), 'pas de compte à rebours sans chrono');
   await app.close();
 });
 

@@ -1,0 +1,59 @@
+[Unit]
+Description=Trainux - console d'administration
+Documentation=file:///usr/share/doc/trainux/INSTALL.md
+# L'adresse d'écoute est celle de la machine : il faut que le réseau soit monté.
+Wants=network-online.target
+After=network-online.target
+
+[Service]
+Type=simple
+User=trainux
+Group=trainux
+WorkingDirectory=/opt/trainux
+EnvironmentFile=/etc/trainux/trainux.env
+Environment=NODE_ENV=production
+ExecStart=/usr/bin/node /opt/trainux/dist/src/admin/main.js
+Restart=on-failure
+RestartSec=5
+TimeoutStopSec=15
+
+# --- Ressources (petite machine) ---
+MemoryMax=512M
+TasksMax=64
+LimitNOFILE=4096
+
+# --- Cloisonnement ---
+# Le service ne peut écrire que dans /var/lib/trainux ; tout le reste du système est en lecture seule.
+NoNewPrivileges=yes
+ProtectSystem=strict
+ReadWritePaths=/var/lib/trainux
+ProtectHome=yes
+PrivateTmp=yes
+PrivateDevices=yes
+ProtectKernelTunables=yes
+ProtectKernelModules=yes
+ProtectKernelLogs=yes
+ProtectControlGroups=yes
+ProtectClock=yes
+ProtectHostname=yes
+ProtectProc=invisible
+RestrictNamespaces=yes
+RestrictRealtime=yes
+RestrictSUIDSGID=yes
+LockPersonality=yes
+RemoveIPC=yes
+UMask=0077
+# Aucune capacité root, même partielle.
+CapabilityBoundingSet=
+AmbientCapabilities=
+# Réseau : IPv4 et IPv6 seulement (plus les sockets locales pour le journal).
+RestrictAddressFamilies=AF_INET AF_INET6 AF_UNIX
+# Appels système : ceux d'un service ordinaire, sans les familles dangereuses.
+SystemCallArchitectures=native
+SystemCallFilter=@system-service
+SystemCallFilter=~@privileged
+SystemCallErrorNumber=EPERM
+# MemoryDenyWriteExecute n'est pas activé : le moteur JavaScript de Node en a besoin.
+
+[Install]
+WantedBy=multi-user.target

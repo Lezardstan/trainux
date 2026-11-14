@@ -1,6 +1,6 @@
 // Base commune aux deux serveurs (site public et console admin).
 
-import Fastify, { type FastifyInstance } from 'fastify';
+import Fastify, { type FastifyInstance, type FastifyServerOptions } from 'fastify';
 import type { Config } from './config.js';
 
 export interface BaseAppOptions {
@@ -9,6 +9,10 @@ export interface BaseAppOptions {
   readonly bodyLimit: number;
   /** Faux pour couper le journal (tests). */
   readonly logger?: boolean | undefined;
+  /** Vrai si le navigateur voit ce service en https (en-tête HSTS). */
+  readonly secure: boolean;
+  /** Certificat et clé : le service sert lui-même le HTTPS (console admin). */
+  readonly https?: { readonly cert: Buffer; readonly key: Buffer } | undefined;
 }
 
 // Politique de contenu : rien n'est autorisé par défaut. Seuls les fichiers servis par le
@@ -48,8 +52,8 @@ export function parseForm(raw: string): FormBody {
   return result;
 }
 
-export function createBaseApp({ config, bodyLimit, logger }: BaseAppOptions): FastifyInstance {
-  const app = Fastify({
+export function createBaseApp({ config, bodyLimit, logger, secure, https }: BaseAppOptions): FastifyInstance {
+  const options: FastifyServerOptions = {
     logger:
       config.env === 'test' || logger === false
         ? false
@@ -58,16 +62,20 @@ export function createBaseApp({ config, bodyLimit, logger }: BaseAppOptions): Fa
             // Ne jamais écrire de cookie ni d'en-tête d'authentification dans les journaux.
             redact: ['req.headers.cookie', 'req.headers.authorization'],
           },
-    // nginx tourne sur la même machine : on ne fait confiance à l'en-tête
-    // X-Forwarded-For que s'il vient d'une adresse locale.
-    trustProxy: ['127.0.0.1', '::1'],
+    // L'en-tête X-Forwarded-For n'est cru que s'il vient d'un reverse proxy déclaré
+    // (TRAINUX_TRUSTED_PROXIES). Envoyé par n'importe qui d'autre, il est ignoré.
+    trustProxy: [...config.trustedProxies],
     bodyLimit,
     // Limites contre les requêtes lentes ou démesurées.
     connectionTimeout: 10_000,
     requestTimeout: 15_000,
     keepAliveTimeout: 5_000,
     routerOptions: { ignoreTrailingSlash: true, maxParamLength: 100 },
-  });
+  };
+  // Avec un certificat, Fastify ouvre un serveur HTTPS (TLS 1.2 au minimum, réglage de Node).
+  const app = (
+    https === undefined ? Fastify(options) : Fastify({ ...options, https: { cert: https.cert, key: https.key, minVersion: 'TLSv1.2' } } as never)
+  ) as FastifyInstance;
 
   // En-têtes de sécurité posés dès l'arrivée de la requête : ils figurent donc aussi
   // sur les réponses d'erreur (403, 404, 429, 500).
@@ -83,7 +91,7 @@ export function createBaseApp({ config, bodyLimit, logger }: BaseAppOptions): Fa
     reply.header('Permissions-Policy', 'camera=(), geolocation=(), microphone=()');
     // Pages dynamiques : jamais gardées en cache par le navigateur ou un proxy.
     reply.header('Cache-Control', 'no-store');
-    if (config.env === 'production') {
+    if (secure && config.env === 'production') {
       reply.header('Strict-Transport-Security', 'max-age=31536000; includeSubDomains');
     }
   });

@@ -1,0 +1,613 @@
+# Exercices de départ du Test live (terminal simulé).
+# Chargés une seule fois au premier démarrage de la console admin. Ce fichier sert aussi de
+# modèle : il peut être renvoyé par la console (Exercices > Import) après modification.
+#
+# Règles :
+#   - category et level doivent exister (console : Catégories, Niveaux).
+#   - Un texte s'écrit { fr: ..., en: ... } ou en une seule chaîne.
+#   - setup : état de départ (fichiers, comptes, services, processus). Facultatif.
+#   - checks : conditions de réussite, toutes obligatoires. Types : exists, absent, content,
+#     mode, owner, link, same_file, user, group, service, process, hostname, cwd, output.
+#   - solution : lignes de commande qui réussissent l'exercice. Elle est rejouée dans le
+#     simulateur à chaque import : un exercice impossible ou déjà gagné au départ est refusé.
+#   - Un exercice déjà présent (même slug) est mis à jour.
+
+exercises:
+  # ------------------------------------------------------------------ Niveau bac
+  - slug: creer-dossier
+    category: fichiers
+    level: bac
+    title: { fr: Créer un dossier, en: Create a directory }
+    statement:
+      fr: Créez un dossier nommé « projets » dans votre dossier personnel.
+      en: Create a directory named "projets" in your home directory.
+    checks:
+      - { type: exists, path: /home/eleve/projets, kind: dir }
+    hints:
+      - { fr: "La commande vient de l'anglais « make directory ».", en: "The command comes from \"make directory\"." }
+    solution: ["mkdir projets"]
+
+  - slug: creer-fichier
+    category: fichiers
+    level: bac
+    title: { fr: Créer un fichier vide, en: Create an empty file }
+    statement:
+      fr: Créez un fichier vide nommé « notes.txt » dans votre dossier personnel.
+      en: Create an empty file named "notes.txt" in your home directory.
+    checks:
+      - { type: exists, path: /home/eleve/notes.txt, kind: file }
+    hints:
+      - { fr: "Une commande met à jour la date d'un fichier, et le crée s'il n'existe pas.", en: "One command updates a file's date, and creates the file if it does not exist." }
+    solution: ["touch notes.txt"]
+
+  - slug: se-deplacer
+    category: fichiers
+    level: bac
+    title: { fr: Changer de dossier, en: Change directory }
+    statement:
+      fr: Placez-vous dans le dossier /var/log.
+      en: Move to the /var/log directory.
+    checks:
+      - { type: cwd, path: /var/log }
+    hints:
+      - { fr: "« pwd » affiche le dossier où vous êtes.", en: "\"pwd\" prints the directory you are in." }
+    solution: ["cd /var/log"]
+
+  - slug: copier-fichier
+    category: fichiers
+    level: bac
+    title: { fr: Copier un fichier, en: Copy a file }
+    statement:
+      fr: Copiez le fichier /etc/hostname dans votre dossier personnel, sous le nom « hostname.bak ».
+      en: Copy the file /etc/hostname to your home directory, under the name "hostname.bak".
+    checks:
+      - { type: content, path: /home/eleve/hostname.bak, equals: trainux }
+    solution: ["cp /etc/hostname hostname.bak"]
+
+  - slug: renommer-fichier
+    category: fichiers
+    level: bac
+    title: { fr: Renommer un fichier, en: Rename a file }
+    statement:
+      fr: Renommez le fichier « brouillon.txt » en « rapport.txt ».
+      en: Rename the file "brouillon.txt" to "rapport.txt".
+    setup:
+      files:
+        - { path: /home/eleve/brouillon.txt, content: "Rapport du mois\n" }
+    checks:
+      - { type: absent, path: /home/eleve/brouillon.txt, label: { fr: brouillon.txt n'existe plus, en: brouillon.txt is gone } }
+      - { type: content, path: /home/eleve/rapport.txt, equals: Rapport du mois, label: { fr: rapport.txt a le bon contenu, en: rapport.txt has the right content } }
+    hints:
+      - { fr: "Renommer, c'est déplacer vers un autre nom.", en: "Renaming is moving to another name." }
+    solution: ["mv brouillon.txt rapport.txt"]
+
+  - slug: supprimer-fichier
+    category: fichiers
+    level: bac
+    title: { fr: Supprimer un fichier, en: Delete a file }
+    statement:
+      fr: Supprimez le fichier « ancien.log ». Le fichier « important.log » doit rester en place.
+      en: Delete the file "ancien.log". The file "important.log" must stay in place.
+    setup:
+      files:
+        - { path: /home/eleve/ancien.log, content: "vieux journal\n" }
+        - { path: /home/eleve/important.log, content: "à garder\n" }
+    checks:
+      - { type: absent, path: /home/eleve/ancien.log, label: { fr: ancien.log est supprimé, en: ancien.log is deleted } }
+      - { type: exists, path: /home/eleve/important.log, label: { fr: important.log est toujours là, en: important.log is still there } }
+    solution: ["rm ancien.log"]
+
+  - slug: afficher-fichier
+    category: texte
+    level: bac
+    title: { fr: Afficher un fichier, en: Display a file }
+    statement:
+      fr: Affichez le contenu du fichier « message.txt ».
+      en: Display the content of the file "message.txt".
+    setup:
+      files:
+        - { path: /home/eleve/message.txt, content: "Bienvenue sur Trainux.\nLe mot du jour est : pingouin\n" }
+    checks:
+      - { type: output, contains: "Le mot du jour est : pingouin" }
+    solution: ["cat message.txt"]
+
+  - slug: qui-suis-je
+    category: securite
+    level: bac
+    title: { fr: Connaître son compte, en: Know your account }
+    statement:
+      fr: Écrivez le nom de votre compte dans un fichier « identite.txt », à l'aide d'une commande qui l'affiche.
+      en: Write the name of your account to a file "identite.txt", using a command that prints it.
+    checks:
+      - { type: content, path: /home/eleve/identite.txt, equals: eleve }
+    hints:
+      - { fr: "« > fichier » envoie la sortie d'une commande dans un fichier.", en: "\"> file\" sends the output of a command to a file." }
+    solution: ["whoami > identite.txt"]
+
+  # ---------------------------------------------------------------- Niveau bac+2
+  - slug: arborescence
+    category: fichiers
+    level: bac+2
+    title: { fr: Créer une arborescence, en: Create a directory tree }
+    statement:
+      fr: Créez le dossier « site » contenant les dossiers « css » et « js », ainsi qu'un fichier vide « site/index.html ».
+      en: Create the directory "site" containing the directories "css" and "js", and an empty file "site/index.html".
+    checks:
+      - { type: exists, path: /home/eleve/site/css, kind: dir, label: site/css }
+      - { type: exists, path: /home/eleve/site/js, kind: dir, label: site/js }
+      - { type: exists, path: /home/eleve/site/index.html, kind: file, label: site/index.html }
+    hints:
+      - { fr: "Une option de mkdir crée aussi les dossiers parents.", en: "One mkdir option also creates parent directories." }
+    solution: ["mkdir -p site/css site/js", "touch site/index.html"]
+
+  - slug: lien-symbolique
+    category: fichiers
+    level: bac+2
+    title: { fr: Créer un lien symbolique, en: Create a symbolic link }
+    statement:
+      fr: Créez dans votre dossier personnel un lien symbolique « journal » qui pointe vers /var/log/appli.log.
+      en: In your home directory, create a symbolic link "journal" pointing to /var/log/appli.log.
+    setup:
+      files:
+        - { path: /var/log/appli.log, content: "démarrage\n" }
+    checks:
+      - { type: link, path: /home/eleve/journal, target: /var/log/appli.log }
+    solution: ["ln -s /var/log/appli.log journal"]
+
+  - slug: trouver-fichiers
+    category: fichiers
+    level: bac+2
+    title: { fr: Chercher des fichiers, en: Search for files }
+    statement:
+      fr: Écrivez dans « conf.txt » le chemin de tous les fichiers en « .conf » situés sous /opt/appli, un par ligne, triés par ordre alphabétique.
+      en: Write to "conf.txt" the path of every ".conf" file under /opt/appli, one per line, sorted alphabetically.
+    setup:
+      files:
+        - { path: /opt/appli/base.conf, content: "a=1\n" }
+        - { path: /opt/appli/lisezmoi.txt, content: "doc\n" }
+        - { path: /opt/appli/modules/cache.conf, content: "b=2\n" }
+        - { path: /opt/appli/modules/cache.py, content: "pass\n" }
+        - { path: /opt/appli/modules/web/site.conf, content: "c=3\n" }
+    checks:
+      - type: content
+        path: /home/eleve/conf.txt
+        equals: "/opt/appli/base.conf\n/opt/appli/modules/cache.conf\n/opt/appli/modules/web/site.conf"
+    hints:
+      - { fr: "find sait filtrer sur le nom avec -name.", en: "find can filter on the name with -name." }
+    solution: ['find /opt/appli -name "*.conf" | sort > conf.txt']
+
+  - slug: droits-script
+    category: droits
+    level: bac+2
+    title: { fr: Rendre un script exécutable, en: Make a script executable }
+    statement:
+      fr: Donnez au propriétaire de « sauvegarde.sh » le droit de l'exécuter, sans changer les autres droits.
+      en: Give the owner of "sauvegarde.sh" the right to execute it, without changing the other permissions.
+    setup:
+      files:
+        - { path: /home/eleve/sauvegarde.sh, content: "#!/bin/bash\necho sauvegarde\n", mode: "644" }
+    checks:
+      - { type: mode, path: /home/eleve/sauvegarde.sh, mode: "744" }
+    hints:
+      - { fr: "chmod accepte une forme comme u+x.", en: "chmod accepts a form such as u+x." }
+    solution: ["chmod u+x sauvegarde.sh"]
+
+  - slug: droits-prive
+    category: droits
+    level: bac+2
+    title: { fr: Protéger un fichier, en: Protect a file }
+    statement:
+      fr: Réglez les droits de « secret.txt » pour que seul son propriétaire puisse le lire et le modifier.
+      en: Set the permissions of "secret.txt" so that only its owner can read and modify it.
+    setup:
+      files:
+        - { path: /home/eleve/secret.txt, content: "code : 4821\n", mode: "666" }
+    checks:
+      - { type: mode, path: /home/eleve/secret.txt, mode: "600" }
+    solution: ["chmod 600 secret.txt"]
+
+  - slug: compter-lignes
+    category: texte
+    level: bac+2
+    title: { fr: Compter des lignes, en: Count lines }
+    statement:
+      fr: Écrivez dans « total.txt » le nombre de lignes du fichier /var/log/acces.log (le nombre seul).
+      en: Write to "total.txt" the number of lines of the file /var/log/acces.log (the number alone).
+    setup:
+      files:
+        - path: /var/log/acces.log
+          content: "10.0.0.7 /\n10.0.0.3 /contact\n10.0.0.7 /prix\n10.0.0.9 /\n10.0.0.7 /aide\n10.0.0.3 /\n10.0.0.7 /contact\n10.0.0.5 /\n10.0.0.9 /prix\n10.0.0.7 /\n10.0.0.3 /aide\n10.0.0.5 /contact\n"
+    checks:
+      - { type: content, path: /home/eleve/total.txt, equals: "12" }
+    hints:
+      - { fr: "Avec « wc -l < fichier », le nom du fichier n'est pas affiché.", en: "With \"wc -l < file\", the file name is not printed." }
+    solution: ["wc -l < /var/log/acces.log > total.txt"]
+
+  - slug: chercher-erreurs
+    category: texte
+    level: bac+2
+    title: { fr: Filtrer un journal, en: Filter a log }
+    statement:
+      fr: Copiez dans « erreurs.txt » toutes les lignes de /var/log/appli.log qui contiennent le mot ERROR.
+      en: Copy to "erreurs.txt" every line of /var/log/appli.log containing the word ERROR.
+    setup:
+      files:
+        - path: /var/log/appli.log
+          content: "08:00 INFO démarrage\n08:02 ERROR base injoignable\n08:03 INFO nouvel essai\n08:04 WARN lenteur\n08:09 ERROR disque plein\n08:10 INFO arrêt\n"
+    checks:
+      - { type: content, path: /home/eleve/erreurs.txt, equals: "08:02 ERROR base injoignable\n08:09 ERROR disque plein" }
+    solution: ["grep ERROR /var/log/appli.log > erreurs.txt"]
+
+  - slug: demarrer-service
+    category: processus
+    level: bac+2
+    title: { fr: Démarrer un service, en: Start a service }
+    statement:
+      fr: Le service nginx est arrêté. Démarrez-le.
+      en: The nginx service is stopped. Start it.
+    checks:
+      - { type: service, name: nginx, active: true }
+    hints:
+      - { fr: "Gérer un service demande les droits root.", en: "Managing a service requires root privileges." }
+      - { fr: "« systemctl status nginx » montre son état.", en: "\"systemctl status nginx\" shows its state." }
+    solution: ["sudo systemctl start nginx"]
+
+  - slug: adresse-ip
+    category: reseau
+    level: bac+2
+    title: { fr: Trouver son adresse IP, en: Find your IP address }
+    statement:
+      fr: Écrivez dans « ip.txt » l'adresse IPv4 de l'interface eth0 de cette machine.
+      en: Write to "ip.txt" the IPv4 address of the eth0 interface of this machine.
+    checks:
+      - { type: content, path: /home/eleve/ip.txt, matches: "(^|[^0-9.])192\\.168\\.1\\.10([^0-9]|$)" }
+    hints:
+      - { fr: "« ip addr » liste les interfaces et leurs adresses.", en: "\"ip addr\" lists interfaces and their addresses." }
+    solution: ["hostname -I > ip.txt"]
+
+  # ---------------------------------------------------------------- Niveau bac+3
+  - slug: groupe-partage
+    category: droits
+    level: bac+3
+    title: { fr: Dossier d'équipe, en: Team directory }
+    statement:
+      fr: Le dossier /srv/partage doit appartenir au groupe « dev ». Le propriétaire et le groupe ont tous les droits, les autres n'en ont aucun.
+      en: The directory /srv/partage must belong to the group "dev". Owner and group have all permissions, others have none.
+    setup:
+      groups: [dev]
+      files:
+        - { path: /srv/partage, dir: true, mode: "755" }
+    checks:
+      - { type: owner, path: /srv/partage, group: dev, label: { fr: groupe dev, en: group dev } }
+      - { type: mode, path: /srv/partage, mode: "770", label: { fr: droits 770, en: mode 770 } }
+    solution: ["sudo chgrp dev /srv/partage", "sudo chmod 770 /srv/partage"]
+
+  - slug: nouveau-compte
+    category: securite
+    level: bac+3
+    title: { fr: Créer un compte, en: Create an account }
+    statement:
+      fr: Créez le compte « alice ». Elle doit aussi être membre du groupe « dev », qui existe déjà.
+      en: Create the account "alice". She must also be a member of the group "dev", which already exists.
+    setup:
+      groups: [dev]
+    checks:
+      - { type: user, name: alice, groups: [dev] }
+    hints:
+      - { fr: "useradd a une option pour les groupes supplémentaires.", en: "useradd has an option for supplementary groups." }
+    solution: ["sudo useradd -G dev alice"]
+
+  - slug: tri-unique
+    category: texte
+    level: bac+3
+    title: { fr: Trier sans doublon, en: Sort without duplicates }
+    statement:
+      fr: Le fichier /var/log/connexions.log contient un nom de compte par ligne. Écrivez dans « comptes.txt » la liste triée de ces comptes, sans doublon.
+      en: The file /var/log/connexions.log holds one account name per line. Write to "comptes.txt" the sorted list of these accounts, without duplicates.
+    setup:
+      files:
+        - { path: /var/log/connexions.log, content: "marc\nzoe\nalice\nmarc\nbob\nzoe\nmarc\nalice\n" }
+    checks:
+      - { type: content, path: /home/eleve/comptes.txt, equals: "alice\nbob\nmarc\nzoe" }
+    solution: ["sort -u /var/log/connexions.log > comptes.txt"]
+
+  - slug: extraire-colonne
+    category: texte
+    level: bac+3
+    title: { fr: Extraire une colonne, en: Extract a column }
+    statement:
+      fr: Écrivez dans « noms.txt » le nom de tous les comptes de /etc/passwd (premier champ), triés par ordre alphabétique.
+      en: Write to "noms.txt" the name of every account in /etc/passwd (first field), sorted alphabetically.
+    setup:
+      users: [bob, zoe]
+    checks:
+      - { type: content, path: /home/eleve/noms.txt, equals: "bob\neleve\nroot\nzoe" }
+    hints:
+      - { fr: "Dans /etc/passwd, les champs sont séparés par « : ».", en: "In /etc/passwd, fields are separated by \":\"." }
+    solution: ["cut -d: -f1 /etc/passwd | sort > noms.txt"]
+
+  - slug: arreter-processus
+    category: processus
+    level: bac+3
+    title: { fr: Arrêter un processus, en: Stop a process }
+    statement:
+      fr: Un programme nommé « calcul-infini » tourne sous votre compte et ne s'arrête pas. Arrêtez-le.
+      en: A program named "calcul-infini" runs under your account and never stops. Stop it.
+    setup:
+      processes:
+        - { command: /usr/local/bin/calcul-infini --boucle, user: eleve }
+    checks:
+      - { type: process, command: calcul-infini, running: false }
+    hints:
+      - { fr: "« ps -e » liste tous les processus avec leur numéro.", en: "\"ps -e\" lists all processes with their number." }
+    solution: ["pkill calcul-infini"]
+
+  - slug: service-au-demarrage
+    category: processus
+    level: bac+3
+    title: { fr: Service au démarrage, en: Service at boot }
+    statement:
+      fr: Faites en sorte que nginx soit démarré maintenant et qu'il se lance aussi à chaque démarrage de la machine.
+      en: Make sure nginx is started now and also starts at every boot of the machine.
+    checks:
+      - { type: service, name: nginx, active: true, label: { fr: nginx est démarré, en: nginx is started } }
+      - { type: service, name: nginx, enabled: true, label: { fr: nginx est activé au démarrage, en: nginx is enabled at boot } }
+    solution: ["sudo systemctl enable --now nginx"]
+
+  - slug: nom-machine
+    category: reseau
+    level: bac+3
+    title: { fr: Renommer la machine, en: Rename the machine }
+    statement:
+      fr: Changez durablement le nom de cette machine en « srv-web01 ».
+      en: Permanently change the name of this machine to "srv-web01".
+    checks:
+      - { type: hostname, equals: srv-web01, label: { fr: nom en cours, en: current name } }
+      - { type: content, path: /etc/hostname, equals: srv-web01, label: { fr: nom enregistré dans /etc/hostname, en: name saved in /etc/hostname } }
+    hints:
+      - { fr: "La commande « hostname » seule ne survit pas à un redémarrage.", en: "The \"hostname\" command alone does not survive a reboot." }
+    solution: ["sudo hostnamectl set-hostname srv-web01"]
+
+  - slug: espace-disque
+    category: stockage
+    level: bac+3
+    title: { fr: Espace disque de la racine, en: Disk space of the root }
+    statement:
+      fr: Écrivez dans « racine.txt » la ligne affichée par df pour le système de fichiers monté sur « / », et seulement cette ligne.
+      en: Write to "racine.txt" the line printed by df for the file system mounted on "/", and only that line.
+    checks:
+      - { type: content, path: /home/eleve/racine.txt, matches: "^/dev/mapper/rl-root .* /$", label: { fr: la ligne de /, en: the line of / } }
+      - { type: content, path: /home/eleve/racine.txt, not_contains: boot, label: { fr: aucune autre ligne, en: no other line } }
+    solution: ['df | grep "/$" > racine.txt']
+
+  - slug: taille-dossier
+    category: stockage
+    level: bac+3
+    title: { fr: Taille d'un dossier, en: Size of a directory }
+    statement:
+      fr: Écrivez dans « taille.txt » la taille totale du dossier /opt/donnees, telle que du l'affiche en une seule ligne.
+      en: Write to "taille.txt" the total size of the directory /opt/donnees, as du prints it on a single line.
+    setup:
+      files:
+        - { path: /opt/donnees/a.dat, content: "0123456789\n" }
+        - { path: /opt/donnees/archives/b.dat, content: "0123456789\n" }
+        - { path: /opt/donnees/archives/c.dat, content: "0123456789\n" }
+    checks:
+      - { type: content, path: /home/eleve/taille.txt, equals: "12\t/opt/donnees" }
+    hints:
+      - { fr: "Sans option, du affiche aussi chaque sous-dossier.", en: "Without option, du also prints every subdirectory." }
+    solution: ["du -s /opt/donnees > taille.txt"]
+
+  # ------------------------------------------------------------------ Niveau pro
+  - slug: remplacer-config
+    category: texte
+    level: pro
+    title: { fr: Modifier une configuration, en: Edit a configuration }
+    statement:
+      fr: Dans le fichier « appli.conf », remplacez le port 8080 par 9090 sans toucher aux autres lignes, à l'aide d'une commande.
+      en: In the file "appli.conf", replace port 8080 with 9090 without touching the other lines, using a command.
+    setup:
+      files:
+        - { path: /home/eleve/appli.conf, content: "nom=boutique\nport=8080\njournal=/var/log/boutique.log\n" }
+    checks:
+      - { type: content, path: /home/eleve/appli.conf, equals: "nom=boutique\nport=9090\njournal=/var/log/boutique.log" }
+    hints:
+      - { fr: "sed peut modifier un fichier sur place avec -i.", en: "sed can edit a file in place with -i." }
+    solution: ["sed -i s/8080/9090/ appli.conf"]
+
+  - slug: nettoyer-cache
+    category: stockage
+    level: pro
+    title: { fr: Nettoyer un cache, en: Clean a cache }
+    statement:
+      fr: Supprimez tous les fichiers en « .tmp » sous /srv/cache, quel que soit le sous-dossier. Les autres fichiers doivent rester.
+      en: Delete every ".tmp" file under /srv/cache, whatever the subdirectory. The other files must stay.
+    setup:
+      files:
+        - { path: /srv/cache, dir: true, owner: eleve }
+        - { path: /srv/cache/a.tmp, owner: eleve }
+        - { path: /srv/cache/index.db, content: "index\n", owner: eleve }
+        - { path: /srv/cache/img, dir: true, owner: eleve }
+        - { path: /srv/cache/img/b.tmp, owner: eleve }
+        - { path: /srv/cache/img/logo.png, content: "png\n", owner: eleve }
+        - { path: /srv/cache/img/vignettes, dir: true, owner: eleve }
+        - { path: /srv/cache/img/vignettes/c.tmp, owner: eleve }
+    checks:
+      - { type: absent, path: /srv/cache/a.tmp, label: a.tmp }
+      - { type: absent, path: /srv/cache/img/b.tmp, label: img/b.tmp }
+      - { type: absent, path: /srv/cache/img/vignettes/c.tmp, label: img/vignettes/c.tmp }
+      - { type: exists, path: /srv/cache/index.db, label: { fr: index.db est toujours là, en: index.db is still there } }
+      - { type: exists, path: /srv/cache/img/logo.png, label: { fr: logo.png est toujours là, en: logo.png is still there } }
+    solution: ['find /srv/cache -name "*.tmp" -delete']
+
+  - slug: verrouiller-compte
+    category: securite
+    level: pro
+    title: { fr: Verrouiller un compte, en: Lock an account }
+    statement:
+      fr: Bob a quitté l'entreprise. Verrouillez son compte (sans le supprimer) et retirez-le du groupe « wheel ».
+      en: Bob has left the company. Lock his account (without deleting it) and remove him from the "wheel" group.
+    setup:
+      groups: [dev]
+      users:
+        - { name: bob, groups: [dev, wheel] }
+    checks:
+      - { type: user, name: bob, locked: true, label: { fr: compte verrouillé, en: account locked } }
+      - { type: user, name: bob, groups: [dev], not_groups: [wheel], label: { fr: "retiré de wheel, toujours dans dev", en: "removed from wheel, still in dev" } }
+    hints:
+      - { fr: "usermod -G remplace toute la liste des groupes supplémentaires.", en: "usermod -G replaces the whole list of supplementary groups." }
+    solution: ["sudo usermod -L bob", "sudo usermod -G dev bob"]
+
+  - slug: liberer-port
+    category: reseau
+    level: pro
+    title: { fr: Libérer un port, en: Free a port }
+    statement:
+      fr: Un service inconnu écoute sur le port TCP 8080. Trouvez lequel et arrêtez-le.
+      en: An unknown service listens on TCP port 8080. Find which one and stop it.
+    setup:
+      services:
+        - { name: appli-web, description: Application web interne, active: true, enabled: true, port: 8080 }
+    checks:
+      - { type: service, name: appli-web, active: false }
+    hints:
+      - { fr: "ss peut afficher le processus de chaque port, avec les droits root.", en: "ss can show the process of each port, with root privileges." }
+    solution: ["sudo ss -tlnp", "sudo systemctl stop appli-web"]
+
+  - slug: adresse-frequente
+    category: texte
+    level: pro
+    title: { fr: Adresse la plus fréquente, en: Most frequent address }
+    statement:
+      fr: Chaque ligne de /var/log/acces.log commence par une adresse IP. Écrivez dans « top.txt » l'adresse qui apparaît le plus souvent (l'adresse seule).
+      en: Each line of /var/log/acces.log starts with an IP address. Write to "top.txt" the address that appears most often (the address alone).
+    setup:
+      files:
+        - path: /var/log/acces.log
+          content: "10.0.0.7 /\n10.0.0.3 /contact\n10.0.0.7 /prix\n10.0.0.9 /\n10.0.0.7 /aide\n10.0.0.3 /\n10.0.0.7 /contact\n10.0.0.5 /\n10.0.0.9 /prix\n10.0.0.7 /\n10.0.0.3 /aide\n10.0.0.5 /contact\n"
+    checks:
+      - { type: content, path: /home/eleve/top.txt, equals: 10.0.0.7 }
+    hints:
+      - { fr: "« uniq -c » compte les lignes identiques qui se suivent : il faut trier avant.", en: "\"uniq -c\" counts identical consecutive lines: sort first." }
+    solution: ['cut -d" " -f1 /var/log/acces.log | sort | uniq -c | sort -rn | head -1 | tr -s " " | cut -d" " -f3 > top.txt']
+
+  # --------------------------------------------------------------- Niveau expert
+  - slug: droits-recursifs
+    category: droits
+    level: expert
+    title: { fr: Remettre des droits en ordre, en: Put permissions back in order }
+    statement:
+      fr: Tout ce qui est sous /srv/site est en 777. Mettez tous les dossiers (y compris /srv/site) en 755 et tous les fichiers en 644.
+      en: Everything under /srv/site is 777. Set every directory (including /srv/site) to 755 and every file to 644.
+    setup:
+      files:
+        - { path: /srv/site, dir: true, owner: eleve, mode: "777" }
+        - { path: /srv/site/index.html, content: "<h1>Site</h1>\n", owner: eleve, mode: "777" }
+        - { path: /srv/site/css, dir: true, owner: eleve, mode: "777" }
+        - { path: /srv/site/css/style.css, content: "body {}\n", owner: eleve, mode: "777" }
+        - { path: /srv/site/css/theme, dir: true, owner: eleve, mode: "777" }
+        - { path: /srv/site/css/theme/noir.css, content: "body {}\n", owner: eleve, mode: "777" }
+    checks:
+      - { type: mode, path: /srv/site, mode: "755", label: /srv/site }
+      - { type: mode, path: /srv/site/css, mode: "755", label: css }
+      - { type: mode, path: /srv/site/css/theme, mode: "755", label: css/theme }
+      - { type: mode, path: /srv/site/index.html, mode: "644", label: index.html }
+      - { type: mode, path: /srv/site/css/style.css, mode: "644", label: css/style.css }
+      - { type: mode, path: /srv/site/css/theme/noir.css, mode: "644", label: css/theme/noir.css }
+    hints:
+      - { fr: "find -type sépare dossiers et fichiers ; xargs passe la liste à chmod.", en: "find -type separates directories and files; xargs passes the list to chmod." }
+    solution: ["find /srv/site -type d | xargs chmod 755", "find /srv/site -type f | xargs chmod 644"]
+
+  - slug: dossier-setgid
+    category: droits
+    level: expert
+    title: { fr: Dossier partagé avec setgid, en: Shared directory with setgid }
+    statement:
+      fr: Préparez /srv/equipe pour le groupe « dev ». Le groupe a tous les droits, les autres aucun, et tout nouveau fichier doit hériter du groupe du dossier.
+      en: Prepare /srv/equipe for the group "dev". The group has all permissions, others none, and any new file must inherit the directory's group.
+    setup:
+      groups: [dev]
+      files:
+        - { path: /srv/equipe, dir: true, mode: "755" }
+    checks:
+      - { type: owner, path: /srv/equipe, group: dev, label: { fr: groupe dev, en: group dev } }
+      - { type: mode, path: /srv/equipe, mode: "2770", label: { fr: droits 2770, en: mode 2770 } }
+    hints:
+      - { fr: "L'héritage du groupe est le bit setgid : g+s, ou le 2 de 2770.", en: "Group inheritance is the setgid bit: g+s, or the 2 in 2770." }
+    solution: ["sudo chgrp dev /srv/equipe", "sudo chmod 2770 /srv/equipe"]
+
+  - slug: villes-uniques
+    category: texte
+    level: expert
+    title: { fr: Retraiter un fichier CSV, en: Process a CSV file }
+    statement:
+      fr: Le fichier « contacts.csv » contient nom;prénom;ville. Écrivez dans « villes.txt » la liste des villes en majuscules, triée, sans doublon.
+      en: The file "contacts.csv" holds name;first name;city. Write to "villes.txt" the list of cities in upper case, sorted, without duplicates.
+    setup:
+      files:
+        - { path: /home/eleve/contacts.csv, content: "martin;lea;lyon\ndurand;paul;nantes\npetit;ines;Lyon\nmoreau;hugo;brest\nroux;emma;nantes\n" }
+    checks:
+      - { type: content, path: /home/eleve/villes.txt, equals: "BREST\nLYON\nNANTES" }
+    solution: ['cut -d";" -f3 contacts.csv | tr a-z A-Z | sort -u > villes.txt']
+
+  - slug: dates-francaises
+    category: texte
+    level: expert
+    title: { fr: Reformater des dates, en: Reformat dates }
+    statement:
+      fr: Le fichier « dates.txt » contient des dates au format AAAA-MM-JJ. Écrivez-les dans « dates-fr.txt » au format JJ/MM/AAAA, dans le même ordre.
+      en: The file "dates.txt" holds dates as YYYY-MM-DD. Write them to "dates-fr.txt" as DD/MM/YYYY, in the same order.
+    setup:
+      files:
+        - { path: /home/eleve/dates.txt, content: "2026-11-13\n2025-01-02\n2024-12-31\n" }
+    checks:
+      - { type: content, path: /home/eleve/dates-fr.txt, equals: "13/11/2026\n02/01/2025\n31/12/2024" }
+    hints:
+      - { fr: "Avec sed -E, les parenthèses capturent et \\1, \\2, \\3 réutilisent.", en: "With sed -E, parentheses capture and \\1, \\2, \\3 reuse." }
+    solution: ['sed -E "s/([0-9]+)-([0-9]+)-([0-9]+)/\3\/\2\/\1/" dates.txt > dates-fr.txt']
+
+  - slug: durcir-ssh
+    category: securite
+    level: expert
+    title: { fr: Durcir la configuration SSH, en: Harden the SSH configuration }
+    statement:
+      fr: Dans /etc/ssh/sshd_config, interdisez la connexion directe de root (PermitRootLogin no). Le fichier ne doit être lisible que par root. Le service sshd doit tourner à la fin.
+      en: In /etc/ssh/sshd_config, forbid direct root login (PermitRootLogin no). The file must be readable by root only. The sshd service must be running at the end.
+    setup:
+      files:
+        - { path: /etc/ssh/sshd_config, content: "Port 22\nPermitRootLogin yes\nPasswordAuthentication yes\n", mode: "644" }
+    checks:
+      - { type: content, path: /etc/ssh/sshd_config, equals: "Port 22\nPermitRootLogin no\nPasswordAuthentication yes", label: { fr: PermitRootLogin no, en: PermitRootLogin no } }
+      - { type: mode, path: /etc/ssh/sshd_config, mode: "600", label: { fr: droits 600, en: mode 600 } }
+      - { type: service, name: sshd, active: true, label: { fr: sshd tourne, en: sshd is running } }
+    solution: ['sudo sed -i "s/^PermitRootLogin yes/PermitRootLogin no/" /etc/ssh/sshd_config', "sudo chmod 600 /etc/ssh/sshd_config", "sudo systemctl restart sshd"]
+
+  - slug: passerelle
+    category: reseau
+    level: expert
+    title: { fr: Passerelle par défaut, en: Default gateway }
+    statement:
+      fr: Écrivez dans « passerelle.txt » l'adresse de la passerelle par défaut de cette machine (l'adresse seule), en l'extrayant de la table de routage.
+      en: Write to "passerelle.txt" the address of this machine's default gateway (the address alone), extracted from the routing table.
+    checks:
+      - { type: content, path: /home/eleve/passerelle.txt, equals: 192.168.1.1 }
+    solution: ['ip route | grep default | cut -d" " -f3 > passerelle.txt']
+
+  - slug: gros-fichiers
+    category: stockage
+    level: expert
+    title: { fr: Trouver les gros fichiers, en: Find the big files }
+    statement:
+      fr: Écrivez dans « gros.txt » le chemin des fichiers de plus de 100 octets situés sous /srv/depot, un par ligne, triés par ordre alphabétique.
+      en: Write to "gros.txt" the path of the files larger than 100 bytes under /srv/depot, one per line, sorted alphabetically.
+    setup:
+      files:
+        - { path: /srv/depot/petit.txt, content: "court\n" }
+        - { path: /srv/depot/images/photo.raw, content: "0123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789\n" }
+        - { path: /srv/depot/images/icone.raw, content: "0123456789\n" }
+        - { path: /srv/depot/video/film.raw, content: "0123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789\n" }
+    checks:
+      - { type: content, path: /home/eleve/gros.txt, equals: "/srv/depot/images/photo.raw\n/srv/depot/video/film.raw" }
+    hints:
+      - { fr: "find -size accepte un suffixe c pour compter en octets.", en: "find -size accepts a c suffix to count in bytes." }
+    solution: ["find /srv/depot -type f -size +100c | sort > gros.txt"]

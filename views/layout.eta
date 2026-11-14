@@ -5,40 +5,58 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="robots" content="noindex">
   <title><%= it.title %> · Trainux</title>
-  <link rel="stylesheet" href="/static/base.css">
-  <link rel="stylesheet" href="/static/site.css">
-  <link rel="icon" href="/static/favicon.svg">
+  <link rel="stylesheet" href="/static/base.css?v=<%= it.v %>">
+  <link rel="stylesheet" href="/static/site.css?v=<%= it.v %>">
+  <link rel="icon" href="/static/favicon.svg?v=<%= it.v %>">
 </head>
 <body>
   <div class="wrapper">
-    <header class="welcome-box"><a href="/">Trainux</a></header>
+    <header class="welcome-box"><a href="/"><img src="/static/logo.png?v=<%= it.v %>" alt="Trainux" width="300" height="60"></a></header>
     <nav class="menu-box">
 <% if (it.session.username) { %>
-      <span class="who"><%= it.t('nav.connected') %> <strong><%= it.session.username %></strong></span>
-      <a href="/quiz"><%= it.t('nav.quiz') %></a>
-      <a href="/profile"><%= it.t('nav.profile') %></a>
-      <a href="/achievements"><%= it.t('nav.achievements') %></a>
-      <a href="/leaderboard"><%= it.t('nav.leaderboard') %></a>
+      <a class="button" href="/quiz"><%= it.t('nav.quiz') %></a>
+      <a class="button" href="/live"><%= it.t('nav.live') %></a>
+      <a class="button" href="/leaderboard"><%= it.t('nav.leaderboard') %></a>
+      <details class="badge">
+        <summary aria-label="<%= it.t('nav.connected') %> <%= it.session.username %>">
+          <strong class="who-name"><%= it.session.username %></strong>
+<% if (it.session.badge) { %>
+          <span class="who-stats"><%= it.t('nav.level', { level: it.session.badge.level }) %> · <%= it.t('nav.rank', { rank: it.session.badge.rank === null ? it.t('nav.unranked') : it.session.badge.rank }) %></span>
+<% } %>
+        </summary>
+        <div class="dropdown">
+          <a class="item" href="/profile"><%= it.t('nav.profile') %></a>
+          <a class="item" href="/achievements"><%= it.t('nav.achievements') %></a>
+          <form method="post" action="/logout">
+            <input type="hidden" name="_csrf" value="<%= it.session.csrf %>">
+            <button type="submit" class="item"><%= it.t('nav.quit') %></button>
+          </form>
+        </div>
+      </details>
 <% } else if (it.session.guest) { %>
-      <span class="who"><%= it.t('nav.guest') %></span>
-      <a href="/quiz"><%= it.t('nav.quiz') %></a>
+      <a class="button" href="/quiz"><%= it.t('nav.quiz') %></a>
+      <a class="button" href="/live"><%= it.t('nav.live') %></a>
+      <span class="lang" title="<%= it.t('nav.language') %>"><a class="button small" href="/lang/fr">FR</a> <a class="button small" href="/lang/en">EN</a></span>
+      <details class="badge">
+        <summary><strong class="who-name"><%= it.t('nav.guest.short') %></strong></summary>
+        <div class="dropdown">
+          <p class="note"><%= it.t('nav.guest') %></p>
+          <form method="post" action="/logout">
+            <input type="hidden" name="_csrf" value="<%= it.session.csrf %>">
+            <button type="submit" class="item"><%= it.t('nav.quit') %></button>
+          </form>
+        </div>
+      </details>
 <% } else { %>
-      <a href="/login"><%= it.t('nav.login') %></a>
-<% } %>
-<% if (!it.session.username) { %>
-      <span class="lang" title="<%= it.t('nav.language') %>"><a href="/lang/fr">FR</a> · <a href="/lang/en">EN</a></span>
-<% } %>
-<% if (it.session.csrf && (it.session.username || it.session.guest)) { %>
-      <form method="post" action="/logout">
-        <input type="hidden" name="_csrf" value="<%= it.session.csrf %>">
-        <button type="submit"><%= it.t('nav.quit') %></button>
-      </form>
+      <a class="button" href="/login"><%= it.t('nav.login') %></a>
+      <span class="lang" title="<%= it.t('nav.language') %>"><a class="button small" href="/lang/fr">FR</a> <a class="button small" href="/lang/en">EN</a></span>
 <% } %>
     </nav>
     <main class="card">
 <%~ it.body %>
     </main>
   </div>
-  <footer><%= it.t('nav.footer') %></footer>
+  <footer><%= it.t('nav.footer') %> · <%= it.t('nav.madewith') %></footer>
+  <script src="/static/life.js?v=<%= it.v %>" defer></script>
 </body>
 </html>

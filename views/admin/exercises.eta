@@ -1,0 +1,54 @@
+<p><a href="/">Console admin</a></p>
+<h1>Exercices</h1>
+<p>Exercices du terminal simulé (Test live). <a href="/exercises/new">Nouvel exercice</a> · <a href="/exercises/import">Import et export</a></p>
+<h2>Nombre d'exercices</h2>
+<table>
+  <thead>
+    <tr><th>Catégorie</th><% for (const level of it.levels) { %><th><%= level.name_fr %></th><% } %><th>Total</th></tr>
+  </thead>
+  <tbody>
+<% for (const row of it.matrix) { %>
+    <tr><td><%= row.name %></td><% for (const cell of row.cells) { %><td><%= cell %></td><% } %><td><%= row.total %></td></tr>
+<% } %>
+  </tbody>
+</table>
+<h2>Liste</h2>
+<form method="get" action="/exercises">
+  <label>Catégorie
+    <select name="category">
+      <option value="">toutes</option>
+<% for (const category of it.categories) { %>
+      <option value="<%= category.id %>"<%= String(category.id) === it.filter.category ? ' selected' : '' %>><%= category.name_fr %></option>
+<% } %>
+    </select>
+  </label>
+  <label>Niveau
+    <select name="level">
+      <option value="">tous</option>
+<% for (const level of it.levels) { %>
+      <option value="<%= level.id %>"<%= String(level.id) === it.filter.level ? ' selected' : '' %>><%= level.name_fr %></option>
+<% } %>
+    </select>
+  </label>
+  <button type="submit">Filtrer</button>
+</form>
+<table>
+  <thead>
+    <tr><th>Identifiant</th><th>Catégorie</th><th>Niveau</th><th>Titre</th><th>Conditions</th><th>État</th></tr>
+  </thead>
+  <tbody>
+<% for (const item of it.items) { %>
+    <tr>
+      <td><a href="/exercises/<%= item.id %>"><%= item.slug %></a></td>
+      <td><%= item.category %></td>
+      <td><%= item.level %></td>
+      <td><%= item.title %></td>
+      <td><%= item.checks %></td>
+      <td><%= item.enabled ? 'actif' : 'désactivé' %></td>
+    </tr>
+<% } %>
+  </tbody>
+</table>
+<% if (it.items.length === 0) { %>
+<p>Aucun exercice.</p>
+<% } %>

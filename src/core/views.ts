@@ -3,7 +3,8 @@
 // Chaque page reçoit, en plus de ses données :
 //   t        fonction de traduction dans la langue du visiteur
 //   locale   « fr » ou « en »
-//   session  ce qu'il faut au bandeau : pseudo, mode invité, jeton CSRF
+//   session  ce qu'il faut au bandeau : pseudo, niveau et rang, mode invité, jeton CSRF
+//   v        empreinte des fichiers statiques, à ajouter à leurs adresses
 
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -13,10 +14,24 @@ import type { Config } from './config.js';
 import { isLocale, loadCatalogs, translator, type Locale, type Translate, type Vars } from './i18n.js';
 import { readCookie } from './security.js';
 import type { Scope } from './sessions.js';
+import { loadStatic } from './static.js';
 
 export type ViewData = Record<string, unknown>;
 
 export const LANG_COOKIE = 'trainux-lang';
+
+/** Ce qu'affiche le cartouche du joueur connecté. */
+export interface Badge {
+  readonly level: number;
+  /** Null si le joueur n'est pas encore classé. */
+  readonly rank: number | null;
+}
+
+export interface ViewOptions {
+  /** Niveau et rang du joueur connecté (site public). */
+  readonly badge?: (request: FastifyRequest) => Badge | null;
+  readonly dir?: string;
+}
 
 export interface Views {
   /** Rend la page dans le gabarit commun et l'envoie. titleKey est une clé de traduction. */
@@ -32,7 +47,8 @@ export function defaultViewsDir(): string {
   return path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../../../views');
 }
 
-export function createViews(config: Config, scope: Scope, dir: string = defaultViewsDir()): Views {
+export function createViews(config: Config, scope: Scope, options: ViewOptions = {}): Views {
+  const dir = options.dir ?? defaultViewsDir();
   const eta = new Eta({
     views: dir,
     autoEscape: true,
@@ -44,6 +60,7 @@ export function createViews(config: Config, scope: Scope, dir: string = defaultV
     en: translator(catalogs, 'en'),
   };
   const layout = scope === 'admin' ? 'admin/layout' : 'layout';
+  const version = loadStatic().version;
 
   // Compte : langue du profil. Visiteur ou invité : cookie posé par le sélecteur de langue.
   // La console admin est en français.
@@ -64,10 +81,13 @@ export function createViews(config: Config, scope: Scope, dir: string = defaultV
       const common = {
         t,
         locale: current,
+        // Empreinte des fichiers statiques, ajoutée à leurs adresses (voir static.ts).
+        v: version,
         session: {
           username: request.user?.username ?? null,
           guest: request.session?.kind === 'guest',
           csrf: request.session?.data.csrf ?? null,
+          badge: request.user !== null && options.badge ? options.badge(request) : null,
         },
       };
       const title = typeof data['titleKey'] === 'string' ? t(data['titleKey']) : (data['title'] ?? 'Trainux');

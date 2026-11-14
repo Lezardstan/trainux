@@ -14,6 +14,13 @@ import { noHintAnswers } from './rules/no-hint-answers.js';
 import { perfectGame } from './rules/perfect-game.js';
 import { pointsTotal } from './rules/points-total.js';
 import { streak } from './rules/streak.js';
+import { commandsRun } from './rules/commands-run.js';
+import { commandLength } from './rules/command-length.js';
+import { pipeCount } from './rules/pipe-count.js';
+import { distinctCommands } from './rules/distinct-commands.js';
+import { dangerAttempts } from './rules/danger-attempts.js';
+import { unavailableCommands } from './rules/unavailable-commands.js';
+import { exercisesSolved } from './rules/exercises-solved.js';
 import type { Rule } from './types.js';
 
 const ALL: readonly Rule[] = [
@@ -27,6 +34,13 @@ const ALL: readonly Rule[] = [
   fastAnswer,
   daysInARow,
   gamesPlayed,
+  commandsRun,
+  commandLength,
+  pipeCount,
+  distinctCommands,
+  dangerAttempts,
+  unavailableCommands,
+  exercisesSolved,
 ];
 
 export const RULES: ReadonlyMap<string, Rule> = new Map(ALL.map((rule) => [rule.name, rule]));

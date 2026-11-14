@@ -29,6 +29,8 @@ function addCounter(db: Db, userId: number, key: string, delta: number): void {
   ).run(userId, key, delta);
 }
 
+const COMMAND_NAME = /^[a-z][a-z0-9_-]{0,30}$/;
+
 /** Met à jour les compteurs communs avant l'évaluation des règles. */
 function track(db: Db, userId: number, event: GameEvent, at: number): void {
   if (event.type === 'answer') {
@@ -37,6 +39,26 @@ function track(db: Db, userId: number, event: GameEvent, at: number): void {
       addCounter(db, userId, 'correct_total', 1);
       if (event.hintsUsed === 0) addCounter(db, userId, 'correct_no_hint', 1);
       setCounter(db, userId, `cat:${event.categoryId}`, 1);
+    }
+    return;
+  }
+  if (event.type === 'command') {
+    addCounter(db, userId, 'commands_total', 1);
+    // Les noms viennent de la table des commandes du simulateur : leur nombre est borné.
+    for (const name of new Set(event.commands)) {
+      if (COMMAND_NAME.test(name) && getCounter(db, userId, `cmd:${name}`) === 0) {
+        setCounter(db, userId, `cmd:${name}`, 1);
+        addCounter(db, userId, 'commands_distinct', 1);
+      }
+    }
+    if (event.dangerous) addCounter(db, userId, 'danger_total', 1);
+    if (event.unavailable) addCounter(db, userId, 'unavailable_total', 1);
+    return;
+  }
+  if (event.type === 'exercise') {
+    if (event.success) {
+      addCounter(db, userId, 'exercises_solved', 1);
+      if (event.hintsUsed === 0) addCounter(db, userId, 'exercises_no_hint', 1);
     }
     return;
   }

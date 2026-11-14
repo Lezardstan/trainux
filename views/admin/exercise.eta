@@ -1,0 +1,67 @@
+<p><a href="/exercises">Exercices</a></p>
+<h1><%= it.title %></h1>
+<% if (it.errors.length > 0) { %>
+<ul role="alert">
+<% for (const error of it.errors) { %>
+  <li><%= error %></li>
+<% } %>
+</ul>
+<% } %>
+<form method="post" action="/exercises/<%= it.id === null ? 'new' : it.id %>" autocomplete="off">
+  <input type="hidden" name="_csrf" value="<%= it.csrf %>">
+  <p><label>Identifiant <input type="text" name="slug" maxlength="40" required pattern="[a-z0-9][a-z0-9+_\-]{0,39}" value="<%= it.form.slug %>"></label>
+  <label>Catégorie
+    <select name="category" required>
+<% for (const category of it.categories) { %>
+      <option value="<%= category.slug %>"<%= category.slug === it.form.category ? ' selected' : '' %>><%= category.name_fr %></option>
+<% } %>
+    </select>
+  </label>
+  <label>Niveau
+    <select name="level" required>
+<% for (const level of it.levels) { %>
+      <option value="<%= level.slug %>"<%= level.slug === it.form.level ? ' selected' : '' %>><%= level.name_fr %></option>
+<% } %>
+    </select>
+  </label>
+  <label><input type="checkbox" name="enabled" value="1"<%= it.form.enabled ? ' checked' : '' %>> Actif</label></p>
+
+  <p><label>Titre (français) <input type="text" name="title_fr" maxlength="80" size="50" required value="<%= it.form.title_fr %>"></label>
+  <label>Titre (anglais ; vide = même texte) <input type="text" name="title_en" maxlength="80" size="50" value="<%= it.form.title_en %>"></label></p>
+  <p><label>Énoncé (français)<br><textarea name="statement_fr" rows="4" cols="80" maxlength="2000" required><%= it.form.statement_fr %></textarea></label></p>
+  <p><label>Énoncé (anglais ; vide = même texte)<br><textarea name="statement_en" rows="4" cols="80" maxlength="2000"><%= it.form.statement_en %></textarea></label></p>
+
+  <h2>État de départ</h2>
+  <p>En YAML. Vide : système de base seul. Clés : <code>cwd</code>, <code>hostname</code>, <code>groups</code>, <code>users</code>, <code>files</code> (<code>path</code> et <code>content</code>, <code>dir: true</code> ou <code>link</code> ; <code>mode</code>, <code>owner</code>, <code>group</code>), <code>services</code>, <code>processes</code>.</p>
+  <p><textarea name="setup" rows="10" cols="100" maxlength="250000" spellcheck="false" class="code"><%= it.form.setup %></textarea></p>
+
+  <h2>Conditions de réussite</h2>
+  <p>Liste YAML ; toutes doivent être vraies. Types : <code>exists</code>, <code>absent</code>, <code>content</code>, <code>mode</code>, <code>owner</code>, <code>link</code>, <code>same_file</code>, <code>user</code>, <code>group</code>, <code>service</code>, <code>process</code>, <code>hostname</code>, <code>cwd</code>, <code>output</code>. Comparaison de texte : <code>equals</code>, <code>contains</code>, <code>not_contains</code> ou <code>matches</code>. <code>label</code> (facultatif) est le texte montré au joueur.</p>
+  <p><textarea name="checks" rows="10" cols="100" maxlength="50000" spellcheck="false" class="code" required><%= it.form.checks %></textarea></p>
+
+  <h2>Solution</h2>
+  <p>Une ligne de commande par ligne. Elle est rejouée dans le simulateur à l'enregistrement : l'exercice est refusé si elle ne remplit pas les conditions, ou si elles sont déjà remplies au départ. Elle n'est jamais montrée au joueur.</p>
+  <p><textarea name="solution" rows="5" cols="100" maxlength="12000" spellcheck="false" class="code" required><%= it.form.solution %></textarea></p>
+
+  <h2>Indices</h2>
+  <table>
+    <thead><tr><th>N°</th><th>Français</th><th>Anglais (vide = même texte)</th></tr></thead>
+    <tbody>
+<% it.form.hints.forEach((hint, index) => { %>
+      <tr>
+        <td><%= index + 1 %></td>
+        <td><input type="text" name="hint_fr_<%= index + 1 %>" maxlength="500" size="50" value="<%= hint.fr %>"></td>
+        <td><input type="text" name="hint_en_<%= index + 1 %>" maxlength="500" size="50" value="<%= hint.en %>"></td>
+      </tr>
+<% }) %>
+    </tbody>
+  </table>
+  <p><button type="submit">Enregistrer</button></p>
+</form>
+<% if (it.id !== null) { %>
+<form method="post" action="/exercises/<%= it.id %>">
+  <input type="hidden" name="_csrf" value="<%= it.csrf %>">
+  <p><button type="submit" name="action" value="delete">Supprimer cet exercice</button></p>
+</form>
+<% } %>
+<p>Modèle complet : fichier <code>data/exercices.yaml</code> du site, ou l'export.</p>

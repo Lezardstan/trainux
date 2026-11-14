@@ -1,0 +1,20 @@
+<p class="status"><%= it.t('live.progress', { n: it.number, total: it.total }) %> · <%= it.t('question.score', { score: it.score }) %></p>
+<h2><%= it.exerciseTitle %></h2>
+<% if (!it.result) { %>
+<p><%= it.t('feedback.none') %></p>
+<% } else if (it.result.success) { %>
+<h1 class="good"><%= it.t('live.feedback.success') %></h1>
+<% } else { %>
+<h1 class="bad"><%= it.t('live.feedback.skipped') %></h1>
+<% } %>
+<% if (it.result) { %>
+<p><%= it.t('feedback.points') %> <strong><%= it.result.points %></strong><%= it.result.hintsUsed > 0 ? ' ' + it.t('feedback.hints', { count: it.result.hintsUsed }) : '' %></p>
+<p><%= it.t('live.feedback.detail', { commands: it.result.commands, seconds: it.seconds }) %></p>
+<% } %>
+<% for (const name of it.unlocked) { %>
+<p role="status"><%= it.t('feedback.unlocked') %> <strong><%= name %></strong></p>
+<% } %>
+<form method="post" action="/live/next">
+  <input type="hidden" name="_csrf" value="<%= it.csrf %>">
+  <button type="submit" autofocus><%= it.t(it.last ? 'feedback.result' : 'live.next') %></button>
+</form>

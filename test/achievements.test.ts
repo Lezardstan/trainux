@@ -72,13 +72,13 @@ function questions(db: Db, n = 3): void {
 // --- Règles et paramètres ---
 
 test('registre : dix règles, toutes décrites', () => {
-  assert.equal(RULES.size, 10);
+  assert.equal(RULES.size, 17);
   for (const [name, rule] of RULES) {
     assert.equal(rule.name, name);
     assert.match(name, /^[a-z_]+$/);
     assert.ok(rule.label.length > 0 && rule.events.length > 0);
   }
-  assert.equal(count(freshDb(), 'achievements'), 17, 'succès de départ');
+  assert.equal(count(freshDb(), 'achievements'), 31, 'succès de départ');
   assert.ok(listAchievements(freshDb()).every((item) => item.valid), 'tous les succès de départ sont valides');
 });
 
@@ -131,12 +131,12 @@ test('réponse rapide : succès caché, masqué tant qu’il n’est pas débloq
   const db = freshDb();
   const id = await player(db);
   const hidden = () => listForPlayer(db, id, 'fr').filter((item) => item.name === '???');
-  assert.equal(hidden().length, 1);
+  assert.equal(hidden().length, 4); // Éclair et les trois succès cachés du Test live
   assert.ok(!JSON.stringify(listForPlayer(db, id, 'fr')).includes('Éclair'));
   assert.deepEqual(processEvent(db, id, answer({ durationMs: 5001 }), T0), ['premier-pas']);
   assert.deepEqual(processEvent(db, id, answer({ durationMs: 3000, correctness: 0.5 }), T0), []);
   assert.deepEqual(processEvent(db, id, answer({ durationMs: 5000 }), T0), ['eclair']);
-  assert.equal(hidden().length, 0);
+  assert.equal(hidden().length, 3);
   const shown = listForPlayer(db, id, 'en').find((item) => item.name === 'Lightning');
   assert.equal(shown?.unlockedAt, T0);
 });
@@ -223,23 +223,23 @@ test('succès invalide refusé', () => {
     const result = saveAchievement(db, { ...base, ...extra }, null);
     assert.ok(!result.ok && expected.test(result.errors.join('\n')), JSON.stringify(extra));
   }
-  assert.equal(count(db, 'achievements'), 17);
+  assert.equal(count(db, 'achievements'), 31);
 });
 
 test('import et export des succès : tout ou rien, mise à jour, aller-retour', () => {
   const db = freshDb();
   const exported = exportAchievements(db);
-  assert.equal(exported.achievements.length, 17);
+  assert.equal(exported.achievements.length, 31);
   const copy = freshDb();
   copy.prepare('DELETE FROM achievements').run();
-  assert.deepEqual(importAchievements(copy, exported.achievements), { ok: true, errors: [], created: 17, updated: 0 });
+  assert.deepEqual(importAchievements(copy, exported.achievements), { ok: true, errors: [], created: 31, updated: 0 });
   assert.deepEqual(exportAchievements(copy), exported);
-  assert.deepEqual(importAchievements(copy, exported.achievements), { ok: true, errors: [], created: 0, updated: 17 });
+  assert.deepEqual(importAchievements(copy, exported.achievements), { ok: true, errors: [], created: 0, updated: 31 });
 
-  const plombier = { slug: 'plombier', name: 'Plombier', description: 'x', rule: 'streak', params: { min: 4 } };
+  const plombier = { slug: 'bricoleur', name: 'Plombier', description: 'x', rule: 'streak', params: { min: 4 } };
   const bad = importAchievements(db, [plombier, { ...plombier, slug: 'autre', rule: 'inconnue' }]);
   assert.equal(bad.ok, false);
-  assert.equal(count(db, 'achievements', "slug = 'plombier'"), 0, 'rien n’est enregistré');
+  assert.equal(count(db, 'achievements', "slug = 'bricoleur'"), 0, 'rien n’est enregistré');
   assert.equal(importAchievements(db, [plombier, plombier]).ok, false, 'identifiant en double');
   for (const list of [undefined, 'x', [], {}]) assert.equal(importAchievements(db, list).ok, false);
 });
@@ -363,7 +363,7 @@ test('site : succès annoncé pendant la partie, listé ensuite, classement à j
   assert.match(achievements, /Débloqués \(3\)/);
   assert.match(achievements, /<strong>Premier pas<\/strong> : Donner une première bonne réponse\./);
   assert.match(achievements, /<strong>Éclair<\/strong>/, 'succès caché affiché une fois débloqué');
-  assert.ok(!achievements.includes('???'));
+  assert.equal(achievements.split('???').length - 1, 3, 'seuls les succès cachés du Test live restent masqués');
 
   const board = (await client.get('/leaderboard')).body;
   assert.match(board, /Votre rang : 1/);
@@ -435,7 +435,7 @@ test('console : succès créé, modifié, supprimé', async () => {
   for (const extra of [{}, { slug: 's2', rule: 'eval' }, { slug: 's2', params: 'min=abc' }, { slug: 's2', params: 'min=1' }, { slug: 's2', params: '' }, { slug: 's2', params: 'min=3, x=1' }, { slug: 'S 2' }, { slug: 's2', name_fr: '' }]) {
     assert.equal((await client.post('/achievements', form(csrf, extra))).statusCode, 400, JSON.stringify(extra));
   }
-  assert.equal(count(db, 'achievements'), 18);
+  assert.equal(count(db, 'achievements'), 32);
 
   const edited = await client.post(`/achievements/${id}`, form(csrf, { slug: 'ignoré', params: 'min=4', hidden: '1', enabled: '' }));
   assert.equal(edited.statusCode, 303);
@@ -444,7 +444,7 @@ test('console : succès créé, modifié, supprimé', async () => {
   assert.equal((await client.post(`/achievements/${id}`, form(csrf, { rule: 'points_total', params: 'level=4' }))).statusCode, 400);
 
   assert.equal((await client.post(`/achievements/${id}`, { _csrf: csrf, action: 'delete' })).statusCode, 303);
-  assert.equal(count(db, 'achievements'), 17);
+  assert.equal(count(db, 'achievements'), 31);
   assert.equal((await client.get(`/achievements/${id}`)).statusCode, 404);
   assert.equal((await client.get('/achievements/abc')).statusCode, 400);
   assert.equal(count(db, 'audit_log', "action LIKE 'achievement_%'"), 4);
@@ -455,15 +455,15 @@ test('console : import et export des succès', async () => {
   const { db, app, client, csrf } = await console_();
   const exported = await client.get('/achievements/export');
   assert.equal(exported.headers['content-disposition'], 'attachment; filename="trainux-succes.json"');
-  assert.equal((JSON.parse(exported.body) as { achievements: unknown[] }).achievements.length, 17);
+  assert.equal((JSON.parse(exported.body) as { achievements: unknown[] }).achievements.length, 31);
 
-  const yaml = 'achievements:\n  - slug: plombier\n    name: { fr: Plombier, en: Plumber }\n    description: Cinq de suite.\n    rule: streak\n    params: { min: 5 }\n';
+  const yaml = 'achievements:\n  - slug: bricoleur\n    name: { fr: Plombier, en: Plumber }\n    description: Cinq de suite.\n    rule: streak\n    params: { min: 5 }\n';
   const file = (content: string) => ({ field: 'file', filename: 'succes.yaml', content });
   const ok = await client.upload('/achievements/import', { _csrf: csrf }, file(yaml));
   assert.equal(ok.statusCode, 200);
   assert.match(ok.body, /Import terminé : 1 créé\(s\), 0 mis à jour/);
   assert.equal((await client.upload('/achievements/import', { _csrf: csrf }, file(exported.body))).statusCode, 200);
-  assert.equal(count(db, 'achievements'), 18);
+  assert.equal(count(db, 'achievements'), 32);
 
   for (const content of ['achievements: []', 'questions: []', 'a: [', yaml.replace('streak', '<script>alert(1)</script>'), `${yaml}---\n${yaml}`]) {
     const res = await client.upload('/achievements/import', { _csrf: csrf }, file(content));
@@ -471,7 +471,7 @@ test('console : import et export des succès', async () => {
     assert.ok(!res.body.includes('<script>alert'));
   }
   assert.equal((await client.upload('/achievements/import', {}, file(yaml))).statusCode, 403, 'sans jeton');
-  assert.equal(count(db, 'achievements'), 18);
+  assert.equal(count(db, 'achievements'), 32);
   await app.close();
 });
 
@@ -485,7 +485,7 @@ test('console : succès réservés à l’admin ; fiche d’un compte avec sa pr
   for (const url of ['/achievements', '/achievements/1', '/achievements/import']) {
     assert.equal((await visitor.post(url, form(token, { action: 'delete' }))).statusCode, 403, url);
   }
-  assert.equal(count(db, 'achievements'), 17);
+  assert.equal(count(db, 'achievements'), 31);
 
   const alice = await player(db, 'alice', 120, 2);
   processEvent(db, alice, answer(), T0);
