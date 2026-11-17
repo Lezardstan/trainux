@@ -14,25 +14,5 @@
 <% if (it.guest) { %>
 <p class="note"><%= it.t('quiz.guest') %></p>
 <% } %>
-<h2><%= it.t('quiz.new') %></h2>
-<form method="post" action="/live">
-  <input type="hidden" name="_csrf" value="<%= it.csrf %>">
-  <p><label><%= it.t('quiz.level') %>
-    <select name="level" required>
-<% for (const level of it.levels) { %>
-      <option value="<%= level.id %>"><%= level.name %> (<%= it.t('live.level.detail', { multiplier: level.multiplier, hints: level.max_hints }) %>)</option>
-<% } %>
-    </select>
-  </label></p>
-  <fieldset class="toggles">
-    <legend><%= it.t('quiz.categories') %></legend>
-<% for (const category of it.categories) { %>
-    <label class="toggle"><input type="checkbox" name="category" value="<%= category.id %>" checked><span><%= category.name %></span></label>
-<% } %>
-  </fieldset>
-  <p><label><%= it.t('live.count', { min: it.settings.live_exercises_min, max: it.settings.live_exercises_max }) %>
-    <input type="number" name="count" required min="<%= it.settings.live_exercises_min %>" max="<%= it.settings.live_exercises_max %>" value="<%= it.settings.live_exercises_default %>"></label></p>
-  <p><label><input type="checkbox" name="random" value="1" checked> <%= it.t('quiz.random') %></label></p>
-  <p><button type="submit"><%= it.t('quiz.start') %></button></p>
-</form>
+<%~ include('./setup-form', { ...it, mode: 'live' }) %>
 </div>

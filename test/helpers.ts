@@ -26,6 +26,12 @@ export function freshDb(): Db {
   return db;
 }
 
+/** Ouvre tous les niveaux aux comptes (seuils de points à 0), pour les tests qui ne portent pas sur le verrouillage. */
+export function openAllLevels(db: Db): Db {
+  db.prepare('UPDATE levels SET unlock_points = 0').run();
+  return db;
+}
+
 export const USER_PASSWORD = 'correct horse battery';
 export const ADMIN_PASSWORD = 'Adm1n-Tr@inux-2026!';
 

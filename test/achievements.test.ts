@@ -360,8 +360,16 @@ test('site : succès annoncé pendant la partie, listé ensuite, classement à j
 
   const achievements = (await client.get('/achievements')).body;
   // Premier pas, Touche-à-tout (une seule catégorie a des questions) et Éclair (réponse immédiate).
-  assert.match(achievements, /Débloqués \(3\)/);
-  assert.match(achievements, /<strong>Premier pas<\/strong> : Donner une première bonne réponse\./);
+  assert.match(achievements, /3 débloqués sur 31/);
+  assert.match(achievements, /<h1 class="mono">sudo -l<\/h1>/);
+  assert.match(achievements, /« Un échec est un succès si on en retient quelque chose\. » <span class="quote-author">— Malcolm Forbes<\/span>/);
+  assert.match(achievements, /<li class="achievement unlocked">\s*<strong>Premier pas<\/strong>\s*<span>Donner une première bonne réponse\.<\/span>\s*<span class="when">Débloqué le /);
+  // Une seule grille : obtenus d'abord, puis les autres, grisés, sans séparation.
+  const states = [...achievements.matchAll(/<li class="achievement (\w+)">/g)].map((m) => m[1]);
+  assert.equal(states.length, 31);
+  assert.deepEqual(states.slice(0, 3), ['unlocked', 'unlocked', 'unlocked']);
+  assert.ok(states.slice(3).every((state) => state === 'locked'));
+  assert.equal((achievements.match(/<h2/g) ?? []).length, 0);
   assert.match(achievements, /<strong>Éclair<\/strong>/, 'succès caché affiché une fois débloqué');
   assert.equal(achievements.split('???').length - 1, 3, 'seuls les succès cachés du Test live restent masqués');
 
@@ -369,7 +377,7 @@ test('site : succès annoncé pendant la partie, listé ensuite, classement à j
   assert.match(board, /Votre rang : 1/);
   assert.match(board, /alice \(vous\)/);
   assert.ok(board.includes('&lt;b&gt;bob&lt;/b&gt;') && !board.includes('<b>bob</b>'));
-  assert.match((await client.get('/profile')).body, /Points : <strong>21<\/strong>/);
+  assert.match((await client.get('/profile')).body, /<span class="tile-label">Points<\/span><strong class="tile-value">21<\/strong>/);
   await app.close();
 });
 

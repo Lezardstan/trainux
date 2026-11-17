@@ -5,6 +5,7 @@
 // Pour un compte, chaque réponse est aussi écrite en base (historique, points, niveau).
 // Pour un invité, rien n'est écrit en base.
 
+import { isLevelOpen } from './levels.js';
 import { randomInt } from 'node:crypto';
 import { processEvent } from './achievements/engine.js';
 import { now, type Db } from './db.js';
@@ -185,6 +186,8 @@ export function startGame(db: Db, settings: Settings, options: QuizOptions, user
     | undefined;
   // Les erreurs sont des clés de traduction (locales/*.json).
   if (level === undefined) return { ok: false, error: 'quiz.error.level' };
+  // Niveau verrouillé (points insuffisants, ou réservé aux comptes) : refusé quoi qu'envoie la page.
+  if (!isLevelOpen(db, options.levelId, userId)) return { ok: false, error: 'quiz.error.locked' };
   if (options.categoryIds.length === 0) return { ok: false, error: 'quiz.error.category' };
   if (
     !Number.isInteger(options.count) ||

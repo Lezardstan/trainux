@@ -3,7 +3,7 @@
 <ul role="alert"><% for (const error of it.errors) { %><li><%= error %></li><% } %></ul>
 <% } %>
 <table>
-  <thead><tr><th>Rang</th><th>Identifiant</th><th>Français</th><th>Anglais</th><th>Multiplicateur</th><th>Indices max</th><th>Secondes par question</th><th>Questions</th></tr></thead>
+  <thead><tr><th>Rang</th><th>Identifiant</th><th>Français</th><th>Anglais</th><th>Multiplicateur</th><th>Indices max</th><th>Secondes par question</th><th>Couleur</th><th>Points pour débloquer</th><th>Questions</th></tr></thead>
   <tbody>
 <% for (const level of it.levels) { %>
     <tr>
@@ -14,6 +14,8 @@
       <td><%= level.multiplier %></td>
       <td><%= level.max_hints %></td>
       <td><%= level.seconds_per_question %></td>
+      <td><code><%= level.color %></code></td>
+      <td><%= level.unlock_points %></td>
       <td><%= level.questions %></td>
     </tr>
 <% } %>
@@ -29,5 +31,7 @@
   <p><label>Multiplicateur de points <input type="text" name="multiplier" required size="5"></label></p>
   <p><label>Indices max (0 à 5) <input type="text" name="max_hints" required size="5"></label></p>
   <p><label>Secondes par question <input type="text" name="seconds" required size="5"></label></p>
+  <p><label>Couleur du bouton <input type="color" name="color" value="#8c0000"></label></p>
+  <p><label>Points pour débloquer (0 = toujours ouvert) <input type="text" name="unlock_points" value="0" size="8"></label></p>
   <p><button type="submit">Créer</button></p>
 </form>

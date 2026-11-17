@@ -19,6 +19,9 @@ for dir in node_modules views public locales migrations data examples; do
   cp -a "$SRC/$dir" "$APP/$dir"
 done
 install -m 0644 "$SRC/package.json" "$SRC/package-lock.json" "$APP/"
+# Bibliothèque d'images (sharp) : seule la version Linux glibc x86_64 sert sur Rocky Linux.
+# Les variantes musl (Alpine) et WebAssembly, installées par npm comme options, sont retirées.
+rm -rf "$APP"/node_modules/@img/sharp-*musl* "$APP/node_modules/@img/sharp-wasm32"
 # Dossiers vides laissés par le retrait des outils de développement.
 find "$APP/node_modules" -type d -empty -delete
 # Rien d'inscriptible par le service dans le code.

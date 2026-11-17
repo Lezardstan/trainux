@@ -418,6 +418,9 @@ export function registerContentRoutes(app: FastifyInstance, db: Db, views: Views
     multiplier: numberField(body, 'multiplier'),
     maxHints: numberField(body, 'max_hints'),
     seconds: numberField(body, 'seconds'),
+    // Champs ajoutés en 0.2.0 : absents, le niveau garde ses valeurs par défaut.
+    color: field(body, 'color') === '' ? undefined : field(body, 'color'),
+    unlockPoints: field(body, 'unlock_points') === '' ? undefined : numberField(body, 'unlock_points'),
   });
 
   app.get('/levels', (request, reply) => views.send(reply, 'admin/levels', levelsPage(request, [])));

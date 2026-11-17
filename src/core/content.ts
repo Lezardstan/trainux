@@ -801,6 +801,10 @@ export interface LevelRow {
   readonly multiplier: number;
   readonly max_hints: number;
   readonly seconds_per_question: number;
+  /** Couleur du bouton du niveau sur la page de réglages (#RRGGBB). */
+  readonly color: string;
+  /** Points qu'un compte doit avoir pour choisir ce niveau (0 = toujours ouvert). */
+  readonly unlock_points: number;
   readonly questions: number;
 }
 
@@ -873,6 +877,16 @@ export interface LevelFormInput {
   multiplier: unknown;
   maxHints: unknown;
   seconds: unknown;
+  color?: unknown;
+  unlockPoints?: unknown;
+}
+
+const COLOR = /^#[0-9A-Fa-f]{6}$/;
+
+function readColor(value: unknown, errors: Errors): string | null {
+  if (typeof value === 'string' && COLOR.test(value.trim())) return value.trim().toUpperCase();
+  errors.push('couleur : attendu #RRGGBB (ex. #FD5D5D)');
+  return null;
 }
 
 export function saveLevel(db: Db, input: LevelFormInput, id: number | null): EditResult {
@@ -883,18 +897,29 @@ export function saveLevel(db: Db, input: LevelFormInput, id: number | null): Edi
   const multiplier = readNumber(input.multiplier, 'multiplicateur', errors, LEVEL_RULES.multiplier);
   const maxHints = readNumber(input.maxHints, 'indices max', errors, LEVEL_RULES.maxHints);
   const seconds = readNumber(input.seconds, 'temps par question', errors, LEVEL_RULES.seconds);
+  const current =
+    id === null
+      ? undefined
+      : (db.prepare('SELECT color, unlock_points FROM levels WHERE id = ?').get(id) as
+          | { color: string; unlock_points: number }
+          | undefined);
+  const color = input.color === undefined ? (current?.color ?? '#8C0000') : readColor(input.color, errors);
+  const unlock =
+    input.unlockPoints === undefined
+      ? (current?.unlock_points ?? 0)
+      : readNumber(input.unlockPoints, 'points pour débloquer', errors, { integer: true, min: 0, max: 1_000_000_000 });
   if (errors.length > 0 || name === null) return { ok: false, errors };
   try {
     if (id === null) {
       db.prepare(
-        `INSERT INTO levels (slug, name_fr, name_en, rank, multiplier, max_hints, seconds_per_question)
-         VALUES (?, ?, ?, ?, ?, ?, ?)`,
-      ).run(slug, name.fr, name.en, rank, multiplier, maxHints, seconds);
+        `INSERT INTO levels (slug, name_fr, name_en, rank, multiplier, max_hints, seconds_per_question, color, unlock_points)
+         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+      ).run(slug, name.fr, name.en, rank, multiplier, maxHints, seconds, color, unlock);
     } else {
       db.prepare(
         `UPDATE levels SET name_fr = ?, name_en = ?, rank = ?, multiplier = ?, max_hints = ?,
-                           seconds_per_question = ? WHERE id = ?`,
-      ).run(name.fr, name.en, rank, multiplier, maxHints, seconds, id);
+                           seconds_per_question = ?, color = ?, unlock_points = ? WHERE id = ?`,
+      ).run(name.fr, name.en, rank, multiplier, maxHints, seconds, color, unlock, id);
     }
     return { ok: true };
   } catch (err) {

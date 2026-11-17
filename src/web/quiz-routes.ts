@@ -3,7 +3,8 @@
 
 import type { FastifyInstance, FastifyReply, FastifyRequest } from 'fastify';
 import { achievementNames } from '../core/achievements/engine.js';
-import { listCategories, listLevels } from '../core/content.js';
+import { listCategories } from '../core/content.js';
+import { setupChoices } from './setup-data.js';
 import type { Db } from '../core/db.js';
 import {
   abandonGame,
@@ -80,7 +81,13 @@ export function registerQuizRoutes(app: FastifyInstance, db: Db, views: Views): 
       titleKey: 'quiz.title',
       csrf: csrf(request),
       error,
-      levels: listLevels(db).map((level) => ({ ...level, name: english ? level.name_en : level.name_fr })),
+      ...setupChoices(db, request.user?.id ?? null, english, {
+        min: settings.quiz_questions_min,
+        max: settings.quiz_questions_max,
+        value: settings.quiz_questions_default,
+      }),
+      timerMode: settings.quiz_timer_mode,
+      levelsCss: true,
       categories: listCategories(db).map((category) => ({
         ...category,
         name: english ? category.name_en : category.name_fr,

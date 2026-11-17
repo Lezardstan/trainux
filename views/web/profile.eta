@@ -1,31 +1,67 @@
-<h1><%= it.t('profile.heading', { name: it.username }) %></h1>
-<ul>
-  <li><%= it.t('profile.level') %> <strong><%= it.profile.level %></strong> <%= it.t('profile.level.next', { points: it.profile.nextLevelAt }) %></li>
-  <li><%= it.t('profile.points') %> <strong><%= it.profile.points %></strong></li>
-  <li><%= it.t('profile.rank', { rank: it.profile.rank === null ? it.t('profile.unranked') : it.profile.rank }) %></li>
-  <li><%= it.t('profile.streak', { streak: it.profile.bestStreak }) %></li>
-  <li><%= it.t('profile.totals', { games: it.profile.games, answers: it.profile.answers, correct: it.profile.correct, partial: it.profile.partial }) %></li>
-</ul>
-<p><a href="/password"><%= it.t('profile.password') %></a></p>
-<h2><%= it.t('profile.language') %></h2>
-<form method="post" action="/profile/prefs">
-  <input type="hidden" name="_csrf" value="<%= it.csrf %>">
-  <select name="locale">
-    <option value="fr"<%= it.locale === 'fr' ? ' selected' : '' %>>Français</option>
-    <option value="en"<%= it.locale === 'en' ? ' selected' : '' %>>English</option>
-  </select>
-  <button type="submit"><%= it.t('profile.save') %></button>
-</form>
-<h2><%= it.t('profile.recent') %></h2>
+<div class="page-title">
+  <%~ include('./avatar', { userId: it.userId, version: it.avatar, name: it.username, size: 56 }) %>
+  <h1 class="mono"><%= it.t('profile.home', { name: it.username }) %></h1>
+</div>
+
+<div class="tiles tiles-4">
+  <div class="tile"><span class="tile-label"><%= it.t('profile.stat.level') %></span><strong class="tile-value"><%= it.profile.level %></strong><span class="tile-note"><%= it.t('profile.stat.next', { points: it.profile.nextLevelAt }) %></span></div>
+  <div class="tile"><span class="tile-label"><%= it.t('profile.stat.points') %></span><strong class="tile-value"><%= it.profile.points %></strong></div>
+  <div class="tile"><span class="tile-label"><%= it.t('profile.stat.rank') %></span><strong class="tile-value"><%= it.profile.rank === null ? '—' : it.profile.rank %></strong><% if (it.profile.rank === null) { %><span class="tile-note"><%= it.t('profile.unranked') %></span><% } %></div>
+  <div class="tile"><span class="tile-label"><%= it.t('profile.stat.streak') %></span><strong class="tile-value"><%= it.profile.bestStreak %></strong><span class="tile-note"><%= it.t('profile.stat.streak.note') %></span></div>
+  <div class="tile"><span class="tile-label"><%= it.t('profile.stat.games') %></span><strong class="tile-value"><%= it.profile.games %></strong></div>
+  <div class="tile"><span class="tile-label"><%= it.t('profile.stat.answers') %></span><strong class="tile-value"><%= it.profile.answers %></strong></div>
+  <div class="tile"><span class="tile-label"><%= it.t('profile.stat.correct') %></span><strong class="tile-value"><%= it.profile.correct %></strong></div>
+  <div class="tile"><span class="tile-label"><%= it.t('profile.stat.partial') %></span><strong class="tile-value"><%= it.profile.partial %></strong></div>
+</div>
+
+<h2 class="mono"><%= it.t('profile.etc') %></h2>
+<% if (it.avatarError) { %>
+<p role="alert"><%= it.t(it.avatarError) %></p>
+<% } %>
+<div class="tiles tiles-3">
+  <form method="post" action="/profile/prefs" class="tile">
+    <input type="hidden" name="_csrf" value="<%= it.csrf %>">
+    <label for="profile-locale" class="tile-title mono"><%= it.t('profile.locale.file') %></label>
+    <select name="locale" id="profile-locale" title="<%= it.t('profile.language') %>">
+      <option value="fr"<%= it.locale === 'fr' ? ' selected' : '' %>>Français</option>
+      <option value="en"<%= it.locale === 'en' ? ' selected' : '' %>>English</option>
+    </select>
+    <button type="submit" class="small"><%= it.t('profile.save') %></button>
+  </form>
+  <div class="tile">
+    <span class="tile-title mono"><%= it.t('profile.shadow') %></span>
+    <div class="tile-center"><a class="button small" href="/password"><%= it.t('profile.password') %></a></div>
+  </div>
+  <div class="tile">
+    <span class="tile-title mono"><%= it.t('profile.face') %></span>
+    <form method="post" action="/profile/avatar" enctype="multipart/form-data" class="photo-form">
+      <input type="hidden" name="_csrf" value="<%= it.csrf %>">
+      <div class="photo-row">
+        <%~ include('./avatar', { userId: it.userId, version: it.avatar, name: it.username, size: 44 }) %>
+        <label class="photo-pick"><span class="visually-hidden"><%= it.t('profile.photo.choose') %></span><input type="file" name="photo" accept="image/png, image/jpeg" required><span class="note"><%= it.t('profile.photo.help') %></span></label>
+      </div>
+      <div class="photo-actions">
+        <button type="submit" class="small"><%= it.t('profile.save') %></button>
+<% if (it.avatar !== null) { %>
+        <button type="submit" class="small secondary" formaction="/profile/avatar/delete" formenctype="application/x-www-form-urlencoded" formnovalidate><%= it.t('profile.photo.remove') %></button>
+<% } %>
+      </div>
+    </form>
+  </div>
+</div>
+
+<h2 class="mono"><%= it.t('profile.log') %></h2>
 <% if (it.recent.length === 0) { %>
 <p><%= it.t('profile.none') %></p>
 <% } else { %>
-<table>
-  <thead><tr><th><%= it.t('profile.col.start') %></th><th><%= it.t('profile.col.score') %></th><th><%= it.t('profile.col.answers') %></th><th><%= it.t('profile.col.correct') %></th><th><%= it.t('profile.col.partial') %></th><th><%= it.t('profile.col.state') %></th></tr></thead>
-  <tbody>
+<div class="tiles tiles-5">
 <% for (const game of it.recent) { %>
-    <tr><td><%= game.startedText %></td><td><%= game.score %></td><td><%= game.answers %></td><td><%= game.correct %></td><td><%= game.partial %></td><td><%= it.t(game.finished ? 'profile.finished' : 'profile.running') %></td></tr>
+  <div class="tile">
+    <span class="tile-label"><%= game.startedText %></span>
+    <strong class="tile-value small"><%= it.t('profile.game.score', { score: game.score }) %></strong>
+    <span class="tile-text"><%= it.t('profile.game.detail', { answers: game.answers, correct: game.correct, partial: game.partial }) %></span>
+    <span class="tile-note"><%= it.t(game.finished ? 'profile.finished' : 'profile.running') %></span>
+  </div>
 <% } %>
-  </tbody>
-</table>
+</div>
 <% } %>

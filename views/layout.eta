@@ -7,6 +7,9 @@
   <title><%= it.title %> · Trainux</title>
   <link rel="stylesheet" href="/static/base.css?v=<%= it.v %>">
   <link rel="stylesheet" href="/static/site.css?v=<%= it.v %>">
+<% if (it.levelsCss) { %>
+  <link rel="stylesheet" href="/levels.css">
+<% } %>
   <link rel="icon" href="/static/favicon.svg?v=<%= it.v %>">
 </head>
 <body<%~ it.bare ? ' class="bare"' : '' %>>
@@ -21,13 +24,19 @@
       <a class="button<%= it.section === 'quiz' ? ' current' : '' %>" href="/quiz"<%~ it.section === 'quiz' ? ' aria-current="page"' : '' %>><%= it.t('nav.quiz') %></a>
       <a class="button<%= it.section === 'live' ? ' current' : '' %>" href="/live"<%~ it.section === 'live' ? ' aria-current="page"' : '' %>><%= it.t('nav.live') %></a>
 <% } %>
+<% if (it.quote) { %>
+      <p class="quote"><%= it.t(it.quote.text) %> <span class="quote-author">— <%= it.t(it.quote.author) %></span></p>
+<% } %>
 <% if (it.session.username) { %>
       <details class="badge">
         <summary aria-label="<%= it.t('nav.connected') %> <%= it.session.username %>">
-          <strong class="who-name"><%= it.session.username %></strong>
+          <span class="who">
+            <strong class="who-name"><%= it.session.username %></strong>
 <% if (it.session.badge) { %>
-          <span class="who-stats"><%= it.t('nav.level', { level: it.session.badge.level }) %> · <%= it.t('nav.rank', { rank: it.session.badge.rank === null ? it.t('nav.unranked') : it.session.badge.rank }) %></span>
+            <span class="who-stats"><%= it.t('nav.level', { level: it.session.badge.level }) %> · <%= it.t('nav.rank', { rank: it.session.badge.rank === null ? it.t('nav.unranked') : it.session.badge.rank }) %></span>
 <% } %>
+          </span>
+          <%~ include('./web/avatar', { userId: it.session.userId, version: it.session.badge ? it.session.badge.avatar : null, name: it.session.username, size: 36 }) %>
         </summary>
         <div class="dropdown">
           <a class="item" href="/"><%= it.t('nav.home') %></a>
@@ -43,7 +52,10 @@
 <% } else { %>
       <span class="lang" title="<%= it.t('nav.language') %>"><a class="button small" href="/lang/fr">FR</a> <a class="button small" href="/lang/en">EN</a></span>
       <details class="badge">
-        <summary><strong class="who-name"><%= it.t('nav.guest.short') %></strong></summary>
+        <summary>
+          <span class="who"><strong class="who-name"><%= it.t('nav.guest.short') %></strong></span>
+          <%~ include('./web/avatar', { version: null, name: it.t('nav.guest.short'), size: 36 }) %>
+        </summary>
         <div class="dropdown">
           <p class="note"><%= it.t('nav.guest') %></p>
           <a class="item" href="/"><%= it.t('nav.home') %></a>
@@ -57,7 +69,7 @@
     </nav>
 <% } %>
 <% } %>
-    <main class="card<%= it.bare ? ' narrow' : '' %>">
+    <main class="<%= it.plainMain ? 'plain' : 'card' %><%= it.bare ? ' narrow' : '' %>">
 <%~ it.body %>
     </main>
   </div>

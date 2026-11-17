@@ -10,7 +10,7 @@ import { importExercises, starterFile } from '../src/core/exercises.js';
 import type { Db } from '../src/core/db.js';
 import { loadCatalogs, translator } from '../src/core/i18n.js';
 import { buildWebApp } from '../src/web/app.js';
-import { addUser, ADMIN_PASSWORD, Client, extractCsrf, freshDb, LAN_IP, ORIGIN, testConfig, USER_PASSWORD } from './helpers.js';
+import { addUser, ADMIN_PASSWORD, Client, extractCsrf, freshDb, LAN_IP, ORIGIN, testConfig, USER_PASSWORD, openAllLevels } from './helpers.js';
 
 const config = testConfig();
 const ROOT = path.resolve(import.meta.dirname, '../..');
@@ -76,7 +76,7 @@ test('traduction : variables, clé absente, repli sur le français', () => {
   assert.equal(en('question.progress', { n: 2, total: 5 }), 'Question 2 of 5');
   assert.equal(fr('question.progress', { n: 2 }), 'Question 2 sur {total}', 'variable manquante laissée visible');
   assert.equal(en('cle.absente'), 'cle.absente');
-  assert.equal(fr('profile.heading', { name: '<b>x</b>' }), 'Profil de <b>x</b>', 'texte brut : l’échappement est fait par le gabarit');
+  assert.equal(fr('profile.home', { name: '<b>x</b>' }), '/home/<b>x</b>', 'texte brut : l’échappement est fait par le gabarit');
   const partial = { fr: catalogs.fr, en: new Map([['nav.home', 'Home']]) };
   assert.equal(translator(partial, 'en')('nav.quiz'), 'Quizz');
 });
@@ -88,9 +88,10 @@ test('visiteur : sélecteur de langue par cookie', async () => {
   const client = new Client(app);
   const french = (await client.get('/login')).body;
   assert.match(french, /<html lang="fr">/);
-  assert.match(french, /<button type="submit" class="wide">Connexion<\/button>/);
+  assert.match(french, /<button type="submit" class="wide mono">login<\/button>/);
+  assert.match(french, /# progression non enregistrée/);
   // Choix de la langue dans la boîte de connexion, langue en cours marquée.
-  assert.match(french, /<a class="button small current" href="\/lang\/fr">FR<\/a> <a class="button small" href="\/lang\/en">EN<\/a>/);
+  assert.match(french, /<a class="button small current" href="\/lang\/fr">LANG=fr<\/a> <a class="button small" href="\/lang\/en">LANG=en<\/a>/);
 
   const switched = await app.inject({ method: 'GET', url: '/lang/en', headers: { referer: `${ORIGIN}/login` } });
   assert.equal(switched.statusCode, 303);
@@ -100,10 +101,10 @@ test('visiteur : sélecteur de langue par cookie', async () => {
 
   const english = await app.inject({ method: 'GET', url: '/login', headers: { cookie: 'trainux-lang=en' } });
   assert.match(english.body, /<html lang="en">/);
-  assert.match(english.body, /<h1>Sign in<\/h1>/);
-  assert.match(english.body, /Guest login/);
-  assert.match(english.body, /<a class="button small" href="\/lang\/fr">FR<\/a> <a class="button small current" href="\/lang\/en">EN<\/a>/);
-  assert.ok(!english.body.includes('Connexion'));
+  assert.match(english.body, /<h1>Trainux 0\.2\.0 \(tty1\)<\/h1>/);
+  assert.match(english.body, /# progress is not saved/);
+  assert.match(english.body, /<a class="button small" href="\/lang\/fr">LANG=fr<\/a> <a class="button small current" href="\/lang\/en">LANG=en<\/a>/);
+  assert.ok(!english.body.includes('progression'));
 
   for (const value of ['de', 'EN', '<script>', '../x', '']) {
     const res = await app.inject({ method: 'GET', url: '/login', headers: { cookie: `trainux-lang=${value}` } });
@@ -156,18 +157,19 @@ test('visiteur en anglais : messages d’erreur et mode invité traduits', async
   const home = (await client.get('/')).body;
   assert.match(home, /Guest mode: progress is not saved\./);
   // Accueil : deux gros boutons, et pas de boutons de mode dans le bandeau hors d'une partie.
-  assert.match(home, /<a class="mode" href="\/quiz">.*Quiz<\/a>/);
-  assert.match(home, /<a class="mode" href="\/live">.*Shell<\/a>/);
+  assert.match(home, /<a class="mode-box mode-quizz" href="\/quiz"><strong>\.\/trainux\/quizz<\/strong><\/a>/);
+  assert.match(home, /<a class="mode-box mode-shell" href="\/live"><strong>\.\/trainux\/shell<\/strong><\/a>/);
+  assert.match(home, /<p class="quote">“I hear and I forget\. I see and I remember\. I do and I understand\.” <span class="quote-author">— Confucius<\/span><\/p>/);
   assert.ok(!/<a class="button[^"]*" href="\/quiz">/.test(home));
   const token = extractCsrf((await client.get('/quiz')).body);
-  const empty = await client.post('/quiz', { _csrf: token, level: '5', category: '1', count: '3' });
+  const empty = await client.post('/quiz', { _csrf: token, level: '3', category: '1', count: '3' });
   assert.match(empty.body, /No question for this level and these categories\./);
   const bounds = await client.post('/quiz', { _csrf: token, level: '1', category: '1', count: '99' });
   assert.match(bounds.body, /Number of questions: between 1 and 50\./);
 
   await client.post('/quiz', { _csrf: token, level: '1', category: '1', count: '1' });
   const page = (await client.get('/quiz/play')).body;
-  assert.match(page, /Question 1 of 1 · Level High school · Score 0 · Streak 0/);
+  assert.match(page, /Question 1 of 1 · Level cat premiers_pas\.txt · Score 0 · Streak 0/);
   assert.match(page, /Question in English\?/);
   const q = /name="q" value="([0-9]+)"/.exec(page)?.[1] as string;
   await client.post('/quiz/answer', { _csrf: token, q, answer: 'x' });
@@ -191,7 +193,7 @@ test('compte : langue du profil, prioritaire sur le cookie', async () => {
   await client.login('alice', USER_PASSWORD);
   const home = (await client.get('/')).body;
   assert.match(home, /aria-label="Connecté : alice"/);
-  assert.match(home, /<strong class="who-name">alice<\/strong>\s*<span class="who-stats">Niveau 1 · Rang non classé<\/span>/);
+  assert.match(home, /<strong class="who-name">alice<\/strong>\s*<span class="who-stats">Niveau 1 · Rang non classé<\/span>\s*<\/span>\s*<span class="avatar avatar-36" aria-hidden="true">A<\/span>/);
   assert.ok(!home.includes('/lang/en'), 'pas de sélecteur pour un compte : la langue est dans le profil');
 
   const csrf = extractCsrf(home);
@@ -201,9 +203,10 @@ test('compte : langue du profil, prioritaire sur le cookie', async () => {
   assert.match(english, /<html lang="en">/);
   assert.match(english, /aria-label="Signed in: alice"/);
   assert.match(english, /<span class="who-stats">Level 1 · Rank unranked<\/span>/);
-  assert.match(english, /<h1>Profile of alice<\/h1>/);
-  assert.match(english, /Games: 0 · Answers: 0 · Right: 0 · Partial: 0/);
-  for (const [url, expected] of [['/achievements', /To unlock \(31\)/], ['/leaderboard', /Your rank: unranked \(no points yet\)/], ['/password', /Rule: at least 12 characters\./], ['/quiz', /Random order/]] as const) {
+  assert.match(english, /<h1 class="mono">\/home\/alice<\/h1>/);
+  assert.match(english, /<span class="tile-label">Games<\/span><strong class="tile-value">0<\/strong>/);
+  assert.match(english, /Next level at 100 points/);
+  for (const [url, expected] of [['/achievements', /0 of 31 unlocked/], ['/leaderboard', /Your rank: unranked \(no points yet\)/], ['/password', /Rule: at least 12 characters\./], ['/quiz', /Up to 3 hint\(s\)/]] as const) {
     assert.match((await client.get(url)).body, expected, url);
   }
   const weak = await client.post('/password', { _csrf: csrf, current: USER_PASSWORD, next: 'short', confirm: 'short' });
@@ -212,7 +215,7 @@ test('compte : langue du profil, prioritaire sur le cookie', async () => {
 });
 
 test('réponses partielles affichées à part', async () => {
-  const db = freshDb();
+  const db = openAllLevels(freshDb());
   seed(db);
   await addUser(db, 'alice');
   const app = buildWebApp(config, db);
@@ -227,8 +230,8 @@ test('réponses partielles affichées à part', async () => {
   assert.match((await client.get('/quiz/play')).body, /Réponse partiellement juste/);
   await client.post('/quiz/next', { _csrf: csrf });
   const profile = (await client.get('/profile')).body;
-  assert.match(profile, /Parties : 1 · Réponses : 1 · Bonnes : 0 · Partielles : 1/);
-  assert.match(profile, /<td>8<\/td><td>1<\/td><td>0<\/td><td>1<\/td><td>terminée<\/td>/);
+  assert.match(profile, /<span class="tile-label">Partielles<\/span><strong class="tile-value">1<\/strong>/);
+  assert.match(profile, /<strong class="tile-value small">8 pts<\/strong>\s*<span class="tile-text">1 réponse\(s\) · 0 bonne\(s\) · 1 partielle\(s\)<\/span>\s*<span class="tile-note">Terminée<\/span>/);
 
   await addUser(db, 'root1', 'admin');
   const adminApp = buildAdminApp(config, db);
@@ -247,7 +250,7 @@ test('le texte traduit est échappé comme le reste', async () => {
   const session = (await import('../src/core/sessions.js')).createSession(db, 'web', 'user', 1);
   client.cookie = `trainux=${session.token}`;
   const profile = (await client.get('/profile')).body;
-  assert.ok(profile.includes('Profil de &lt;b&gt;x&lt;/b&gt;'));
+  assert.ok(profile.includes('/home/&lt;b&gt;x&lt;/b&gt;'));
   assert.ok(!profile.includes('<b>x</b>'));
   await app.close();
 });
@@ -440,7 +443,7 @@ test('catégories du quizz : boutons à cocher, cochés par défaut', async () =
   const toggles = page.match(/<label class="toggle"><input type="checkbox" name="category" value="[0-9]+" checked><span>[^<]+<\/span><\/label>/g) ?? [];
   assert.equal(toggles.length, 7);
   const css = (await app.inject({ method: 'GET', url: '/static/base.css' })).body;
-  assert.match(css, /\.toggle input:checked \+ span \{ background: #04c464;/);
+  assert.match(css, /\.toggle input:checked \+ span \{ background: #248f5a;/);
   // Une case décochée n'est pas envoyée : la partie ne porte que sur les catégories cochées.
   const csrf = extractCsrf(page);
   assert.equal((await guest.post('/quiz', { _csrf: csrf, level: '1', category: '2', count: '1' })).statusCode, 400, 'catégorie sans question');
@@ -508,13 +511,13 @@ test('bandeau : liens selon la situation, déconnexion toujours disponible', asy
   const login = (await visitor.get('/login')).body;
   assert.ok(!login.includes('class="menu-box"') && !login.includes('action="/logout"') && !login.includes('href="/profile"'));
   assert.equal((login.match(/<main /g) ?? []).length, 1);
-  assert.match(login, /<main class="card narrow">\s*<div class="box-head">\s*<h1>Connexion<\/h1>/);
+  assert.match(login, /<main class="card narrow">\s*<div class="tty">\s*<div class="box-head">\s*<h1>Trainux 0\.2\.0 \(tty1\)<\/h1>/);
   assert.ok(login.indexOf('action="/login"') < login.indexOf('action="/guest"'), 'connexion invité sous la connexion');
 
   const guest = new Client(app);
   await guest.post('/guest', { _csrf: await guest.csrf() });
   const guestHome = (await guest.get('/')).body;
-  assert.ok(guestHome.includes('class="mode" href="/quiz"') && guestHome.includes('action="/logout"') && guestHome.includes('/lang/en'));
+  assert.ok(guestHome.includes('class="mode-box mode-quizz" href="/quiz"') && guestHome.includes('action="/logout"') && guestHome.includes('/lang/en'));
   assert.ok(!guestHome.includes('href="/profile"') && !guestHome.includes('href="/leaderboard"'));
 
   const user = new Client(app);

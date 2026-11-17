@@ -4,7 +4,8 @@
 
 import type { FastifyInstance, FastifyReply, FastifyRequest } from 'fastify';
 import { achievementNames } from '../core/achievements/engine.js';
-import { listCategories, listLevels } from '../core/content.js';
+import { listCategories } from '../core/content.js';
+import { setupChoices } from './setup-data.js';
 import type { Db } from '../core/db.js';
 import {
   abandonLive,
@@ -104,11 +105,17 @@ export function registerLiveRoutes(app: FastifyInstance, db: Db, views: Views): 
   const setupPage = (request: FastifyRequest, error: string | null) => {
     const state = getState(request);
     const english = locale(request) === 'en';
+    const liveSettings = getSettings(db);
     return {
       titleKey: 'live.title',
       csrf: csrf(request),
       error,
-      levels: listLevels(db).map((level) => ({ ...level, name: english ? level.name_en : level.name_fr })),
+      ...setupChoices(db, request.user?.id ?? null, english, {
+        min: liveSettings.live_exercises_min,
+        max: liveSettings.live_exercises_max,
+        value: liveSettings.live_exercises_default,
+      }),
+      levelsCss: true,
       categories: listCategories(db).map((category) => ({ ...category, name: english ? category.name_en : category.name_fr })),
       settings: getSettings(db),
       inProgress: state !== null && state.phase !== 'done',

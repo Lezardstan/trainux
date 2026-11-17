@@ -1,8 +1,5 @@
-<div class="center">
 <h1 class="visually-hidden"><%= it.t('nav.home') %></h1>
-<p><%= it.t('home.intro') %></p>
-<nav class="modes" aria-label="<%= it.t('nav.home') %>">
-  <a class="mode" href="/quiz"><span class="mode-icon" aria-hidden="true">?</span><%= it.t('nav.quiz') %></a>
-  <a class="mode" href="/live"><span class="mode-icon" aria-hidden="true">&gt;_</span><%= it.t('nav.live') %></a>
+<nav class="mode-boxes" aria-label="<%= it.t('nav.home') %>">
+  <a class="mode-box mode-quizz" href="/quiz"><strong>./trainux/quizz</strong></a>
+  <a class="mode-box mode-shell" href="/live"><strong>./trainux/shell</strong></a>
 </nav>
-</div>

@@ -1,0 +1,62 @@
+<%/* Formulaire de réglages d'une partie, commun au Quizz (it.mode = 'quiz') et au Shell ('live'). */%>
+<h2 class="mono"><%= it.t('setup.configure') %></h2>
+<form method="post" action="<%= it.mode === 'quiz' ? '/quiz' : '/live' %>" class="setup-form">
+  <input type="hidden" name="_csrf" value="<%= it.csrf %>">
+
+  <fieldset class="levels">
+    <legend class="visually-hidden"><%= it.t('setup.levels') %></legend>
+<% for (const level of it.levels) { %>
+    <input type="radio" name="level" id="level-<%= level.id %>" value="<%= level.id %>" class="level-radio"<%~ level.id === it.checkedLevel ? ' checked' : '' %><%~ level.locked ? ' disabled' : '' %>>
+    <label for="level-<%= level.id %>" class="level <%= level.locked ? 'locked' : 'level-' + level.id %>">
+      <span class="level-name"><%= level.name %></span>
+<% if (level.locked) { %>
+      <span class="level-sub"><%= level.unlockPoints === null ? it.t('setup.locked.guest') : it.t('setup.locked.points', { points: level.unlockPoints }) %></span>
+<% } %>
+    </label>
+<% } %>
+  </fieldset>
+
+<% for (const level of it.levels) { %>
+<% if (!level.locked) { %>
+  <ul class="level-details level-details-<%= level.id %>">
+    <li><%= it.t('setup.multiplier', { multiplier: level.multiplierText }) %></li>
+    <li><%= level.maxHints === 0 ? it.t('setup.nohints') : it.t('setup.hints', { hints: level.maxHints }) %></li>
+<% if (it.mode === 'quiz' && it.timerMode === 1) { %>
+    <li><%= it.t('setup.seconds.overclock', { seconds: level.seconds }) %></li>
+<% } else if (it.mode === 'quiz' && it.timerMode === 2) { %>
+    <li><%= it.t('setup.seconds.forced', { seconds: level.seconds }) %></li>
+<% } %>
+  </ul>
+<% } %>
+<% } %>
+
+  <fieldset class="toggles">
+    <legend><%= it.t('quiz.categories') %></legend>
+    <div class="select-all" hidden>
+      <button type="button" class="small-green" data-select="all"><%= it.t('setup.all') %></button>
+      <button type="button" class="small-green" data-select="none"><%= it.t('setup.none') %></button>
+    </div>
+<% for (const category of it.categories) { %>
+    <label class="toggle"><input type="checkbox" name="category" value="<%= category.id %>" checked><span><%= category.name %></span></label>
+<% } %>
+  </fieldset>
+
+  <div class="count-line">
+    <label class="command">
+      <span>head -n</span>
+      <input type="number" name="count" required min="<%= it.count.min %>" max="<%= it.count.max %>" value="<%= it.count.value %>" aria-label="<%= it.t(it.mode === 'quiz' ? 'setup.count.quiz' : 'setup.count.live') %>">
+      <span><%= it.t(it.mode === 'quiz' ? 'setup.file.quiz' : 'setup.file.live') %></span>
+    </label>
+    <span class="note"><%= it.t(it.mode === 'quiz' ? 'setup.count.quiz.help' : 'setup.count.live.help', { min: it.count.min, max: it.count.max }) %></span>
+  </div>
+
+  <div class="switches">
+<% if (it.mode === 'quiz' && it.timerMode === 1) { %>
+    <label class="switch" title="<%= it.t('setup.overclock.note') %>"><input type="checkbox" name="timed" value="1"><img src="/static/chrono.png?v=<%= it.v %>" alt="" width="22" height="22"><%= it.t('setup.overclock') %></label>
+<% } %>
+    <label class="switch" title="<%= it.t('setup.random.note') %>"><input type="checkbox" name="random" value="1" checked><img src="/static/shuffle.png?v=<%= it.v %>" alt="" width="22" height="22"><%= it.t('setup.random') %></label>
+  </div>
+
+  <p><button type="submit" class="wide mono"><%= it.t('setup.start') %></button></p>
+</form>
+<script src="/static/setup.js?v=<%= it.v %>" defer></script>

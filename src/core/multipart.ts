@@ -1,13 +1,25 @@
 // Lecture d'un formulaire avec fichier (multipart/form-data), en mémoire.
 // Volontairement minimal : champs texte et fichiers texte en UTF-8, rien n'est écrit sur
-// le disque. Utilisé uniquement par la console admin, après contrôle d'accès.
+// le disque. Utilisé par la console admin (imports), et sur le site pour la seule photo de
+// profil, après contrôle d'accès. Un fichier binaire n'est accepté que pour les champs
+// nommés dans `binaryFields`.
 
 export interface UploadedFile {
   readonly filename: string;
   readonly content: string;
 }
 
-export type MultipartBody = Record<string, string | UploadedFile>;
+export interface BinaryFile {
+  readonly filename: string;
+  readonly data: Buffer;
+}
+
+export type MultipartBody = Record<string, string | UploadedFile | BinaryFile>;
+
+export interface MultipartOptions {
+  /** Champs de fichier gardés tels quels (octets), sans décodage en texte. */
+  readonly binaryFields?: ReadonlySet<string>;
+}
 
 export class MultipartError extends Error {
   readonly statusCode = 400;
@@ -39,7 +51,7 @@ function cleanFilename(raw: string): string {
   return base.replace(/[^A-Za-z0-9._ -]/g, '_').slice(0, 100);
 }
 
-export function parseMultipart(body: Buffer, contentType: string): MultipartBody {
+export function parseMultipart(body: Buffer, contentType: string, options: MultipartOptions = {}): MultipartBody {
   const delimiter = Buffer.from(`--${boundaryOf(contentType)}`);
   const result = Object.create(null) as MultipartBody;
   const utf8 = new TextDecoder('utf-8', { fatal: true });
@@ -77,6 +89,11 @@ export function parseMultipart(body: Buffer, contentType: string): MultipartBody
     const next = body.indexOf(Buffer.concat([CRLF, delimiter]), contentStart);
     if (next === -1) throw new MultipartError('fin de champ introuvable');
 
+    if (filename !== undefined && options.binaryFields?.has(name) === true) {
+      result[name] = { filename: cleanFilename(filename), data: Buffer.from(body.subarray(contentStart, next)) };
+      position = next + CRLF.length + delimiter.length;
+      continue;
+    }
     let text: string;
     try {
       text = utf8.decode(body.subarray(contentStart, next));

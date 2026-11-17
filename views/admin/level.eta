@@ -12,6 +12,8 @@
   <p><label>Multiplicateur de points <input type="text" name="multiplier" required size="5" value="<%= it.level.multiplier %>"></label></p>
   <p><label>Indices max (0 à 5) <input type="text" name="max_hints" required size="5" value="<%= it.level.max_hints %>"></label></p>
   <p><label>Secondes par question <input type="text" name="seconds" required size="5" value="<%= it.level.seconds_per_question %>"></label></p>
+  <p><label>Couleur du bouton <input type="color" name="color" value="<%= it.level.color.toLowerCase() %>"></label></p>
+  <p><label>Points pour débloquer (0 = toujours ouvert) <input type="text" name="unlock_points" required size="8" value="<%= it.level.unlock_points %>"></label></p>
   <p><button type="submit" name="action" value="save">Enregistrer</button></p>
 </form>
 <form method="post" action="/levels/<%= it.level.id %>">

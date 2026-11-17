@@ -5,6 +5,7 @@
 // n'envoie que des lignes de commande ; il ne reçoit jamais la solution ni le détail des
 // conditions, seulement leur libellé et si elles sont remplies.
 
+import { isLevelOpen } from './levels.js';
 import { randomBytes, randomInt } from 'node:crypto';
 import { evaluate, type Check } from '../shell/exercise.js';
 import type { ShellLocale } from '../shell/shell.js';
@@ -91,6 +92,8 @@ export function startLive(db: Db, settings: Settings, options: LiveOptions, user
     | undefined;
   // Les erreurs sont des clés de traduction (locales/*.json).
   if (level === undefined) return { ok: false, error: 'quiz.error.level' };
+  // Niveau verrouillé (points insuffisants, ou réservé aux comptes) : refusé quoi qu'envoie la page.
+  if (!isLevelOpen(db, options.levelId, userId)) return { ok: false, error: 'quiz.error.locked' };
   if (options.categoryIds.length === 0) return { ok: false, error: 'quiz.error.category' };
   if (!Number.isInteger(options.count) || options.count < settings.live_exercises_min || options.count > settings.live_exercises_max) {
     return { ok: false, error: 'live.error.count', vars: { min: settings.live_exercises_min, max: settings.live_exercises_max } };

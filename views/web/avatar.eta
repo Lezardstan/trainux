@@ -1,0 +1,6 @@
+<%/* Photo de profil (ou initiale du pseudo si le compte n'en a pas). it.size : 36, 56 ou 44. */%>
+<% if (it.version !== null && it.version !== undefined) { %>
+<img class="avatar avatar-<%= it.size %>" src="/avatar/<%= it.userId %>?v=<%= it.version %>" alt="" width="<%= it.size %>" height="<%= it.size %>">
+<% } else { %>
+<span class="avatar avatar-<%= it.size %>" aria-hidden="true"><%= (it.name ?? '?').slice(0, 1).toUpperCase() %></span>
+<% } %>

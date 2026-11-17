@@ -174,3 +174,205 @@ button.hint:hover { background: rgba(255, 255, 255, 0.2); color: #fff; }
 .term .solved ul.unlocked { list-style: none; padding: 0; margin: 6px 0; }
 .term .solved ul.unlocked li { color: #ffd76a; }
 .term .solved form { margin: 8px 0 2px; }
+
+/* --- 0.2.0 : réglages d'une partie (./configure) --- */
+.mono { font-family: "DejaVu Sans Mono", "Liberation Mono", Consolas, Menlo, monospace; }
+button.mono { font-family: "DejaVu Sans Mono", "Liberation Mono", Consolas, Menlo, monospace; }
+
+/* Niveaux : boutons radio côte à côte, sur une ligne (retour à la ligne seulement si l'écran est étroit). */
+fieldset.levels { border: 0; margin: 0 0 4px; padding: 0; display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; }
+.level-radio { position: absolute; opacity: 0; width: 1px; height: 1px; margin: 0; }
+label.level {
+  flex: 1 1 0;
+  min-width: 128px;
+  min-height: 58px;
+  box-sizing: border-box;
+  padding: 10px;
+  border: 2px solid #999;
+  border-radius: 10px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  cursor: pointer;
+  opacity: 0.85;
+  overflow-wrap: break-word;
+  font-family: "DejaVu Sans Mono", "Liberation Mono", Consolas, Menlo, monospace;
+  font-size: 12px;
+  font-weight: bold;
+  line-height: 1.3;
+  text-align: center;
+}
+label.level:hover { opacity: 1; }
+.level-radio:checked + label.level { opacity: 1; box-shadow: 0 0 0 3px #fff, 0 0 0 6px #222; }
+.level-radio:focus-visible + label.level { outline: 3px solid #1a5fb4; outline-offset: 7px; }
+label.level.locked { background: #d9d9d9; color: #555; border: 2px dashed #a8a8a8; cursor: not-allowed; opacity: 1; }
+.level-sub { font-family: Arial, sans-serif; font-size: 11px; font-weight: normal; }
+
+/* Détail du niveau coché (affiché par levels.css), en caractères discrets. */
+.level-details { display: none; list-style: none; padding: 0; margin: 14px 0; font-size: 13px; color: #666; line-height: 1.6; }
+
+/* Catégories : boutons « tout » plus petits (2/3), en haut au milieu de l'encart. */
+.select-all { flex-basis: 100%; display: flex; justify-content: center; gap: 8px; margin-bottom: 4px; }
+.select-all[hidden] { display: none; }
+button.small-green {
+  background: #fff;
+  color: #1d7349;
+  border: 2px solid #248f5a;
+  border-radius: 6px;
+  padding: 6px 11px;
+  font-size: 11px;
+  font-weight: bold;
+}
+button.small-green:hover { background: #e9f5ef; }
+
+/* Nombre de questions : un champ dans la commande « head -n N questions.txt ». */
+.count-line { display: flex; flex-direction: column; align-items: center; gap: 6px; margin: 18px 0; }
+label.command {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  background: #f4f4f4;
+  border: 2px solid #e2e2e2;
+  border-radius: 8px;
+  padding: 8px 14px;
+  font-family: "DejaVu Sans Mono", "Liberation Mono", Consolas, Menlo, monospace;
+  font-size: 16px;
+  color: #222;
+}
+label.command input {
+  width: 3.4ch;
+  appearance: textfield;
+  -moz-appearance: textfield;
+  font-family: inherit;
+  font-size: 16px;
+  font-weight: bold;
+  color: var(--accent);
+  text-align: center;
+  background: #fff;
+  border: 2px solid var(--accent);
+  border-radius: 5px;
+  padding: 3px 2px;
+}
+
+/* Overclock et random() : interrupteurs en forme de bouton (vraies cases à cocher). */
+.switches { display: flex; justify-content: center; flex-wrap: wrap; gap: 12px; margin: 8px 0 4px; }
+label.switch {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 9px 16px;
+  border: 2px solid #999;
+  border-radius: 8px;
+  background: #fff;
+  color: #222;
+  font-size: 15px;
+  cursor: pointer;
+}
+label.switch input { position: absolute; opacity: 0; width: 1px; height: 1px; margin: 0; }
+label.switch:has(input:checked) { background: #222; border-color: #222; color: #fff; }
+label.switch:has(input:checked) img { filter: invert(1); }
+label.switch:has(input:focus-visible) { outline: 3px solid #1a5fb4; outline-offset: 2px; }
+
+/* --- 0.2.0 : citation dans le bandeau --- */
+.menu-box .quote { margin: 0; flex: 1; min-width: 0; font-size: 14px; font-style: italic; color: #333; line-height: 1.3; }
+.menu-box .quote-author { font-style: normal; color: var(--muted); }
+
+/* --- Accueil : deux boîtes 2:1 sur le fond rouge --- */
+main.plain { background: none; box-shadow: none; padding: 0; }
+.mode-boxes { display: flex; justify-content: center; flex-wrap: wrap; gap: 32px; margin: 30px 0 10px; }
+a.mode-box {
+  width: 340px;
+  max-width: 100%;
+  aspect-ratio: 2 / 1;
+  box-sizing: border-box;
+  border: 3px solid;
+  border-radius: 14px;
+  background: #2b2b2b;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  text-decoration: none;
+  font-family: "DejaVu Sans Mono", "Liberation Mono", Consolas, Menlo, monospace;
+  font-size: 26px;
+  transition: background 0.15s, color 0.15s;
+}
+a.mode-quizz { color: #f8a591; border-color: #f8a591; }
+a.mode-shell { color: #ebfaaf; border-color: #ebfaaf; }
+/* Survol : fond clair demandé, texte foncé de la même teinte pour rester lisible. */
+a.mode-quizz:hover, a.mode-quizz:focus-visible { background: #fdece7; color: #8a3b26; }
+a.mode-shell:hover, a.mode-shell:focus-visible { background: #f9fde7; color: #4a5712; }
+a.mode-box:focus-visible { outline: 3px solid #fff; outline-offset: 3px; }
+
+/* --- Succès : grille de 5, verts une fois obtenus, grisés sinon --- */
+.title-row { display: flex; justify-content: space-between; align-items: baseline; flex-wrap: wrap; gap: 10px; margin-bottom: 14px; }
+.title-row h1 { margin: 0; }
+.title-row .note { margin: 0; }
+ul.achievement-grid { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 10px; }
+li.achievement {
+  border-radius: 8px;
+  padding: 10px 11px;
+  min-height: 92px;
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  font-size: 12px;
+  line-height: 1.3;
+}
+li.achievement strong { font-size: 13px; }
+li.achievement .when { font-size: 11px; margin-top: auto; }
+li.achievement.unlocked { background: #73ebbd; border: 2px solid #73ebbd; color: #1a1a1a; }
+li.achievement.locked { background: #d9d9d9; border: 2px dashed #a8a8a8; color: #555; }
+
+/* --- Profil : encarts --- */
+.page-title { display: flex; align-items: center; gap: 14px; margin-bottom: 16px; }
+.page-title h1 { margin: 0; }
+.tiles { display: grid; gap: 10px; margin-bottom: 8px; }
+.tiles-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.tiles-4 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.tiles-5 { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+.tile {
+  background: #f4f4f4;
+  border: 2px solid #e2e2e2;
+  border-radius: 8px;
+  padding: 12px;
+  min-height: 92px;
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 6px;
+  margin: 0;
+}
+.tile-label, .tile-note { font-size: 12px; color: #555; }
+.tile-note { margin-top: auto; font-size: 11px; }
+.tile-value { font-size: 26px; color: var(--accent); }
+.tile-value.small { font-size: 20px; }
+.tile-text { font-size: 12px; line-height: 1.35; }
+.tile-title { font-size: 13px; font-weight: bold; color: #333; }
+.tile select { width: 100%; }
+.tile-center { flex: 1; align-self: stretch; display: flex; align-items: center; justify-content: center; }
+.photo-actions { display: flex; gap: 8px; }
+.photo-pick .note { font-size: 11px; }
+.photo-form { margin: 0; display: flex; flex-direction: column; gap: 8px; align-items: flex-start; }
+.photo-row { display: flex; align-items: center; gap: 10px; min-width: 0; }
+.photo-pick { display: flex; flex-direction: column; gap: 4px; min-width: 0; font-size: 12px; }
+.photo-pick input { font-size: 12px; max-width: 100%; }
+
+/* --- Connexion : écran de login façon console --- */
+.tty { font-family: "DejaVu Sans Mono", "Liberation Mono", Consolas, Menlo, monospace; }
+.tty h1 { font-size: 15px; font-weight: normal; color: var(--muted); }
+.tty form.stacked label { font-size: 15px; }
+.tty input[type="text"], .tty input[type="password"] { font-family: inherit; }
+.tty .lang .button.small { font-family: inherit; font-size: 12px; }
+.tty button.secondary { background: #fff; color: var(--accent); border: 2px solid var(--accent); }
+
+@media (max-width: 760px) {
+  ul.achievement-grid, .tiles-5 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .tiles-3, .tiles-4 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+label.command input::-webkit-outer-spin-button, label.command input::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }

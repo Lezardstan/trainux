@@ -6,6 +6,8 @@ import type { Config } from '../core/config.js';
 import type { Db } from '../core/db.js';
 import { createBaseApp } from '../core/http.js';
 import { registerSecurity, type RateSetting } from '../core/security.js';
+import { avatarVersion } from '../core/avatars.js';
+import { levelsCss } from '../core/levels.js';
 import { registerStatic } from '../core/static.js';
 import { isLocale } from '../core/i18n.js';
 import { rankOf } from '../core/profile.js';
@@ -34,7 +36,7 @@ export function buildWebApp(config: Config, db: Db, overrides: AppOverrides = {}
     badge: (request) => {
       if (request.user === null) return null;
       const stats = levelOf.get(request.user.id) as { level: number } | undefined;
-      return { level: stats?.level ?? 1, rank: rankOf(db, request.user.id) };
+      return { level: stats?.level ?? 1, rank: rankOf(db, request.user.id), avatar: avatarVersion(db, request.user.id) };
     },
   });
 
@@ -49,7 +51,7 @@ export function buildWebApp(config: Config, db: Db, overrides: AppOverrides = {}
   // Racine : la page de connexion pour un visiteur ; le choix du mode pour un compte ou un invité.
   app.get('/', (request, reply) => {
     if (request.user === null && request.session?.kind !== 'guest') return reply.redirect('/login', 303);
-    return views.send(reply, 'web/home', { titleKey: 'nav.home' });
+    return views.send(reply, 'web/home', { titleKey: 'nav.home', quote: { text: 'quote.home.text', author: 'quote.home.author' }, plainMain: true });
   });
 
   // Sélecteur de langue pour les visiteurs et les invités : un simple cookie de préférence.
@@ -77,6 +79,16 @@ export function buildWebApp(config: Config, db: Db, overrides: AppOverrides = {}
   registerLiveRoutes(app, db, views);
   registerProfileRoutes(app, db, views);
   registerStatic(app);
+
+  // Couleurs des niveaux (réglables dans la console) : petite feuille de style générée.
+  // Pas de cache : une couleur changée par l'admin s'applique au rechargement suivant.
+  app.get('/levels.css', (_request, reply) => {
+    return reply
+      .header('content-type', 'text/css; charset=utf-8')
+      .header('cache-control', 'no-cache')
+      .header('x-content-type-options', 'nosniff')
+      .send(levelsCss(db));
+  });
 
   return app;
 }

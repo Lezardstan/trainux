@@ -1,13 +1,13 @@
-<h1><%= it.t('nav.achievements') %></h1>
-<h2><%= it.t('achievements.unlocked', { count: it.unlocked.length }) %></h2>
-<ul class="achievements">
-<% for (const item of it.unlocked) { %>
-  <li class="good"><strong><%= item.name %></strong> : <%= item.description %> <span class="note">(<%= item.unlockedText %>)</span></li>
-<% } %>
-</ul>
-<h2><%= it.t('achievements.locked', { count: it.locked.length }) %></h2>
-<ul class="achievements">
-<% for (const item of it.locked) { %>
-  <li><strong><%= item.name %></strong> : <%= item.description %></li>
+<div class="title-row">
+  <h1 class="mono"><%= it.t('achievements.title') %></h1>
+  <p class="note"><%= it.t('achievements.count', { unlocked: it.unlockedCount, total: it.items.length }) %></p>
+</div>
+<ul class="achievement-grid">
+<% for (const item of it.items) { %>
+  <li class="achievement <%= item.unlockedAt === null ? 'locked' : 'unlocked' %>">
+    <strong><%= item.name %></strong>
+    <span><%= item.description %></span>
+    <span class="when"><%= item.unlockedAt === null ? it.t('achievements.state.locked') : it.t('achievements.state.unlocked', { date: item.unlockedText }) %></span>
+  </li>
 <% } %>
 </ul>

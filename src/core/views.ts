@@ -6,6 +6,7 @@
 //   session  ce qu'il faut au bandeau : pseudo, niveau et rang, mode invité, jeton CSRF
 //   v        empreinte des fichiers statiques, à ajouter à leurs adresses
 
+import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { Eta } from 'eta';
@@ -16,6 +17,18 @@ import { readCookie } from './security.js';
 import type { Scope } from './sessions.js';
 import { loadStatic } from './static.js';
 
+
+/** Version de Trainux, lue une fois dans package.json (affichée sur la page de connexion). */
+const APP_VERSION: string = (() => {
+  try {
+    const file = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../../../package.json');
+    const version = (JSON.parse(fs.readFileSync(file, 'utf8')) as { version?: unknown }).version;
+    return typeof version === 'string' && /^[0-9]+\.[0-9]+\.[0-9]+$/.test(version) ? version : '';
+  } catch {
+    return '';
+  }
+})();
+
 export type ViewData = Record<string, unknown>;
 
 export const LANG_COOKIE = 'trainux-lang';
@@ -25,6 +38,8 @@ export interface Badge {
   readonly level: number;
   /** Null si le joueur n'est pas encore classé. */
   readonly rank: number | null;
+  /** Date de la photo de profil (sert de version dans l'adresse), ou null s'il n'y en a pas. */
+  readonly avatar: number | null;
 }
 
 export interface ViewOptions {
@@ -88,8 +103,10 @@ export function createViews(config: Config, scope: Scope, options: ViewOptions =
         section: under('/quiz') ? 'quiz' : under('/live') ? 'live' : null,
         // Empreinte des fichiers statiques, ajoutée à leurs adresses (voir static.ts).
         v: version,
+        appVersion: APP_VERSION,
         session: {
           username: request.user?.username ?? null,
+          userId: request.user?.id ?? null,
           guest: request.session?.kind === 'guest',
           csrf: request.session?.data.csrf ?? null,
           badge: request.user !== null && options.badge ? options.badge(request) : null,

@@ -22,14 +22,16 @@ import {
 } from '../src/core/quiz.js';
 import { getSettings, saveSettings } from '../src/core/settings.js';
 import { buildWebApp } from '../src/web/app.js';
-import { addUser, ADMIN_PASSWORD, Client, count, extractCsrf, freshDb, LAN_IP, testConfig, USER_PASSWORD } from './helpers.js';
+import { openLevelIds, textColorOn } from '../src/core/levels.js';
+import { startLive } from '../src/core/live.js';
+import { addUser, ADMIN_PASSWORD, Client, count, extractCsrf, freshDb, LAN_IP, testConfig, USER_PASSWORD, openAllLevels } from './helpers.js';
 
 const config = testConfig();
 const T0 = 1_800_000_000_000;
 
 /** Base avec des questions : n réponses libres « q1 »…« qn » (réponse « r1 »…), plus 2 QCM. */
 function seeded(freeCount = 6): Db {
-  const db = freshDb();
+  const db = openAllLevels(freshDb());
   const questions: unknown[] = Array.from({ length: freeCount }, (_, i) => ({
     level: 'bac',
     type: 'free',
@@ -68,6 +70,16 @@ function begin(db: Db, userId: number | null, extra: Record<string, unknown> = {
   const result = startGame(db, getSettings(db), options(extra), userId);
   assert.ok(result.ok, result.ok ? '' : result.error);
   return result.state;
+}
+
+/** Compte joueur créé directement en base (pour les parties à un niveau réservé aux comptes). */
+function member(db: Db): number {
+  const n = count(db, 'users') + 1;
+  return Number(
+    db
+      .prepare("INSERT INTO users (username, password_hash, role, created_at) VALUES (?, 'x', 'user', 0)")
+      .run(`joueur${n}`).lastInsertRowid,
+  );
 }
 
 /** Affiche la question en cours puis y répond. */
@@ -238,6 +250,29 @@ test('une réponse ne compte qu’une fois, et seulement pour la question en cou
   assert.equal(send(state.questionIds[1] as number, 'r2'), null);
 });
 
+test('niveaux : verrouillés selon les points du compte, trois premiers pour un invité', () => {
+  const db = freshDb(); // seuils de départ : 0, 200, 500, 800, 1000 points
+  const ids = (db.prepare('SELECT id FROM levels ORDER BY rank').all() as Array<{ id: number }>).map((row) => row.id);
+  assert.deepEqual([...openLevelIds(db, null)], ids.slice(0, 3), 'invité : les trois premiers, sans points');
+  const userId = member(db);
+  assert.deepEqual([...openLevelIds(db, userId)], ids.slice(0, 1), 'compte sans points : le premier seulement');
+  db.prepare('INSERT INTO user_stats (user_id, points, level, best_streak) VALUES (?, 799, 1, 0)').run(userId);
+  assert.deepEqual([...openLevelIds(db, userId)], ids.slice(0, 3));
+  db.prepare('UPDATE user_stats SET points = 1000 WHERE user_id = ?').run(userId);
+  assert.deepEqual([...openLevelIds(db, userId)], ids, '1000 points : tout est ouvert');
+  // Le serveur refuse un niveau verrouillé, quoi qu'envoie la page.
+  const guest = startGame(db, getSettings(db), options({ levelId: ids[3] }), null);
+  assert.deepEqual(guest, { ok: false, error: 'quiz.error.locked' });
+  const newcomer = member(db);
+  assert.deepEqual(startGame(db, getSettings(db), options({ levelId: ids[1] }), newcomer), { ok: false, error: 'quiz.error.locked' });
+  assert.deepEqual(startLive(db, getSettings(db), { levelId: ids[1] as number, categoryIds: [1], count: 1, random: false }, newcomer), {
+    ok: false,
+    error: 'quiz.error.locked',
+  });
+  // Couleur de texte lisible sur chaque couleur de niveau.
+  assert.deepEqual(['#FEB8B8', '#FE8B8B', '#FD5D5D', '#FC0303', '#740101'].map(textColorOn), ['#1A0000', '#1A0000', '#1A0000', '#1A0000', '#FFFFFF']);
+});
+
 test('indices : limités par le niveau et par la question, et pénalisants', () => {
   const db = seeded();
   const state = begin(db, null);
@@ -253,7 +288,7 @@ test('indices : limités par le niveau et par la question, et pénalisants', () 
   nextQuestion(db, state);
   assert.equal(state.hintsUsed, 0, 'compteur remis à zéro');
 
-  const expert = begin(db, null, { levelId: 5 });
+  const expert = begin(db, member(db), { levelId: 5 });
   const hard = currentQuestion(db, expert, 'fr', T0);
   assert.ok(hard);
   assert.equal(useHint(expert, hard), false, 'niveau Expert : aucun indice');
@@ -291,7 +326,7 @@ test('QCM : points partiels, réponses étrangères ignorées, triche sur questi
   const singleBad = choiceIds(db, 'unique', 0);
 
   const play = (text: string, selected: number[]) => {
-    const state = begin(db, null, { levelId: 5, count: 2 });
+    const state = begin(db, member(db), { levelId: 5, count: 2 });
     for (;;) {
       const question = currentQuestion(db, state, 'fr', T0);
       assert.ok(question);
