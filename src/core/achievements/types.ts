@@ -6,6 +6,9 @@
 
 import type { Db } from '../db.js';
 
+/** Type d'erreur d'une ligne du Shell : droits, fichier absent, commande inconnue, option, syntaxe, autre. */
+export type ErrorKind = 'permission' | 'not_found' | 'unknown_command' | 'option' | 'syntax' | 'other';
+
 export type GameEvent =
   | {
       readonly type: 'answer';
@@ -39,6 +42,10 @@ export type GameEvent =
       readonly dangerous: boolean;
       /** Vrai si la ligne demande une commande Linux que le simulateur n'a pas. */
       readonly unavailable: boolean;
+      /** Type de l'erreur de la ligne, ou null si elle a réussi. */
+      readonly errorKind: ErrorKind | null;
+      /** Premier mot tapé (32 caractères au plus). */
+      readonly firstWord: string;
     }
   | {
       /** Test live : fin d'un exercice. */
@@ -78,4 +85,9 @@ export interface Rule {
   readonly params: Readonly<Record<string, ParamSpec>>;
   /** Vrai si le succès est débloqué. Ne doit rien modifier. */
   check(context: RuleContext): boolean;
+  /**
+   * Facultatif : avancement vers le succès (valeur actuelle et cible), pour que Maxwell
+   * annonce un succès en approche. Null si la notion n'a pas de sens pour cet événement.
+   */
+  progress?(context: RuleContext): { readonly current: number; readonly target: number } | null;
 }

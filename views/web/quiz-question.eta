@@ -15,22 +15,10 @@
 <% } %>
 <h1><%= it.question.category %></h1>
 <div class="panel">
-<% if (it.hintsLeft > 0) { %>
-  <form method="post" action="/quiz/hint" class="hint-corner">
-    <input type="hidden" name="_csrf" value="<%= it.csrf %>">
-    <button type="submit" class="hint" title="<%= it.t('question.hint.note', { left: it.hintsLeft }) %>"><%= it.t('question.hint') %></button>
-  </form>
-<% } %>
+<%~ include('./advice', { adv: it.adv, action: '/quiz/hint', q: it.question.id, live: false, csrf: it.csrf, t: it.t }) %>
   <pre class="terminal"><%= it.question.text %></pre>
 </div>
-<% if (it.hints.length > 0) { %>
-<h2><%= it.t('question.hints') %></h2>
-<ol>
-<% for (const hint of it.hints) { %>
-  <li><%= hint %></li>
-<% } %>
-</ol>
-<% } %>
+<%~ include('./advice-list', { advice: it.advice, t: it.t }) %>
 <form method="post" action="/quiz/answer" id="answer-form" autocomplete="off">
   <input type="hidden" name="_csrf" value="<%= it.csrf %>">
   <input type="hidden" name="q" value="<%= it.question.id %>">
@@ -39,7 +27,11 @@
   <p class="note"><%= it.t('question.multiple') %></p>
 <% } %>
 <% for (const choice of it.question.choices) { %>
+<% if (choice.removed) { %>
+  <p class="choice removed"><label><input type="<%= it.question.multiple ? 'checkbox' : 'radio' %>" disabled> <s><%= choice.text %></s> <span class="note">(<%= it.t('maxwell.removed') %>)</span></label></p>
+<% } else { %>
   <p class="choice"><label><input type="<%= it.question.multiple ? 'checkbox' : 'radio' %>" name="choice" value="<%= choice.id %>"> <%= choice.text %></label></p>
+<% } %>
 <% } %>
 <% } else { %>
   <p><label><%= it.t('question.answer') %> <input type="text" class="mono" name="answer" size="60" maxlength="200" autofocus spellcheck="false" autocapitalize="off"></label></p>
@@ -49,3 +41,4 @@
 <% if (it.remaining !== null) { %>
 <script src="/static/quiz.js?v=<%= it.v %>" defer></script>
 <% } %>
+<%~ include('./maxwell', { mx: it.mx, csrf: it.csrf, t: it.t, v: it.v }) %>

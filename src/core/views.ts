@@ -45,6 +45,8 @@ export interface Badge {
 export interface ViewOptions {
   /** Niveau et rang du joueur connecté (site public). */
   readonly badge?: (request: FastifyRequest) => Badge | null;
+  /** Réactions de Maxwell voulues par le joueur (menu du bandeau), ou null hors partie possible. */
+  readonly maxwell?: (request: FastifyRequest) => boolean | null;
   readonly dir?: string;
 }
 
@@ -110,6 +112,9 @@ export function createViews(config: Config, scope: Scope, options: ViewOptions =
           guest: request.session?.kind === 'guest',
           csrf: request.session?.data.csrf ?? null,
           badge: request.user !== null && options.badge ? options.badge(request) : null,
+          maxwell: options.maxwell ? options.maxwell(request) : null,
+          // Page où revenir après le réglage de Maxwell (le serveur n'accepte qu'une liste fermée).
+          back: pathname,
         },
       };
       const title = typeof data['titleKey'] === 'string' ? t(data['titleKey']) : (data['title'] ?? 'Trainux');

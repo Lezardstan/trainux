@@ -9,7 +9,6 @@ import type { Db } from '../core/db.js';
 import {
   abandonGame,
   currentQuestion,
-  hintsLeft,
   isGameState,
   loadQuestion,
   nextQuestion,
@@ -24,9 +23,19 @@ import {
 import { reloadSessionData, saveSessionData } from '../core/sessions.js';
 import { getSettings } from '../core/settings.js';
 import type { Views } from '../core/views.js';
+import { quizAdviceStatus, quizAdviceText } from '../core/maxwell/advice.js';
+import { gameSummary, maxwellOn, reactToAnswer } from '../core/maxwell/game.js';
+import { memoryOf } from '../core/maxwell/types.js';
+import { wantsReactions, widget } from './maxwell-routes.js';
 
 type Form = Record<string, unknown>;
 const ID = /^[1-9][0-9]{0,8}$/;
+const COUNT = /^[0-9]{1,2}$/;
+
+/** Vrai si le navigateur attend du JSON plutôt qu'une page. */
+function wantsJson(request: FastifyRequest): boolean {
+  return (request.headers.accept ?? '').includes('application/json');
+}
 
 function text(form: Form, name: string): string {
   const value = form[name];
@@ -142,6 +151,7 @@ export function registerQuizRoutes(app: FastifyInstance, db: Db, views: Views): 
       return views.send(reply, 'web/quiz-feedback', {
         titleKey: 'feedback.title',
         csrf: csrf(request),
+        mx: widget(getSettings(db), 'quiz', memoryOf(state)),
         number: state.index + 1,
         total: state.questionIds.length,
         last: state.index + 1 >= state.questionIds.length,
@@ -168,6 +178,10 @@ export function registerQuizRoutes(app: FastifyInstance, db: Db, views: Views): 
     const question = currentQuestion(db, state, locale(request), nowMs);
     save(request, state);
     if (question === null) return reply.redirect('/quiz/result', 303);
+    const settings = getSettings(db);
+    const memory = memoryOf(state);
+    const translate = (key: string, vars?: Record<string, string | number>) => views.t(request, key, vars);
+    const status = quizAdviceStatus(state.maxHints, state.hintsUsed, question, memory);
     return views.send(reply, 'web/quiz-question', {
       titleKey: 'quiz.title',
       csrf: csrf(request),
@@ -177,8 +191,10 @@ export function registerQuizRoutes(app: FastifyInstance, db: Db, views: Views): 
       streak: state.streak,
       level: locale(request) === 'en' ? (state.levelNameEn ?? state.levelName) : state.levelName,
       remaining: remainingSeconds(state, nowMs),
-      hints: question.hints.slice(0, state.hintsUsed),
-      hintsLeft: hintsLeft(state, question),
+      // Conseils déjà demandés seulement : rien de plus n'est envoyé au navigateur.
+      advice: memory.advice.map((item) => quizAdviceText(item, question, translate)),
+      adv: { ...status, used: state.hintsUsed, penalty: settings.score_hint_penalty_percent, maxwell: maxwellOn(settings, 'quiz') },
+      mx: widget(settings, 'quiz', memory),
       // Ne contient volontairement ni les bonnes réponses ni la réponse attendue.
       question: {
         id: question.id,
@@ -189,7 +205,7 @@ export function registerQuizRoutes(app: FastifyInstance, db: Db, views: Views): 
         choices: state.choiceOrder
           .map((id) => question.choices.find((choice) => choice.id === id))
           .filter((choice) => choice !== undefined)
-          .map((choice) => ({ id: choice.id, text: choice.text })),
+          .map((choice) => ({ id: choice.id, text: choice.text, removed: memory.removed.includes(choice.id) })),
       },
     });
   });
@@ -199,29 +215,61 @@ export function registerQuizRoutes(app: FastifyInstance, db: Db, views: Views): 
     const state = getState(request);
     if (state === null) return reply.redirect('/quiz', 303);
     const body = (request.body ?? {}) as Form;
+    const settings = getSettings(db);
+    const given = text(body, 'answer').slice(0, 1000);
     const record = submitAnswer(
       db,
       state,
-      getSettings(db),
+      settings,
       {
         questionId: ID.test(text(body, 'q')) ? Number(text(body, 'q')) : 0,
         selected: idList(body, 'choice'),
-        text: text(body, 'answer').slice(0, 1000),
+        text: given,
       },
       request.user?.id ?? null,
       Date.now(),
     );
-    if (record !== null) save(request, state);
+    let maxwell = null;
+    if (record !== null) {
+      // Réaction de Maxwell : après la correction seulement, jamais avant.
+      const question = loadQuestion(db, record.questionId, locale(request));
+      memoryOf(state).last = null;
+      if (question !== null && maxwellOn(settings, 'quiz') && wantsReactions(db, request)) {
+        maxwell = reactToAnswer(db, settings, state, record, question, given, locale(request));
+      }
+      save(request, state);
+    }
+    if (wantsJson(request)) {
+      return reply.send({ ok: record !== null, maxwell: maxwell === null ? null : { kind: maxwell.kind, tone: maxwell.tone, text: maxwell.text } });
+    }
     return reply.redirect('/quiz/play', 303);
   });
 
+  // Conseil de Maxwell (adresse inchangée). « n » : nombre de conseils affichés par la page,
+  // « q » : la question ; une demande répétée ou périmée ne compte pas.
   app.post('/quiz/hint', (request, reply) => {
     if (!guard(request, reply)) return reply;
     const state = getState(request);
     if (state === null) return reply.redirect('/quiz', 303);
+    const body = (request.body ?? {}) as Form;
     const question = currentQuestion(db, state, locale(request), Date.now());
-    if (question !== null) useHint(state, question);
+    let advice: string | null = null;
+    if (
+      question !== null &&
+      COUNT.test(text(body, 'n')) &&
+      text(body, 'q') === String(question.id) &&
+      useHint(state, question, Number(text(body, 'n')))
+    ) {
+      const memory = memoryOf(state);
+      const item = memory.advice.at(-1);
+      advice = item === undefined ? null : quizAdviceText(item, question, (key, vars) => views.t(request, key, vars));
+      if (advice !== null) memory.last = { kind: 'advice', tone: 'pedagogic', text: advice };
+    }
     save(request, state);
+    if (wantsJson(request)) {
+      const status = question === null ? null : quizAdviceStatus(state.maxHints, state.hintsUsed, question, memoryOf(state));
+      return reply.send({ ok: advice !== null, advice, used: state.hintsUsed, left: status?.left ?? 0, more: status?.more ?? false });
+    }
     return reply.redirect('/quiz/play', 303);
   });
 
@@ -258,8 +306,13 @@ export function registerQuizRoutes(app: FastifyInstance, db: Db, views: Views): 
     }));
     const levelUp =
       state.levelBefore !== null && state.levelAfter !== null && state.levelAfter > state.levelBefore;
+    const settings = getSettings(db);
+    const summary = gameSummary(db, settings, 'quiz', state, locale(request), maxwellOn(settings, 'quiz') && wantsReactions(db, request));
+    save(request, state);
     return views.send(reply, 'web/quiz-result', {
       titleKey: 'result.title',
+      csrf: csrf(request),
+      mx: summary === null ? null : widget(settings, 'quiz', memoryOf(state), summary),
       rows,
       score: state.score,
       answered: state.answers.length,

@@ -156,7 +156,7 @@ a.mode:hover, a.mode:focus-visible { background: var(--accent-dark); transform: 
 .game-menu summary { padding: 4px 30px 4px 12px; }
 .game-menu .dropdown { min-width: 230px; }
 
-/* Bouton « Indice » : discret, dans le coin haut droit du terminal ou de la question. */
+/* Bouton « Demander à Maxwell » : discret, dans le coin haut droit du terminal ou de la question. */
 .panel { position: relative; }
 .term { position: relative; }
 .hint-corner { position: absolute; top: 8px; right: 8px; margin: 0; z-index: 2; }
@@ -170,7 +170,8 @@ button.hint {
   font-size: 13px;
 }
 button.hint:hover { background: rgba(255, 255, 255, 0.2); color: #fff; }
-.panel .hint-corner + pre.terminal, .term .hint-corner + .screen { padding-right: 80px; }
+.panel .hint-corner + pre.terminal, .term .hint-corner + .screen { padding-top: 30px; }
+button.hint:disabled, button.hint:disabled:hover { opacity: 0.55; cursor: not-allowed; background: rgba(255, 255, 255, 0.08); color: #bbb; }
 .term .solved ul.unlocked { list-style: none; padding: 0; margin: 6px 0; }
 .term .solved ul.unlocked li { color: #ffd76a; }
 .term .solved form { margin: 8px 0 2px; }
@@ -376,3 +377,72 @@ li.achievement.locked { background: #d9d9d9; border: 2px dashed #a8a8a8; color: 
   .tiles-3, .tiles-4 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 label.command input::-webkit-outer-spin-button, label.command input::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
+
+/* --- Maxwell : personnage en bas à droite de la boîte de jeu, avec sa bulle --- */
+main.card:has(> .maxwell) { position: relative; padding-bottom: 120px; }
+.maxwell {
+  position: absolute;
+  right: 14px;
+  bottom: 10px;
+  display: flex;
+  align-items: flex-end;
+  gap: 6px;
+  max-width: min(520px, calc(100% - 28px));
+  z-index: 3;
+}
+.maxwell-face { flex: none; display: block; }
+.maxwell-bubble {
+  position: relative;
+  background: #fff8e8;
+  color: #222;
+  border: 1px solid #e3c88f;
+  border-radius: 12px;
+  padding: 10px 30px 8px 12px;
+  font-size: 14px;
+  line-height: 1.4;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.15);
+}
+.maxwell .maxwell-bubble { margin-bottom: 30px; }
+.maxwell .maxwell-bubble::after {
+  content: "";
+  position: absolute;
+  right: -9px;
+  bottom: 14px;
+  border-width: 8px 0 8px 9px;
+  border-style: solid;
+  border-color: transparent transparent transparent #e3c88f;
+}
+.maxwell-bubble.humour { background: #fdeaea; border-color: #e3a3a3; }
+.maxwell .maxwell-bubble.humour::after { border-left-color: #e3a3a3; }
+.maxwell-text { margin: 0 0 4px; white-space: pre-line; }
+.maxwell-close { position: absolute; top: 2px; right: 4px; margin: 0; }
+button.maxwell-x, button.maxwell-x:hover { background: none; color: #777; border: 0; padding: 0 4px; font-size: 18px; line-height: 1; }
+button.maxwell-x:hover { color: #000; }
+.maxwell-mute { margin: 0; text-align: right; }
+button.link, button.link:hover { background: none; border: 0; padding: 0; color: var(--accent); text-decoration: underline; font-size: 12px; }
+.maxwell-quiet { margin: 0 0 30px; font-size: 12px; }
+.term .maxwell-line { color: #8d8d8d; font-style: italic; }
+.choice.removed { color: var(--muted); }
+.advice ol { margin-top: 4px; }
+
+/* Présentation (première visite), sur l'accueil */
+.maxwell-intro {
+  display: flex;
+  align-items: flex-end;
+  gap: 12px;
+  max-width: 640px;
+  margin: 26px auto 0;
+  padding: 14px;
+  background: rgba(255, 255, 255, 0.92);
+  border-radius: 14px;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.25);
+}
+.maxwell-intro-bubbles { display: flex; flex-direction: column; gap: 8px; }
+.maxwell-intro .maxwell-bubble { margin: 0; padding-right: 12px; }
+.maxwell-intro form { margin: 2px 0 0; text-align: right; }
+
+@media (max-width: 600px) {
+  main.card:has(> .maxwell) { padding-bottom: 14px; }
+  .maxwell { position: static; margin: 14px 0 0 auto; max-width: none; }
+  .maxwell-face { width: 56px; height: 56px; }
+}

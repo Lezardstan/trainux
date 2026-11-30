@@ -20,14 +20,7 @@
 </div>
 <h1><%= it.exerciseTitle %></h1>
 <p class="statement"><%= it.statement %></p>
-<% if (it.hints.length > 0) { %>
-<h2><%= it.t('question.hints') %></h2>
-<ol>
-<% for (const hint of it.hints) { %>
-  <li><%= hint %></li>
-<% } %>
-</ol>
-<% } %>
+<%~ include('./advice-list', { advice: it.advice, t: it.t }) %>
 <h2><%= it.t('live.objectives') %></h2>
 <ul class="checks" id="checks">
 <% it.checks.forEach((check, index) => { %>
@@ -35,12 +28,7 @@
 <% }) %>
 </ul>
 <div class="term" id="term" data-reset="<%= it.t('live.reset') %>" data-exit="<%= it.t('live.exit') %>" data-unlocked="<%= it.t('live.unlocked', { name: '{name}' }) %>" data-network="<%= it.t('live.network') %>" data-score="<%= it.t('question.score', { score: '{score}' }) %>" data-points="<%= it.t('live.points', { points: '{points}' }) %>" data-ok="<%= it.t('live.check.ok') %>" data-todo="<%= it.t('live.check.todo') %>">
-<% if (it.hintsLeft > 0) { %>
-  <form method="post" action="/live/hint" class="hint-corner" id="hint-form">
-    <input type="hidden" name="_csrf" value="<%= it.csrf %>">
-    <button type="submit" class="hint" title="<%= it.t('question.hint.note', { left: it.hintsLeft }) %>"><%= it.t('question.hint') %></button>
-  </form>
-<% } %>
+<%~ include('./advice', { adv: it.adv, action: '/live/hint', q: null, live: true, csrf: it.csrf, t: it.t }) %>
 <pre class="screen" id="screen" aria-label="<%= it.t('live.terminal') %>"><% if (it.reset) { %><%= it.t('live.reset') %>
 <% } %><%= it.transcript %></pre>
   <form method="post" action="/live/run" id="term-form" class="term-line" autocomplete="off">
@@ -59,4 +47,5 @@
   </div>
 </div>
 <p class="note"><%= it.t('live.help') %></p>
+<%~ include('./maxwell', { mx: it.mx, csrf: it.csrf, t: it.t, v: it.v }) %>
 <script src="/static/live.js?v=<%= it.v %>" defer></script>

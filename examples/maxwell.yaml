@@ -1,0 +1,30 @@
+# Exemple de fichier de réactions de Maxwell. À envoyer par la console admin (page Maxwell).
+#
+# Une réaction associe une règle existante (liste et paramètres dans la console, page Maxwell)
+# à un texte FR/EN. Le texte est du texte brut : seuls les trous déclarés par la règle sont
+# remplacés ({cmd}, {suggestion}, {option}, {count}…), par une valeur de 40 caractères au plus.
+# Priorité : 1 = la plus forte. Une réaction déjà présente (même identifiant) est mise à jour.
+# Paramètres de type liste : une liste YAML ([mkfs, dd]).
+
+reactions:
+  - slug: danger-dd
+    rule: danger
+    params: { kinds: [dd] }
+    priority: 1
+    text:
+      fr: "dd sur un disque, c'est le « disk destroyer » des admins distraits. Ici, rien ne bouge."
+      en: "dd on a disk is the \"disk destroyer\" of absent-minded admins. Nothing moves here."
+
+  - slug: same-permission-5
+    rule: same_error
+    params: { kind: permission, count: 5 }
+    text:
+      fr: "{count} refus d'accès de suite. Et si tu regardais à qui appartient le fichier avec « ls -l » ?"
+      en: "{count} access refusals in a row. How about checking who owns the file with \"ls -l\"?"
+
+  - slug: streak-20
+    rule: quiz_streak
+    params: { kind: reached, count: 20 }
+    priority: 4
+    text: { fr: "Vingt de suite ! Tu devrais tenter le niveau au-dessus.", en: "Twenty in a row! You should try the next level up." }
+    enabled: false

@@ -1,0 +1,923 @@
+# Explications « why » de Maxwell : processus (250 mauvaises réponses de 84 QCM).
+# Appliquées une seule fois au démarrage de trainux-admin, sans écraser un why déjà rempli.
+# Format : voir src/core/maxwell/seed-why.ts.
+category: processus
+questions:
+- text: Quelle commande affiche la liste des processus ?
+  why:
+  - choice: ls
+    fr: ls liste des fichiers, pas des processus.
+    en: ls lists files, not processes.
+  - choice: proc
+    fr: 'proc n''est pas une commande : /proc est un dossier.'
+    en: 'proc is not a command: /proc is a directory.'
+  - choice: pwd
+    fr: pwd affiche le dossier courant.
+    en: pwd prints the current directory.
+- text: Qu'est-ce qu'un PID ?
+  why:
+  - choice: Le mot de passe d'un processus
+    fr: Un processus n'a pas de mot de passe.
+    en: A process has no password.
+  - choice: Le nom d'un paquet
+    fr: Un paquet a un nom, pas un PID.
+    en: A package has a name, not a PID.
+  - choice: Un type de fichier
+    fr: Le PID ne décrit pas un fichier.
+    en: The PID does not describe a file.
+- text: Que fait Ctrl+C dans un terminal ?
+  why:
+  - choice: Il copie le texte sélectionné
+    fr: Dans un terminal, copier se fait avec Ctrl+Maj+C.
+    en: In a terminal, copying is Ctrl+Shift+C.
+  - choice: Il ferme le terminal
+    fr: Le terminal reste ouvert ; seul le programme s'arrête.
+    en: The terminal stays open; only the program stops.
+  - choice: Il met le programme en pause
+    fr: La pause, c'est Ctrl+Z.
+    en: Pausing is Ctrl+Z.
+- text: Que fait « systemctl start nginx » ?
+  why:
+  - choice: Il installe nginx
+    fr: Installer se fait avec dnf install.
+    en: Installing is done with dnf install.
+  - choice: Il active nginx au démarrage de la machine
+    fr: Le démarrage automatique, c'est enable.
+    en: Automatic start is enable.
+  - choice: Il affiche l'état de nginx
+    fr: L'état, c'est status.
+    en: The state is status.
+- text: Quelle commande affiche l'état d'un service ?
+  why:
+  - choice: systemctl show-me sshd
+    fr: show-me n'existe pas ; systemctl show existe, mais pour les propriétés brutes.
+    en: show-me does not exist; systemctl show exists, but for raw properties.
+  - choice: service sshd info
+    fr: service n'a pas de verbe info.
+    en: service has no info verb.
+  - choice: ps sshd
+    fr: ps prend des options, pas un nom de service.
+    en: ps takes options, not a service name.
+- text: Que fait le caractère « & » à la fin d'une commande ?
+  why:
+  - choice: Il lance la commande deux fois
+    fr: '& ne lance la commande qu''une fois.'
+    en: '& runs the command only once.'
+  - choice: Il enchaîne avec la commande suivante
+    fr: Enchaîner, c'est ; ou &&.
+    en: Chaining is ; or &&.
+  - choice: Il donne les droits root
+    fr: Les droits root se demandent avec sudo.
+    en: Root rights are requested with sudo.
+- text: Qu'est-ce qu'un service (ou démon) sous Linux ?
+  why:
+  - choice: Un programme malveillant
+    fr: 'Un démon n''a rien de malveillant : c''est un programme ordinaire.'
+    en: 'A daemon is nothing malicious: it is an ordinary program.'
+  - choice: Un fichier de configuration
+    fr: Un service a des fichiers de configuration, mais c'est un programme.
+    en: A service has configuration files, but it is a program.
+  - choice: Un compte administrateur
+    fr: Un service tourne sous un compte, il n'en est pas un.
+    en: A service runs under an account, it is not one.
+- text: Que fait « systemctl enable sshd » ?
+  why:
+  - choice: Il démarre sshd tout de suite
+    fr: Démarrer tout de suite, c'est start (ou enable --now).
+    en: Starting right away is start (or enable --now).
+  - choice: Il autorise sshd dans le pare-feu
+    fr: Le pare-feu se règle avec firewall-cmd.
+    en: The firewall is set with firewall-cmd.
+  - choice: Il installe sshd
+    fr: Installer se fait avec dnf.
+    en: Installing is done with dnf.
+- text: Quelle commande arrête le service nginx ?
+  why:
+  - choice: systemctl kill-all nginx
+    fr: kill-all n'est pas un verbe de systemctl.
+    en: kill-all is not a systemctl verb.
+  - choice: systemctl end nginx
+    fr: end n'est pas un verbe de systemctl.
+    en: end is not a systemctl verb.
+  - choice: nginx --quit-all
+    fr: nginx n'a pas d'option --quit-all.
+    en: nginx has no --quit-all option.
+- text: Quelles commandes éteignent la machine ? (2 réponses)
+  why:
+  - choice: logout
+    fr: logout ferme seulement ta session.
+    en: logout only closes your session.
+  - choice: exit
+    fr: exit ferme seulement le shell courant.
+    en: exit only closes the current shell.
+- text: Quelle commande redémarre la machine ?
+  why:
+  - choice: restart
+    fr: restart n'est pas une commande Linux seule ; c'est un verbe de systemctl.
+    en: restart is not a standalone Linux command; it is a systemctl verb.
+  - choice: reload
+    fr: reload s'emploie avec systemctl, pour relire une configuration.
+    en: reload is used with systemctl, to reread a configuration.
+  - choice: reset
+    fr: reset remet le terminal en état, pas la machine.
+    en: reset restores the terminal, not the machine.
+- text: Sur Rocky Linux, quel programme a le PID 1 ?
+  why:
+  - choice: bash
+    fr: bash est un shell, lancé bien plus tard.
+    en: bash is a shell, started much later.
+  - choice: init.d
+    fr: init.d est l'ancien dossier des scripts de démarrage.
+    en: init.d is the old directory of startup scripts.
+  - choice: kernel
+    fr: Le noyau n'est pas un processus avec un PID.
+    en: The kernel is not a process with a PID.
+- text: Que montre la commande uptime ?
+  why:
+  - choice: L'heure de la prochaine mise à jour
+    fr: uptime ne parle pas de mises à jour.
+    en: uptime says nothing about updates.
+  - choice: La vitesse du réseau
+    fr: La vitesse du réseau ne s'y trouve pas.
+    en: Network speed is not shown there.
+  - choice: Le temps restant de batterie
+    fr: La batterie se lit avec upower.
+    en: The battery is read with upower.
+- text: Que fait Ctrl+Z dans un terminal ?
+  why:
+  - choice: Il annule la dernière commande
+    fr: Le shell n'a pas d'annulation de commande.
+    en: The shell has no command undo.
+  - choice: Il ferme le terminal
+    fr: Fermer le terminal, c'est exit ou Ctrl+D.
+    en: Closing the terminal is exit or Ctrl+D.
+  - choice: Il efface l'écran
+    fr: Effacer l'écran, c'est Ctrl+L ou clear.
+    en: Clearing the screen is Ctrl+L or clear.
+- text: Que veut dire le « d » final de sshd ou crond ?
+  why:
+  - choice: debug
+    fr: Le débogage n'a rien à voir avec ce d.
+    en: Debugging has nothing to do with this d.
+  - choice: disabled
+    fr: « disabled » serait un état, pas un nom de programme.
+    en: '"disabled" would be a state, not a program name.'
+  - choice: download
+    fr: 'Rien n''est téléchargé : le d vient de « daemon ».'
+    en: 'Nothing is downloaded: the d comes from "daemon".'
+- text: Quelle touche quitte la commande top ?
+  why:
+  - choice: x
+    fr: x ne quitte pas top.
+    en: x does not quit top.
+  - choice: Échap
+    fr: Échap ne quitte pas top.
+    en: Esc does not quit top.
+  - choice: Entrée
+    fr: Entrée rafraîchit l'affichage sans quitter.
+    en: Enter refreshes the display without quitting.
+- text: Quel signal envoie « kill 1234 » sans autre option ?
+  why:
+  - choice: SIGKILL (9)
+    fr: SIGKILL s'obtient avec kill -9.
+    en: SIGKILL is sent with kill -9.
+  - choice: SIGINT (2)
+    fr: SIGINT, c'est ce qu'envoie Ctrl+C.
+    en: SIGINT is what Ctrl+C sends.
+  - choice: SIGHUP (1)
+    fr: SIGHUP s'obtient avec kill -1 ou kill -HUP.
+    en: SIGHUP is sent with kill -1 or kill -HUP.
+- text: Que fait « kill -9 1234 » ?
+  why:
+  - choice: Il l'arrête dans 9 secondes
+    fr: Le 9 est le numéro du signal, pas un délai.
+    en: 9 is the signal number, not a delay.
+  - choice: Il tue 9 processus
+    fr: kill vise ici un seul PID.
+    en: kill targets a single PID here.
+  - choice: Il le met en pause
+    fr: La pause, c'est SIGSTOP.
+    en: Pausing is SIGSTOP.
+- text: Que fait la commande fg ?
+  why:
+  - choice: Elle force l'arrêt d'une tâche
+    fr: Forcer l'arrêt, c'est kill.
+    en: Forcing a stop is kill.
+  - choice: Elle affiche le groupe d'un fichier
+    fr: Le groupe d'un fichier se lit avec ls -l.
+    en: A file's group is read with ls -l.
+  - choice: Elle lance un programme graphique
+    fr: fg ne lance pas de nouveau programme.
+    en: fg does not start a new program.
+- text: Après Ctrl+Z, quelle commande relance la tâche en arrière-plan ?
+  why:
+  - choice: fg
+    fr: fg la ramène au premier plan, ce qui bloque le terminal.
+    en: fg brings it to the foreground, which blocks the terminal.
+  - choice: back
+    fr: back n'est pas une commande du shell.
+    en: back is not a shell command.
+  - choice: run
+    fr: run n'est pas une commande du shell.
+    en: run is not a shell command.
+- text: Dans la colonne STAT de ps, que signifie « Z » ?
+  why:
+  - choice: Processus en veille profonde
+    fr: Le sommeil, c'est S (ou D).
+    en: Sleeping is S (or D).
+  - choice: Processus compressé
+    fr: Un processus n'est jamais compressé.
+    en: A process is never compressed.
+  - choice: Processus prioritaire
+    fr: La priorité se voit dans les colonnes PRI et NI.
+    en: Priority shows in the PRI and NI columns.
+- text: À quoi sert nohup devant une commande ?
+  why:
+  - choice: Elle s'exécute sans affichage d'erreur
+    fr: Les erreurs s'affichent toujours, ou vont dans nohup.out.
+    en: Errors still show, or go into nohup.out.
+  - choice: Elle ne peut pas être interrompue par root
+    fr: root peut toujours l'arrêter.
+    en: root can still stop it.
+  - choice: Elle tourne sans réseau
+    fr: nohup ne touche pas au réseau.
+    en: nohup does not touch the network.
+- text: Que montre « journalctl -u sshd » ?
+  why:
+  - choice: Les utilisateurs connectés en SSH
+    fr: Les connexions se voient avec who ou last.
+    en: Logins show with who or last.
+  - choice: La configuration de sshd
+    fr: La configuration est dans /etc/ssh/sshd_config.
+    en: The configuration is in /etc/ssh/sshd_config.
+  - choice: Les mises à jour de sshd
+    fr: Les mises à jour se voient avec dnf history.
+    en: Updates show with dnf history.
+- text: Que fait l'option -f de journalctl ?
+  why:
+  - choice: Elle filtre les erreurs
+    fr: Filtrer par gravité, c'est -p.
+    en: Filtering by severity is -p.
+  - choice: Elle force la suppression du journal
+    fr: journalctl -f ne supprime rien.
+    en: journalctl -f deletes nothing.
+  - choice: Elle affiche le journal complet sans pagination
+    fr: Sans pagination, c'est --no-pager.
+    en: Without paging is --no-pager.
+- text: Quelles commandes envoient un signal à tous les processus d'un nom donné ? (2 réponses)
+  why:
+  - choice: kill -a
+    fr: kill n'a pas d'option -a pour viser un nom.
+    en: kill has no -a option to target a name.
+  - choice: stopall
+    fr: stopall n'existe pas.
+    en: stopall does not exist.
+- text: Que fait « pgrep sshd » ?
+  why:
+  - choice: Il cherche sshd dans les fichiers
+    fr: Chercher dans des fichiers, c'est grep.
+    en: Searching files is grep.
+  - choice: Il arrête sshd
+    fr: Arrêter, c'est pkill ou systemctl stop.
+    en: Stopping is pkill or systemctl stop.
+  - choice: Il installe sshd
+    fr: Installer, c'est dnf install.
+    en: Installing is dnf install.
+- text: Que répond « systemctl is-enabled sshd » ?
+  why:
+  - choice: Si sshd tourne en ce moment
+    fr: Pour savoir s'il tourne, c'est is-active.
+    en: To know whether it runs, use is-active.
+  - choice: Si sshd est installé
+    fr: L'installation se vérifie avec rpm -q.
+    en: Installation is checked with rpm -q.
+  - choice: Si sshd accepte les connexions root
+    fr: L'accès root se règle dans sshd_config.
+    en: Root access is set in sshd_config.
+- text: Que fait « nice -n 10 sauvegarde.sh » ?
+  why:
+  - choice: Il le lance 10 fois
+    fr: nice ne répète rien.
+    en: nice repeats nothing.
+  - choice: Il le lance dans 10 secondes
+    fr: Différer, c'est at ou sleep.
+    en: Delaying is at or sleep.
+  - choice: Il le lance avec 10 processeurs
+    fr: Le nombre de processeurs se règle avec taskset.
+    en: The number of CPUs is set with taskset.
+- text: Quelle est la plage des valeurs nice ?
+  why:
+  - choice: De 0 à 100
+    fr: nice ne va pas jusqu'à 100.
+    en: nice does not go up to 100.
+  - choice: De 1 à 10
+    fr: La plage est bien plus large, et inclut des valeurs négatives.
+    en: The range is much wider and includes negative values.
+  - choice: De -1 à 1
+    fr: La plage va de -20 à 19.
+    en: The range goes from -20 to 19.
+- text: Que désigne le PPID d'un processus ?
+  why:
+  - choice: Son PID prioritaire
+    fr: Le premier P veut dire « parent », pas « prioritaire ».
+    en: The first P stands for "parent", not "priority".
+  - choice: Le PID du premier processus
+    fr: Le premier processus, c'est le PID 1.
+    en: The first process is PID 1.
+  - choice: Son PID précédent
+    fr: Les PID ne gardent pas d'historique.
+    en: PIDs keep no history.
+- text: Que fait « crontab -e » ?
+  why:
+  - choice: Il exécute toutes les tâches tout de suite
+    fr: crontab -e ouvre un éditeur, il n'exécute rien.
+    en: crontab -e opens an editor, it runs nothing.
+  - choice: Il efface les tâches planifiées
+    fr: Effacer les tâches, c'est crontab -r.
+    en: Erasing the tasks is crontab -r.
+  - choice: Il affiche l'heure
+    fr: L'heure s'affiche avec date.
+    en: The time is shown with date.
+- text: Quand s'exécute la ligne cron « 0 3 * * * /opt/sauvegarde.sh » ?
+  why:
+  - choice: Toutes les 3 minutes
+    fr: Toutes les 3 minutes s'écrirait */3 * * * *.
+    en: Every 3 minutes would be */3 * * * *.
+  - choice: Le 3 de chaque mois
+    fr: Le 3 du mois serait le troisième champ, pas le deuxième.
+    en: The 3rd of the month would be the third field, not the second.
+  - choice: Trois fois par jour
+    fr: Trois fois par jour demanderait trois heures dans le champ des heures.
+    en: Three times a day would need three hours in the hour field.
+- text: Que représentent les trois nombres de « load average » ?
+  why:
+  - choice: Processeur, mémoire, disque
+    fr: La charge ne détaille pas processeur, mémoire et disque.
+    en: The load does not split CPU, memory and disk.
+  - choice: Minimum, moyenne, maximum
+    fr: Ce sont trois moyennes, pas un minimum et un maximum.
+    en: They are three averages, not a minimum and a maximum.
+  - choice: Utilisateurs, services, noyau
+    fr: La charge compte des tâches, pas des catégories d'utilisateurs.
+    en: The load counts tasks, not categories of users.
+- text: Où l'administrateur doit-il placer ses propres fichiers d'unité systemd ?
+  why:
+  - choice: /usr/lib/systemd/system
+    fr: '/usr/lib/systemd/system appartient aux paquets : une mise à jour l''écrase.'
+    en: '/usr/lib/systemd/system belongs to packages: an update overwrites it.'
+  - choice: /var/lib/systemd
+    fr: /var/lib/systemd garde l'état de systemd, pas les unités.
+    en: /var/lib/systemd keeps systemd's state, not units.
+  - choice: /etc/init.d
+    fr: /etc/init.d est l'ancien système de scripts.
+    en: /etc/init.d is the old script system.
+- text: Dans une unité de service, que fait « Restart=on-failure » ?
+  why:
+  - choice: Le service redémarre chaque jour
+    fr: Pour une relance planifiée, il faudrait un timer.
+    en: A scheduled restart would need a timer.
+  - choice: La machine redémarre si le service échoue
+    fr: Seul le service est relancé, pas la machine.
+    en: Only the service is restarted, not the machine.
+  - choice: Le service ne redémarre jamais
+    fr: on-failure relance bien le service en cas d'erreur.
+    en: on-failure does restart the service on error.
+- text: Que signifie « WantedBy=multi-user.target » dans la section [Install] ?
+  why:
+  - choice: Le service est réservé aux utilisateurs multiples
+    fr: « Multi-utilisateur » désigne un mode de démarrage, pas un public.
+    en: '"Multi-user" is a boot mode, not an audience.'
+  - choice: Le service démarre avant tout le reste
+    fr: L'ordre se règle avec After= et Before=.
+    en: Order is set with After= and Before=.
+  - choice: Le service ne peut pas être désactivé
+    fr: systemctl disable fonctionne toujours.
+    en: systemctl disable still works.
+- text: Quelle commande affiche la cible (target) de démarrage par défaut ?
+  why:
+  - choice: systemctl default
+    fr: systemctl default bascule vers la cible par défaut, il ne l'affiche pas.
+    en: systemctl default switches to the default target, it does not show it.
+  - choice: runlevel --show
+    fr: runlevel n'a pas d'option --show.
+    en: runlevel has no --show option.
+  - choice: systemctl boot-target
+    fr: boot-target n'est pas un verbe de systemctl.
+    en: boot-target is not a systemctl verb.
+- text: Que fait « systemctl mask cups » de plus que disable ?
+  why:
+  - choice: Il cache le service dans les listes
+    fr: 'mask n''a rien d''esthétique : il bloque le démarrage.'
+    en: 'mask is nothing cosmetic: it blocks starting.'
+  - choice: Il chiffre la configuration
+    fr: mask ne chiffre rien.
+    en: mask encrypts nothing.
+  - choice: Il supprime le paquet
+    fr: Supprimer le paquet, c'est dnf remove.
+    en: Removing the package is dnf remove.
+- text: Que montre « journalctl -b » ?
+  why:
+  - choice: Les messages en binaire
+    fr: -b veut dire « boot », pas binaire.
+    en: -b means "boot", not binary.
+  - choice: Les sauvegardes du journal
+    fr: Le journal n'a pas de sauvegardes séparées.
+    en: The journal has no separate backups.
+  - choice: Les messages des comptes bloqués
+    fr: Les comptes bloqués se voient avec faillock.
+    en: Locked accounts show with faillock.
+- text: Que filtre « journalctl -p err » ?
+  why:
+  - choice: Les messages d'un processus nommé err
+    fr: -p filtre la priorité, pas un nom de processus.
+    en: -p filters priority, not a process name.
+  - choice: Les erreurs de mot de passe
+    fr: -p ne cible pas les mots de passe.
+    en: -p does not target passwords.
+  - choice: Les messages en anglais
+    fr: La langue n'a rien à voir avec -p.
+    en: Language has nothing to do with -p.
+- text: Où journald garde-t-il le journal pour qu'il survive aux redémarrages ?
+  why:
+  - choice: /run/log/journal
+    fr: '/run/log/journal est en mémoire : perdu à l''arrêt.'
+    en: '/run/log/journal is in memory: lost at shutdown.'
+  - choice: /tmp/journal
+    fr: /tmp peut être vidé au démarrage.
+    en: /tmp may be emptied at boot.
+  - choice: /etc/journal
+    fr: /etc contient la configuration, pas des journaux.
+    en: /etc holds configuration, not logs.
+- text: Comment fonctionne un timer systemd ?
+  why:
+  - choice: Il remplace l'horloge du système
+    fr: L'horloge du système ne dépend pas des timers.
+    en: The system clock does not depend on timers.
+  - choice: Il limite la durée d'un service
+    fr: Limiter la durée, c'est RuntimeMaxSec=.
+    en: Limiting the duration is RuntimeMaxSec=.
+  - choice: Il lit /etc/crontab
+    fr: Les timers n'utilisent pas /etc/crontab.
+    en: Timers do not use /etc/crontab.
+- text: À quoi sert souvent le signal SIGHUP pour un démon ?
+  why:
+  - choice: À le tuer immédiatement
+    fr: Tuer immédiatement, c'est SIGKILL.
+    en: Killing immediately is SIGKILL.
+  - choice: À le mettre en pause
+    fr: La pause, c'est SIGSTOP.
+    en: Pausing is SIGSTOP.
+  - choice: À vider son journal
+    fr: Le journal ne se vide pas avec un signal.
+    en: The journal is not emptied with a signal.
+- text: Comment se débarrasser d'un processus zombie ?
+  why:
+  - choice: kill -9 sur le zombie
+    fr: 'Un zombie est déjà mort : SIGKILL n''a aucun effet.'
+    en: 'A zombie is already dead: SIGKILL has no effect.'
+  - choice: Redémarrer obligatoirement la machine
+    fr: 'Le redémarrage est inutile : arrêter le parent suffit.'
+    en: 'A reboot is unnecessary: stopping the parent is enough.'
+  - choice: Supprimer /proc/PID
+    fr: '/proc est virtuel : on ne peut pas y supprimer un processus.'
+    en: '/proc is virtual: you cannot delete a process there.'
+- text: Que devient un processus dont le parent se termine ?
+  why:
+  - choice: Il est tué aussi
+    fr: La mort du parent ne tue pas l'enfant.
+    en: The parent's death does not kill the child.
+  - choice: Il devient zombie
+    fr: Un zombie est un processus terminé ; l'orphelin, lui, tourne encore.
+    en: A zombie is a finished process; the orphan is still running.
+  - choice: Il prend le PID de son parent
+    fr: Un processus garde son PID toute sa vie.
+    en: A process keeps its PID for its whole life.
+- text: Où lire la ligne de commande complète du processus 1234 ?
+  why:
+  - choice: /var/run/1234
+    fr: /var/run contient des fichiers de PID, pas les arguments.
+    en: /var/run holds PID files, not arguments.
+  - choice: /etc/proc/1234
+    fr: /etc/proc n'existe pas.
+    en: /etc/proc does not exist.
+  - choice: /dev/1234
+    fr: /dev contient les périphériques.
+    en: /dev holds devices.
+- text: Que montre « systemctl --failed » ?
+  why:
+  - choice: Les connexions refusées
+    fr: Les connexions refusées sont dans le journal de sshd.
+    en: Refused connections are in sshd's log.
+  - choice: Les paquets mal installés
+    fr: Les paquets se vérifient avec rpm -V.
+    en: Packages are checked with rpm -V.
+  - choice: Les démarrages ratés du mois
+    fr: --failed montre l'état actuel, pas un historique du mois.
+    en: --failed shows the current state, not a monthly history.
+- text: Quelle est la différence entre « systemctl reload » et « systemctl restart » ?
+  why:
+  - choice: reload réinstalle le service
+    fr: reload ne réinstalle rien.
+    en: reload reinstalls nothing.
+  - choice: restart ne change rien à la configuration
+    fr: restart relit aussi la configuration, mais en coupant le service.
+    en: restart also rereads the configuration, but by stopping the service.
+  - choice: Aucune différence
+    fr: 'La différence est réelle : restart coupe les connexions.'
+    en: 'The difference is real: restart drops connections.'
+- text: Dans une unité de service, que contient ExecStart= ?
+  why:
+  - choice: L'heure de démarrage
+    fr: L'heure de démarrage n'est pas dans l'unité.
+    en: The start time is not in the unit.
+  - choice: Le compte qui démarre le service
+    fr: Le compte, c'est User=.
+    en: The account is User=.
+  - choice: La liste des dépendances
+    fr: Les dépendances, ce sont Requires= et Wants=.
+    en: Dependencies are Requires= and Wants=.
+- text: Une unité est modifiée sur le disque mais systemctl status affiche un avertissement. Que faut-il faire ?
+  why:
+  - choice: Redémarrer la machine obligatoirement
+    fr: Un redémarrage complet n'est pas nécessaire.
+    en: A full reboot is not needed.
+  - choice: Réinstaller systemd
+    fr: systemd n'a pas besoin d'être réinstallé.
+    en: systemd does not need reinstalling.
+  - choice: Supprimer le journal
+    fr: Le journal n'y est pour rien.
+    en: The journal is not involved.
+- text: Que fait « systemctl edit nginx » ?
+  why:
+  - choice: Il modifie directement le fichier livré par le paquet
+    fr: systemctl edit ne touche pas au fichier du paquet (sauf avec --full).
+    en: systemctl edit does not touch the package's file (except with --full).
+  - choice: Il ouvre la configuration de nginx
+    fr: Il modifie l'unité systemd, pas la configuration de nginx.
+    en: It edits the systemd unit, not nginx's configuration.
+  - choice: Il recompile nginx
+    fr: systemctl ne compile rien.
+    en: systemctl compiles nothing.
+- text: Que montre « systemd-analyze blame » ?
+  why:
+  - choice: Les services qui ont planté
+    fr: Les services en échec se voient avec systemctl --failed.
+    en: Failed services show with systemctl --failed.
+  - choice: Les utilisateurs fautifs
+    fr: « blame » montre des durées, pas des utilisateurs.
+    en: '"blame" shows durations, not users.'
+  - choice: Les erreurs de configuration
+    fr: Les erreurs de configuration se voient avec systemd-analyze verify.
+    en: Configuration errors show with systemd-analyze verify.
+- text: Que fait « MemoryMax=512M » dans une unité de service ?
+  why:
+  - choice: Il réserve 512 Mio pour le service
+    fr: C'est un plafond, pas une réservation.
+    en: It is a ceiling, not a reservation.
+  - choice: Il limite la taille de ses fichiers
+    fr: La taille des fichiers se limite avec LimitFSIZE=.
+    en: File size is limited with LimitFSIZE=.
+  - choice: Il ajoute 512 Mio de swap
+    fr: Aucun swap n'est ajouté.
+    en: No swap is added.
+- text: Quelle est la différence entre After= et Requires= ?
+  why:
+  - choice: Ce sont des synonymes
+    fr: 'Ce ne sont pas des synonymes : l''un règle l''ordre, l''autre la dépendance.'
+    en: 'They are not synonyms: one sets order, the other dependency.'
+  - choice: After= démarre l'autre unité
+    fr: After= ne démarre rien.
+    en: After= starts nothing.
+  - choice: Requires= règle seulement l'ordre
+    fr: Requires= ne règle pas l'ordre.
+    en: Requires= does not set the order.
+- text: Que veut dire Wants= par rapport à Requires= ?
+  why:
+  - choice: Dépendance plus stricte
+    fr: Wants= est plus souple, pas plus strict.
+    en: Wants= is softer, not stricter.
+  - choice: Unité optionnelle jamais démarrée
+    fr: L'autre unité est bien démarrée.
+    en: The other unit is started.
+  - choice: Démarrage différé d'une heure
+    fr: Wants= ne diffère rien.
+    en: Wants= delays nothing.
+- text: Dans un timer, à quoi sert « Persistent=true » ?
+  why:
+  - choice: À garder le timer après une désinstallation
+    fr: La désinstallation supprime le timer.
+    en: Uninstalling removes the timer.
+  - choice: À répéter sans fin la tâche
+    fr: La répétition se règle avec OnCalendar=.
+    en: Repetition is set with OnCalendar=.
+  - choice: À conserver la sortie de la tâche
+    fr: La sortie va dans le journal, avec ou sans Persistent.
+    en: Output goes to the journal, with or without Persistent.
+- text: Comment voir les messages de la dernière heure ?
+  why:
+  - choice: journalctl -h 1
+    fr: -h affiche l'aide.
+    en: -h shows the help.
+  - choice: journalctl --last 60
+    fr: --last n'existe pas.
+    en: --last does not exist.
+  - choice: journalctl -t 1h
+    fr: -t filtre un identifiant de programme.
+    en: -t filters a program identifier.
+- text: Que fait « journalctl _PID=1234 » ?
+  why:
+  - choice: Il tue le processus 1234
+    fr: journalctl ne tue rien.
+    en: journalctl kills nothing.
+  - choice: Il supprime ces messages
+    fr: Il ne supprime aucun message.
+    en: It deletes no message.
+  - choice: Il crée un journal pour 1234
+    fr: Il ne crée pas de journal.
+    en: It creates no journal.
+- text: Une machine à 4 cœurs a une charge moyenne de 8 depuis 15 minutes. Qu'en déduire ?
+  why:
+  - choice: Elle utilise 8 % du processeur
+    fr: La charge n'est pas un pourcentage.
+    en: The load is not a percentage.
+  - choice: Tout va bien
+    fr: 8 sur 4 cœurs, c'est le double de ce que la machine peut traiter.
+    en: 8 on 4 cores is twice what the machine can handle.
+  - choice: 8 utilisateurs sont connectés
+    fr: Elle compte des tâches, pas des utilisateurs.
+    en: It counts tasks, not users.
+- text: Que signifie l'état « D » d'un processus dans ps ?
+  why:
+  - choice: Processus détaché
+    fr: D ne veut pas dire « détaché ».
+    en: D does not mean "detached".
+  - choice: Processus désactivé
+    fr: D ne veut pas dire « désactivé ».
+    en: D does not mean "disabled".
+  - choice: Processus de débogage
+    fr: D ne veut pas dire « débogage ».
+    en: D does not mean "debug".
+- text: Que font « kill -STOP 1234 » puis « kill -CONT 1234 » ?
+  why:
+  - choice: Ils l'arrêtent puis le relancent depuis le début
+    fr: CONT reprend là où le processus s'était arrêté, pas au début.
+    en: CONT resumes where the process stopped, not from the start.
+  - choice: Ils le tuent puis affichent son état
+    fr: STOP ne tue pas.
+    en: STOP does not kill.
+  - choice: Ils n'ont aucun effet
+    fr: Les deux signaux ont un effet bien réel.
+    en: Both signals have a real effect.
+- text: Que fait l'OOM killer du noyau ?
+  why:
+  - choice: Il nettoie le cache disque
+    fr: Le cache disque est libéré par le noyau, sans tuer personne.
+    en: The disk cache is freed by the kernel without killing anyone.
+  - choice: Il arrête les connexions réseau
+    fr: L'OOM killer ne touche pas au réseau.
+    en: The OOM killer does not touch the network.
+  - choice: Il redémarre la machine
+    fr: Il évite justement le redémarrage.
+    en: It precisely avoids a reboot.
+- text: Que fait « ionice -c3 commande » ?
+  why:
+  - choice: Il compresse les écritures
+    fr: ionice ne compresse rien.
+    en: ionice compresses nothing.
+  - choice: Il limite la commande à 3 Mo/s
+    fr: -c3 désigne une classe, pas un débit.
+    en: -c3 is a class, not a throughput.
+  - choice: Il lance 3 copies
+    fr: ionice ne lance qu'une copie.
+    en: ionice runs a single copy.
+- text: Dans une unité de service, que règle User= ?
+  why:
+  - choice: Le compte autorisé à le redémarrer
+    fr: Les droits de redémarrage se règlent dans polkit ou sudoers.
+    en: Restart rights are set in polkit or sudoers.
+  - choice: Le propriétaire du fichier d'unité
+    fr: User= n'est pas le propriétaire du fichier d'unité.
+    en: User= is not the owner of the unit file.
+  - choice: Le nombre d'utilisateurs maximum
+    fr: User= ne compte pas les utilisateurs.
+    en: User= does not count users.
+- text: À quoi sert « loginctl enable-linger alice » ?
+  why:
+  - choice: alice reste connectée pour toujours
+    fr: linger ne garde pas alice connectée.
+    en: linger does not keep alice logged in.
+  - choice: Les sessions d'alice ne se ferment plus
+    fr: Les sessions se ferment normalement ; seuls les services restent.
+    en: Sessions close normally; only services stay.
+  - choice: alice peut utiliser sudo
+    fr: sudo dépend de sudoers.
+    en: sudo depends on sudoers.
+- text: À quoi sert « trap » dans un script shell ?
+  why:
+  - choice: À bloquer le clavier
+    fr: trap ne bloque pas le clavier.
+    en: trap does not block the keyboard.
+  - choice: À capturer la sortie d'une commande
+    fr: Capturer une sortie, c'est $(…).
+    en: Capturing output is $(…).
+  - choice: À empêcher l'exécution du script
+    fr: trap n'empêche pas l'exécution.
+    en: trap does not prevent execution.
+- text: Quel target systemd correspond à l'ancien niveau d'exécution 3 ?
+  why:
+  - choice: graphical.target
+    fr: graphical.target correspond au niveau 5.
+    en: graphical.target matches level 5.
+  - choice: rescue.target
+    fr: rescue.target correspond au niveau 1.
+    en: rescue.target matches level 1.
+  - choice: emergency.target
+    fr: emergency.target est encore plus réduit que rescue.
+    en: emergency.target is even more minimal than rescue.
+- text: Quelle est la différence entre fork() et exec() ?
+  why:
+  - choice: Ce sont des synonymes
+    fr: Ce sont deux opérations distinctes, qu'on enchaîne.
+    en: They are two distinct operations, used one after the other.
+  - choice: fork tue, exec lance
+    fr: Ni l'un ni l'autre ne tue.
+    en: Neither one kills.
+  - choice: exec duplique, fork remplace
+    fr: C'est l'inverse.
+    en: It is the other way round.
+- text: Que consomme encore un processus zombie ?
+  why:
+  - choice: Sa mémoire
+    fr: Sa mémoire est déjà libérée.
+    en: Its memory is already freed.
+  - choice: Du processeur
+    fr: Il ne s'exécute plus.
+    en: It no longer runs.
+  - choice: Ses fichiers ouverts
+    fr: Ses fichiers sont déjà fermés.
+    en: Its files are already closed.
+- text: Un processus en état D reçoit SIGKILL. Que se passe-t-il ?
+  why:
+  - choice: Il meurt immédiatement
+    fr: Il reste bloqué jusqu'à la fin de l'attente.
+    en: It stays blocked until the wait ends.
+  - choice: Le signal est perdu
+    fr: Le signal attend, il n'est pas perdu.
+    en: The signal waits, it is not lost.
+  - choice: La machine redémarre
+    fr: Rien ne redémarre.
+    en: Nothing restarts.
+- text: Pourquoi « kill -9 1 » ne tue-t-il pas systemd ?
+  why:
+  - choice: systemd n'a pas de PID
+    fr: 'systemd a bien un PID : 1.'
+    en: 'systemd does have a PID: 1.'
+  - choice: Seul le noyau a l'UID 0
+    fr: Le noyau n'a pas d'UID ; c'est la règle propre au PID 1 qui joue.
+    en: The kernel has no UID; the rule specific to PID 1 applies.
+  - choice: SIGKILL est désactivé
+    fr: SIGKILL fonctionne pour les autres processus.
+    en: SIGKILL works for other processes.
+- text: Que fait Type=notify dans une unité ?
+  why:
+  - choice: systemd envoie un courriel au démarrage
+    fr: systemd n'envoie pas de courriel.
+    en: systemd sends no e-mail.
+  - choice: Le service notifie les utilisateurs
+    fr: Les utilisateurs ne sont pas prévenus.
+    en: Users are not notified.
+  - choice: Le journal est envoyé ailleurs
+    fr: Le journal reste local.
+    en: The journal stays local.
+- text: Effet de KillMode=process ?
+  why:
+  - choice: Tous les processus du cgroup sont tués
+    fr: Tout le cgroup, c'est control-group, la valeur par défaut.
+    en: The whole cgroup is control-group, the default.
+  - choice: Le service ne peut pas être arrêté
+    fr: Le service s'arrête bien.
+    en: The service does stop.
+  - choice: Le service tue les autres
+    fr: Le service ne tue aucun autre service.
+    en: The service kills no other service.
+- text: Avec l'activation par socket, qui ouvre le port d'écoute ?
+  why:
+  - choice: Le service, au démarrage de la machine
+    fr: Le service n'est lancé qu'à la première connexion.
+    en: The service is only started at the first connection.
+  - choice: Le pare-feu
+    fr: Le pare-feu filtre, il n'ouvre pas de port d'écoute.
+    en: The firewall filters, it opens no listening port.
+  - choice: Le noyau seul
+    fr: Le noyau gère la socket, mais c'est systemd qui la crée.
+    en: The kernel handles the socket, but systemd creates it.
+- text: Sous Linux, que compte la charge moyenne ?
+  why:
+  - choice: Seulement l'usage processeur
+    fr: Sous Linux, les attentes disque comptent aussi.
+    en: On Linux, disk waits count too.
+  - choice: Les processus de root
+    fr: Tous les processus comptent, pas seulement ceux de root.
+    en: Every process counts, not only root's.
+  - choice: Les utilisateurs connectés
+    fr: Les utilisateurs se comptent avec who.
+    en: Users are counted with who.
+- text: Qui peut lancer un processus avec nice -20 ?
+  why:
+  - choice: Tout le monde
+    fr: Un compte ordinaire ne peut qu'augmenter sa valeur nice.
+    en: An ordinary account can only raise its nice value.
+  - choice: Les membres de wheel
+    fr: wheel donne sudo, pas ce droit directement.
+    en: wheel gives sudo, not this right directly.
+  - choice: Personne
+    fr: root peut le faire.
+    en: root can do it.
+- text: Que fait « chrt -f 50 commande » ?
+  why:
+  - choice: La limite à 50 % du processeur
+    fr: Limiter le pourcentage, c'est CPUQuota= ou cpulimit.
+    en: Limiting the percentage is CPUQuota= or cpulimit.
+  - choice: La lance dans 50 secondes
+    fr: Différer, c'est at ou sleep.
+    en: Delaying is at or sleep.
+  - choice: Lui donne 50 fichiers ouverts
+    fr: Les fichiers ouverts se limitent avec ulimit -n.
+    en: Open files are limited with ulimit -n.
+- text: Que fait « taskset -c 0,1 commande » ?
+  why:
+  - choice: Lance 2 copies
+    fr: taskset ne lance qu'une copie.
+    en: taskset runs a single copy.
+  - choice: Lui donne la priorité 0
+    fr: 0,1 désigne des cœurs, pas une priorité.
+    en: 0,1 are cores, not a priority.
+  - choice: Crée 2 cgroups
+    fr: taskset ne crée pas de cgroup.
+    en: taskset creates no cgroup.
+- text: Effet de Storage=volatile dans journald.conf ?
+  why:
+  - choice: Journal chiffré
+    fr: volatile ne chiffre rien.
+    en: volatile encrypts nothing.
+  - choice: Journal envoyé au réseau
+    fr: L'envoi réseau se règle avec systemd-journal-upload.
+    en: Network sending is set with systemd-journal-upload.
+  - choice: Journal sur disque seulement
+    fr: 'C''est l''inverse : persistent garde le journal sur disque.'
+    en: 'It is the opposite: persistent keeps the journal on disk.'
+- text: Que fait « systemd-run --scope -p MemoryMax=500M cmd » ?
+  why:
+  - choice: Crée un service permanent
+    fr: '--scope est temporaire : rien ne survit à la commande.'
+    en: '--scope is temporary: nothing outlives the command.'
+  - choice: Réserve 500 Mio
+    fr: C'est un plafond, pas une réservation.
+    en: It is a ceiling, not a reservation.
+  - choice: Lance cmd en root
+    fr: La commande garde l'utilisateur qui la lance.
+    en: The command keeps the user who runs it.
+- text: Effet de ProtectSystem=strict dans une unité ?
+  why:
+  - choice: Le service ne peut pas s'arrêter
+    fr: L'arrêt reste possible.
+    en: Stopping stays possible.
+  - choice: Le service est chiffré
+    fr: Rien n'est chiffré.
+    en: Nothing is encrypted.
+  - choice: Le service tourne en root
+    fr: Le compte se règle avec User=.
+    en: The account is set with User=.
+- text: Une commande se termine avec le code 137. Pourquoi ?
+  why:
+  - choice: Fichier introuvable
+    fr: Un fichier introuvable donne souvent 1 ou 2.
+    en: A missing file usually gives 1 or 2.
+  - choice: Erreur de syntaxe
+    fr: Une erreur de syntaxe du shell donne 2.
+    en: A shell syntax error gives 2.
+  - choice: Réussite
+    fr: La réussite, c'est 0.
+    en: Success is 0.
+- text: Que fait « kill -0 1234 » ?
+  why:
+  - choice: Tue le processus
+    fr: Le signal 0 ne tue rien.
+    en: Signal 0 kills nothing.
+  - choice: Le met en pause
+    fr: Le signal 0 ne met rien en pause.
+    en: Signal 0 pauses nothing.
+  - choice: Remet sa priorité à 0
+    fr: La priorité se change avec renice.
+    en: Priority is changed with renice.
+- text: Que règlent StartLimitBurst= et StartLimitIntervalSec= ?
+  why:
+  - choice: La durée maximale d'un service
+    fr: La durée maximale, c'est RuntimeMaxSec=.
+    en: The maximum duration is RuntimeMaxSec=.
+  - choice: Le débit réseau
+    fr: Le débit réseau ne se règle pas ici.
+    en: Network throughput is not set here.
+  - choice: Le nombre de processus
+    fr: Le nombre de processus, c'est TasksMax=.
+    en: The number of processes is TasksMax=.

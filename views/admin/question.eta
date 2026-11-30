@@ -35,15 +35,17 @@
   <p><label>Énoncé (anglais ; vide = même texte)<br><textarea name="text_en" rows="4" cols="80" maxlength="2000"><%= it.form.text_en %></textarea></label></p>
 
   <h2>QCM : réponses proposées</h2>
-  <p>Laisser vides les lignes inutiles. Cocher la ou les bonnes réponses.</p>
+  <p>Laisser vides les lignes inutiles. Cocher la ou les bonnes réponses. « Pourquoi c'est faux » : explication facultative que Maxwell donne quand cette réponse est cochée à tort (texte brut).</p>
   <table>
-    <thead><tr><th>Bonne</th><th>Français</th><th>Anglais</th></tr></thead>
+    <thead><tr><th>Bonne</th><th>Français</th><th>Anglais</th><th>Pourquoi c'est faux (français)</th><th>(anglais)</th></tr></thead>
     <tbody>
 <% it.form.choices.forEach((choice, index) => { %>
       <tr>
         <td><input type="checkbox" name="choice_ok_<%= index + 1 %>" value="1"<%= choice.ok ? ' checked' : '' %>></td>
         <td><input type="text" name="choice_fr_<%= index + 1 %>" size="45" maxlength="2000" value="<%= choice.fr %>"></td>
         <td><input type="text" name="choice_en_<%= index + 1 %>" size="45" maxlength="2000" value="<%= choice.en %>"></td>
+        <td><input type="text" name="choice_why_fr_<%= index + 1 %>" size="30" maxlength="2000" value="<%= choice.why_fr %>"></td>
+        <td><input type="text" name="choice_why_en_<%= index + 1 %>" size="30" maxlength="2000" value="<%= choice.why_en %>"></td>
       </tr>
 <% }) %>
     </tbody>

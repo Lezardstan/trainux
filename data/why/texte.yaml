@@ -1,0 +1,957 @@
+# Explications « why » de Maxwell : texte (258 mauvaises réponses de 86 QCM).
+# Appliquées une seule fois au démarrage de trainux-admin, sans écraser un why déjà rempli.
+# Format : voir src/core/maxwell/seed-why.ts.
+category: texte
+questions:
+- text: Que fait le caractère « | » entre deux commandes ?
+  why:
+  - choice: Il lance les deux en même temps sans lien
+    fr: Lancer deux commandes sans lien, c'est « ; » ou « & ».
+    en: Running two unrelated commands is ";" or "&".
+  - choice: Il lance la seconde si la première échoue
+    fr: « Si la première échoue », c'est « || ».
+    en: '"If the first fails" is "||".'
+  - choice: Il écrit dans un fichier
+    fr: Écrire dans un fichier, c'est « > ».
+    en: Writing to a file is ">".
+- text: Que fait « echo bonjour > note.txt » ?
+  why:
+  - choice: Il ajoute « bonjour » à la fin de note.txt
+    fr: Ajouter à la fin, c'est « >> ».
+    en: Appending is ">>".
+  - choice: Il affiche note.txt
+    fr: Afficher un fichier, c'est cat.
+    en: Printing a file is cat.
+  - choice: Il compare les deux
+    fr: echo ne compare rien.
+    en: echo compares nothing.
+- text: Que fait « >> » ?
+  why:
+  - choice: Il remplace le fichier
+    fr: Remplacer le contenu, c'est « > ».
+    en: Replacing the content is ">".
+  - choice: Il lit le fichier
+    fr: Lire un fichier, c'est « < » ou cat.
+    en: Reading a file is "<" or cat.
+  - choice: Il compare deux fichiers
+    fr: Comparer, c'est diff.
+    en: Comparing is diff.
+- text: Que fait « grep -i erreur journal.txt » ?
+  why:
+  - choice: Il cherche les lignes sans « erreur »
+    fr: Les lignes sans le mot, c'est -v.
+    en: Lines without the word is -v.
+  - choice: Il compte les erreurs
+    fr: Compter, c'est -c.
+    en: Counting is -c.
+  - choice: Il ignore le fichier
+    fr: -i ignore la casse, pas le fichier.
+    en: -i ignores case, not the file.
+- text: Que compte « wc -l fichier » ?
+  why:
+  - choice: Le nombre de mots
+    fr: Les mots, c'est -w.
+    en: Words is -w.
+  - choice: Le nombre de lettres
+    fr: Les caractères, c'est -m (les octets, -c).
+    en: Characters is -m (bytes, -c).
+  - choice: Le nombre de fichiers
+    fr: wc compte dans un fichier, pas des fichiers.
+    en: wc counts inside a file, not files.
+- text: Que fait la commande sort ?
+  why:
+  - choice: Elle supprime les doublons
+    fr: Retirer les doublons, c'est uniq ou sort -u.
+    en: Removing duplicates is uniq or sort -u.
+  - choice: Elle classe les fichiers par taille
+    fr: Classer des fichiers par taille, c'est ls -S.
+    en: Sorting files by size is ls -S.
+  - choice: Elle quitte le shell
+    fr: Quitter le shell, c'est exit.
+    en: Leaving the shell is exit.
+- text: Que contient la variable $HOME ?
+  why:
+  - choice: Le nom de la machine
+    fr: Le nom de la machine est dans $HOSTNAME.
+    en: The machine name is in $HOSTNAME.
+  - choice: La page d'accueil du navigateur
+    fr: Le shell ne connaît pas la page d'accueil du navigateur.
+    en: The shell knows nothing of the browser's home page.
+  - choice: Le dossier courant
+    fr: Le dossier courant est dans $PWD.
+    en: The current directory is in $PWD.
+- text: Que fait la touche Tab dans le terminal ?
+  why:
+  - choice: Elle insère 4 espaces
+    fr: Tab complète, il n'insère pas d'espaces.
+    en: Tab completes, it inserts no spaces.
+  - choice: Elle change de terminal
+    fr: Changer de terminal se fait dans l'émulateur, pas avec Tab.
+    en: Switching terminals is done in the emulator, not with Tab.
+  - choice: Elle valide la commande
+    fr: Valider, c'est Entrée.
+    en: Confirming is Enter.
+- text: Quel éditeur de texte simple affiche ses raccourcis en bas de l'écran ?
+  why:
+  - choice: vi
+    fr: vi n'affiche pas ses raccourcis.
+    en: vi does not show its shortcuts.
+  - choice: sed
+    fr: sed n'est pas un éditeur interactif.
+    en: sed is not an interactive editor.
+  - choice: cat
+    fr: cat affiche un fichier, il ne l'édite pas.
+    en: cat prints a file, it does not edit it.
+- text: Dans vi, comment quitter sans enregistrer ?
+  why:
+  - choice: :wq
+    fr: :wq enregistre avant de quitter.
+    en: :wq saves before quitting.
+  - choice: Ctrl+C
+    fr: Ctrl+C ne quitte pas vi.
+    en: Ctrl+C does not quit vi.
+  - choice: :save
+    fr: :save n'est pas une commande de vi ; c'est :w.
+    en: :save is not a vi command; it is :w.
+- text: Dans vi, quelle touche passe en mode insertion ?
+  why:
+  - choice: q
+    fr: 'q sert à quitter, avec « : » devant.'
+    en: q is for quitting, with ":" before it.
+  - choice: x
+    fr: x supprime le caractère sous le curseur.
+    en: x deletes the character under the cursor.
+  - choice: ':'
+    fr: '« : » ouvre la ligne de commande de vi.'
+    en: '":" opens vi''s command line.'
+- text: 'Dans un script shell, que signale le caractère # en début de ligne ?'
+  why:
+  - choice: Une commande root
+    fr: 'Le # n''a rien à voir avec root dans un script.'
+    en: '# has nothing to do with root in a script.'
+  - choice: Une variable
+    fr: Une variable commence par $.
+    en: A variable starts with $.
+  - choice: La fin du script
+    fr: La fin du script, c'est exit ou la dernière ligne.
+    en: The end of the script is exit or the last line.
+- text: Comment afficher le manuel de la commande ls ?
+  why:
+  - choice: help ls --all
+    fr: help ne concerne que les commandes internes du shell.
+    en: help only covers the shell's built-in commands.
+  - choice: ls --manual
+    fr: ls n'a pas d'option --manual.
+    en: ls has no --manual option.
+  - choice: info-ls
+    fr: info-ls n'existe pas ; ce serait info ls.
+    en: info-ls does not exist; it would be info ls.
+- text: Comment lancer le script script.sh du dossier courant, s'il est exécutable ?
+  why:
+  - choice: script.sh
+    fr: Sans ./, le shell cherche dans PATH, pas dans le dossier courant.
+    en: Without ./, the shell looks in PATH, not in the current directory.
+  - choice: run script.sh
+    fr: run n'est pas une commande Linux.
+    en: run is not a Linux command.
+  - choice: open script.sh
+    fr: open n'exécute pas un script.
+    en: open does not run a script.
+- text: Quelle commande affiche le contenu de deux fichiers à la suite ?
+  why:
+  - choice: join a.txt b.txt
+    fr: join fusionne des lignes selon un champ commun.
+    en: join merges lines on a common field.
+  - choice: echo a.txt b.txt
+    fr: echo affiche les noms, pas le contenu.
+    en: echo prints the names, not the content.
+  - choice: ls a.txt b.txt
+    fr: ls liste les fichiers, sans leur contenu.
+    en: ls lists files, without their content.
+- text: Que fait « ls | sort -r » ?
+  why:
+  - choice: Il supprime les fichiers
+    fr: ls et sort ne suppriment rien.
+    en: ls and sort delete nothing.
+  - choice: Il trie les fichiers par taille
+    fr: -r inverse l'ordre, il ne trie pas par taille.
+    en: -r reverses the order, it does not sort by size.
+  - choice: Il affiche les fichiers cachés
+    fr: Les fichiers cachés demandent ls -a.
+    en: Hidden files need ls -a.
+- text: Que fait « grep -v '^#' fichier.conf » ?
+  why:
+  - choice: Il affiche les commentaires
+    fr: '-v inverse : ce sont justement les autres lignes.'
+    en: '-v inverts: these are precisely the other lines.'
+  - choice: Il affiche la version
+    fr: -v n'est pas « version » ici.
+    en: -v is not "version" here.
+  - choice: Il supprime les commentaires du fichier
+    fr: grep affiche, il ne modifie jamais le fichier.
+    en: grep prints, it never modifies the file.
+- text: Que fait « grep -rn TODO src/ » ?
+  why:
+  - choice: Il remplace TODO
+    fr: grep cherche, il ne remplace pas.
+    en: grep searches, it does not replace.
+  - choice: Il compte les fichiers
+    fr: -n numérote les lignes, il ne compte pas de fichiers.
+    en: -n numbers lines, it does not count files.
+  - choice: Il trie src/
+    fr: grep ne trie rien.
+    en: grep sorts nothing.
+- text: Pourquoi écrire « sort | uniq » plutôt que uniq seul ?
+  why:
+  - choice: uniq ne marche que sur des chiffres
+    fr: uniq marche sur n'importe quel texte.
+    en: uniq works on any text.
+  - choice: sort est obligatoire avant toute commande
+    fr: sort n'est pas obligatoire en général, seulement avant uniq.
+    en: sort is not required in general, only before uniq.
+  - choice: Pour aller plus vite
+    fr: Le but est le résultat juste, pas la vitesse.
+    en: The point is the correct result, not speed.
+- text: Que fait « tr 'a-z' 'A-Z' » ?
+  why:
+  - choice: Il trie de A à Z
+    fr: tr remplace des caractères, il ne trie pas.
+    en: tr replaces characters, it does not sort.
+  - choice: Il traduit en anglais
+    fr: « tr » ne veut pas dire « translate » au sens de langue.
+    en: '"tr" does not mean translating languages.'
+  - choice: Il remplace le mot a-z
+    fr: a-z est une plage de lettres, pas un mot.
+    en: a-z is a range of letters, not a word.
+- text: Que fait « sed 's/chat/chien/g' fichier » ?
+  why:
+  - choice: Il modifie le fichier sur le disque
+    fr: Sans -i, sed n'écrit pas sur le disque.
+    en: Without -i, sed writes nothing to disk.
+  - choice: Il ne remplace que le premier du fichier
+    fr: Le g remplace tout, sur chaque ligne.
+    en: The g replaces everything, on every line.
+  - choice: Il cherche « chat » sans remplacer
+    fr: s/…/…/ remplace bel et bien.
+    en: s/…/…/ does replace.
+- text: Que fait « commande 2> erreurs.txt » ?
+  why:
+  - choice: Il lance la commande deux fois
+    fr: 2 désigne la sortie d'erreur, pas un nombre de lancements.
+    en: 2 is the error output, not a number of runs.
+  - choice: Il écrit la sortie normale dans le fichier
+    fr: La sortie normale reste à l'écran.
+    en: Normal output stays on screen.
+  - choice: Il garde les 2 dernières erreurs
+    fr: Toutes les erreurs y vont, pas seulement deux.
+    en: All errors go there, not just two.
+- text: Que fait « commande > tout.log 2>&1 » ?
+  why:
+  - choice: Il envoie les erreurs à l'écran
+    fr: Les erreurs suivent la sortie dans le fichier.
+    en: Errors follow the output into the file.
+  - choice: Il écrit dans un fichier nommé &1
+    fr: '&1 désigne la sortie standard, pas un fichier.'
+    en: '&1 means standard output, not a file.'
+  - choice: Il lance deux commandes
+    fr: Une seule commande est lancée.
+    en: Only one command runs.
+- text: À quoi sert /dev/null ?
+  why:
+  - choice: À stocker les fichiers vides
+    fr: /dev/null ne stocke rien.
+    en: /dev/null stores nothing.
+  - choice: À désigner un disque absent
+    fr: Ce n'est pas un disque.
+    en: It is not a disk.
+  - choice: À effacer un disque
+    fr: Écrire dans /dev/null n'efface aucun disque.
+    en: Writing to /dev/null erases no disk.
+- text: Que contient $? juste après une commande ?
+  why:
+  - choice: Son PID
+    fr: Le PID de la dernière tâche de fond est dans $!.
+    en: The PID of the last background job is in $!.
+  - choice: Son nombre d'arguments
+    fr: Le nombre d'arguments est dans $#.
+    en: The number of arguments is in $#.
+  - choice: Sa durée
+    fr: La durée se mesure avec time.
+    en: Duration is measured with time.
+- text: Que fait « mkdir test && cd test » ?
+  why:
+  - choice: Il fait les deux, quoi qu'il arrive
+    fr: Avec ;, les deux s'enchaînent quoi qu'il arrive.
+    en: With ;, both run no matter what.
+  - choice: Il n'entre que si la création a échoué
+    fr: C'est « || » qui agit en cas d'échec.
+    en: It is "||" that acts on failure.
+  - choice: Il lance les deux en parallèle
+    fr: '&& enchaîne, il ne lance pas en parallèle.'
+    en: '&& chains, it does not run in parallel.'
+- text: Quelle différence entre 'texte $HOME' et "texte $HOME" ?
+  why:
+  - choice: Aucune
+    fr: La différence est réelle.
+    en: The difference is real.
+  - choice: Les guillemets simples remplacent les variables
+    fr: 'C''est l''inverse : les apostrophes gardent le texte tel quel.'
+    en: 'It is the opposite: single quotes keep the text as is.'
+  - choice: Les guillemets doubles sont interdits
+    fr: Les guillemets doubles sont permis.
+    en: Double quotes are allowed.
+- text: 'À quoi sert la ligne « #!/bin/bash » en tête d''un script ?'
+  why:
+  - choice: C'est un simple commentaire
+    fr: 'Ce n''est pas un simple commentaire : le système le lit.'
+    en: 'It is not a mere comment: the system reads it.'
+  - choice: Elle donne les droits root
+    fr: Il ne donne aucun droit root.
+    en: It grants no root rights.
+  - choice: Elle rend le script exécutable
+    fr: Le droit x reste nécessaire.
+    en: The x permission is still needed.
+- text: Que fait « alias ll='ls -l' » ?
+  why:
+  - choice: Il renomme la commande ls
+    fr: ls garde son nom.
+    en: ls keeps its name.
+  - choice: Il crée un fichier ll
+    fr: alias ne crée pas de fichier.
+    en: alias creates no file.
+  - choice: Il installe ll
+    fr: Rien n'est installé.
+    en: Nothing is installed.
+- text: Que fait « export EDITOR=nano » ?
+  why:
+  - choice: Il installe nano
+    fr: export n'installe rien.
+    en: export installs nothing.
+  - choice: Il exporte un fichier
+    fr: « export » concerne les variables, pas les fichiers.
+    en: '"export" is about variables, not files.'
+  - choice: Il change l'éditeur de tous les utilisateurs
+    fr: Seuls les programmes lancés depuis ce shell sont touchés.
+    en: Only programs started from this shell are affected.
+- text: Que fait « diff ancien.conf nouveau.conf » ?
+  why:
+  - choice: Il fusionne les fichiers
+    fr: Fusionner, c'est patch ou un outil de fusion.
+    en: Merging is patch or a merge tool.
+  - choice: Il remplace l'ancien par le nouveau
+    fr: diff ne remplace rien.
+    en: diff replaces nothing.
+  - choice: Il compare leurs tailles
+    fr: Les tailles se comparent avec ls -l.
+    en: Sizes are compared with ls -l.
+- text: Dans une expression régulière, que signifie « $ » ?
+  why:
+  - choice: Une variable
+    fr: Dans une expression régulière, $ n'est pas une variable.
+    en: In a regular expression, $ is not a variable.
+  - choice: N'importe quel caractère
+    fr: N'importe quel caractère, c'est « . ».
+    en: Any character is ".".
+  - choice: Le début de la ligne
+    fr: Le début de ligne, c'est « ^ ».
+    en: The start of the line is "^".
+- text: Dans une expression régulière, que signifie « . » ?
+  why:
+  - choice: Un point uniquement
+    fr: Un vrai point s'écrit « \. ».
+    en: A literal dot is written "\.".
+  - choice: La fin de la ligne
+    fr: La fin de ligne, c'est « $ ».
+    en: The end of the line is "$".
+  - choice: Rien
+    fr: « . » correspond bien à un caractère.
+    en: '"." does match a character.'
+- text: Que fait « head -n 5 fichier | tail -n 1 » ?
+  why:
+  - choice: Il affiche les 5 dernières lignes
+    fr: Les 5 dernières, ce serait tail -n 5.
+    en: The last 5 would be tail -n 5.
+  - choice: Il affiche les lignes 1 et 5
+    fr: tail -n 1 ne garde qu'une ligne.
+    en: tail -n 1 keeps only one line.
+  - choice: Il affiche 6 lignes
+    fr: Une seule ligne sort au final.
+    en: Only one line comes out in the end.
+- text: 'Que fait « awk -F: ''{print $1}'' /etc/passwd » ?'
+  why:
+  - choice: Il affiche la première ligne
+    fr: La première ligne, c'est head -n 1.
+    en: The first line is head -n 1.
+  - choice: Il compte les comptes
+    fr: Compter, c'est wc -l.
+    en: Counting is wc -l.
+  - choice: Il modifie /etc/passwd
+    fr: awk affiche, il ne modifie pas le fichier.
+    en: awk prints, it does not modify the file.
+- text: Que contient fichiers après « fichiers=$(ls /etc) » ?
+  why:
+  - choice: Le texte « ls /etc »
+    fr: $( ) exécute la commande, il ne garde pas son texte.
+    en: $( ) runs the command, it does not keep its text.
+  - choice: Le code de retour de ls
+    fr: Le code de retour est dans $?.
+    en: The return code is in $?.
+  - choice: Rien
+    fr: La variable contient bien la sortie de ls.
+    en: The variable does hold ls's output.
+- text: Quelle boucle traite chaque fichier .log du dossier ?
+  why:
+  - choice: for f = *.log { echo $f }
+    fr: Ce n'est pas la syntaxe de bash.
+    en: That is not bash syntax.
+  - choice: foreach *.log echo
+    fr: foreach n'existe pas en bash.
+    en: foreach does not exist in bash.
+  - choice: while *.log; do echo; done
+    fr: while attend une condition, pas une liste de fichiers.
+    en: while expects a condition, not a list of files.
+- text: Que teste « [ -f /etc/hosts ] » ?
+  why:
+  - choice: Que le fichier est vide
+    fr: Fichier non vide, c'est -s.
+    en: Non-empty file is -s.
+  - choice: Que le fichier est exécutable
+    fr: Exécutable, c'est -x.
+    en: Executable is -x.
+  - choice: Que c'est un dossier
+    fr: Un dossier, c'est -d.
+    en: A directory is -d.
+- text: Dans un script, que contiennent $1 et $# ?
+  why:
+  - choice: Le PID, et le nom du script
+    fr: Le PID est dans $$, le nom du script dans $0.
+    en: The PID is in $$, the script name in $0.
+  - choice: La première ligne, et le nombre de lignes
+    fr: Les arguments ne sont pas des lignes de fichier.
+    en: Arguments are not file lines.
+  - choice: Le code de retour, et l'utilisateur
+    fr: Le code de retour est dans $?.
+    en: The return code is in $?.
+- text: Quel fichier est lu à chaque ouverture d'un shell bash interactif ?
+  why:
+  - choice: /etc/passwd
+    fr: /etc/passwd décrit les comptes.
+    en: /etc/passwd describes accounts.
+  - choice: ~/.history
+    fr: L'historique est dans ~/.bash_history, et ce n'est pas un réglage.
+    en: History is in ~/.bash_history, and it is not a setting.
+  - choice: /etc/shells
+    fr: /etc/shells liste les shells permis.
+    en: /etc/shells lists the allowed shells.
+- text: 'Que fait ce bloc ?
+
+    cat <<EOF > info.txt
+
+    Bonjour
+
+    EOF'
+  why:
+  - choice: Il lit info.txt jusqu'à EOF
+    fr: 'Rien n''est lu : le texte vient du script lui-même.'
+    en: 'Nothing is read: the text comes from the script itself.'
+  - choice: Il affiche une erreur
+    fr: C'est une syntaxe valide de bash.
+    en: It is valid bash syntax.
+  - choice: Il ferme le fichier
+    fr: EOF est un simple repère de fin.
+    en: EOF is just an end marker.
+- text: Que fait « set -e » en tête d'un script ?
+  why:
+  - choice: Il affiche chaque commande
+    fr: Afficher chaque commande, c'est set -x.
+    en: Printing each command is set -x.
+  - choice: Il exporte les variables
+    fr: Exporter, c'est set -a.
+    en: Exporting is set -a.
+  - choice: Il active les couleurs
+    fr: Les couleurs ne dépendent pas de set.
+    en: Colours do not depend on set.
+- text: Que fait « sed -i 's/^#Port 22/Port 2222/' sshd_config » ?
+  why:
+  - choice: Il affiche le résultat sans toucher au fichier
+    fr: C'est sans -i que sed se contente d'afficher.
+    en: It is without -i that sed only prints.
+  - choice: Il ne fait qu'une recherche
+    fr: s/…/…/ remplace.
+    en: s/…/…/ replaces.
+  - choice: Il crée un nouveau fichier
+    fr: -i modifie le fichier existant.
+    en: -i modifies the existing file.
+- text: Que fait « sed -n '10,20p' fichier » ?
+  why:
+  - choice: Il supprime les lignes 10 à 20
+    fr: Supprimer, c'est d.
+    en: Deleting is d.
+  - choice: Il compte 10 à 20 mots
+    fr: Ce sont des lignes, pas des mots.
+    en: They are lines, not words.
+  - choice: Il affiche tout sauf 10 à 20
+    fr: 'C''est l''inverse : seulement 10 à 20.'
+    en: 'It is the opposite: only 10 to 20.'
+- text: Que fait « sed '/^$/d' fichier » ?
+  why:
+  - choice: Il supprime le fichier
+    fr: sed ne supprime pas le fichier.
+    en: sed does not delete the file.
+  - choice: Il retire la dernière ligne
+    fr: La dernière ligne, c'est $d.
+    en: The last line is $d.
+  - choice: Il ajoute des lignes vides
+    fr: d supprime, il n'ajoute rien.
+    en: d deletes, it adds nothing.
+- text: 'Que fait « sort -t: -k3 -n /etc/passwd » ?'
+  why:
+  - choice: Il trie les 3 premières lignes
+    fr: -k3 désigne le 3e champ, pas 3 lignes.
+    en: -k3 is the 3rd field, not 3 lines.
+  - choice: Il trie par nom
+    fr: Le nom est le 1er champ.
+    en: The name is the 1st field.
+  - choice: Il garde 3 lignes
+    fr: sort garde toutes les lignes.
+    en: sort keeps every line.
+- text: Que fait « grep -E 'erreur|echec' journal » ?
+  why:
+  - choice: Il cherche le texte exact « erreur|echec »
+    fr: -E fait de | un « ou », pas un caractère à chercher.
+    en: -E makes | an "or", not a character to find.
+  - choice: Il exclut ces mots
+    fr: Exclure, c'est -v.
+    en: Excluding is -v.
+  - choice: Il compte les deux
+    fr: Compter, c'est -c.
+    en: Counting is -c.
+- text: Que fait « grep -c ssh /etc/services » ?
+  why:
+  - choice: Il colore ssh
+    fr: Colorer, c'est --color.
+    en: Colouring is --color.
+  - choice: Il copie les lignes
+    fr: grep ne copie rien.
+    en: grep copies nothing.
+  - choice: Il ne cherche que la casse exacte
+    fr: -c ne change pas la casse.
+    en: -c does not change case.
+- text: 'Que fait « read -p ''Nom : '' nom » ?'
+  why:
+  - choice: Il lit un fichier nommé Nom
+    fr: read lit le clavier, pas un fichier.
+    en: read reads the keyboard, not a file.
+  - choice: Il affiche la variable nom
+    fr: Afficher une variable, c'est echo "$nom".
+    en: Printing a variable is echo "$nom".
+  - choice: Il demande un mot de passe root
+    fr: read ne demande aucun droit root.
+    en: read asks for no root rights.
+- text: Que fait « if grep -q root /etc/passwd; then echo ok; fi » ?
+  why:
+  - choice: Il affiche les lignes et ok
+    fr: -q rend grep silencieux.
+    en: -q makes grep silent.
+  - choice: Il quitte si root est trouvé
+    fr: Rien ne quitte le script.
+    en: Nothing exits the script.
+  - choice: Il demande une confirmation
+    fr: Aucune confirmation n'est demandée.
+    en: No confirmation is asked.
+- text: Dans une expression régulière étendue, que signifie « + » ?
+  why:
+  - choice: Zéro fois ou plus
+    fr: Zéro ou plus, c'est « * ».
+    en: Zero or more is "*".
+  - choice: Exactement une fois
+    fr: « + » accepte aussi plusieurs fois.
+    en: '"+" also accepts several times.'
+  - choice: Un signe plus littéral
+    fr: En regex étendue, « + » est un quantificateur ; un plus littéral s'écrit « \+ ».
+    en: In extended regex, "+" is a quantifier; a literal plus is "\+".
+- text: Que fait « set -o pipefail » ?
+  why:
+  - choice: Les tubes sont interdits
+    fr: Les tubes restent permis.
+    en: Pipes stay allowed.
+  - choice: Les erreurs vont dans un fichier
+    fr: Les erreurs ne sont pas redirigées.
+    en: Errors are not redirected.
+  - choice: Il ralentit les tubes
+    fr: pipefail ne ralentit rien.
+    en: pipefail slows nothing.
+- text: Pourquoi écrire "$@" plutôt que $* pour transmettre les arguments ?
+  why:
+  - choice: C'est plus court
+    fr: '"$@" n''est pas plus court.'
+    en: '"$@" is not shorter.'
+  - choice: $* n'existe pas
+    fr: $* existe, mais recolle les arguments.
+    en: $* exists, but glues the arguments together.
+  - choice: '"$@" ajoute le nom du script'
+    fr: Le nom du script est dans $0.
+    en: The script name is in $0.
+- text: Que vaut « ${PORT:-8080} » si PORT n'est pas définie ?
+  why:
+  - choice: Une chaîne vide
+    fr: :- donne une valeur par défaut au lieu du vide.
+    en: :- gives a default value instead of empty.
+  - choice: Une erreur
+    fr: 'Aucune erreur : c''est justement le but.'
+    en: 'No error: that is precisely the point.'
+  - choice: PORT
+    fr: On obtient la valeur, pas le nom.
+    en: You get the value, not the name.
+- text: Avec f=rapport.txt, qu'affiche « echo ${f%.txt}.pdf » ?
+  why:
+  - choice: rapport.txt.pdf
+    fr: '% retire .txt, il ne le garde pas.'
+    en: '% removes .txt, it does not keep it.'
+  - choice: .pdf
+    fr: Seule l'extension est retirée.
+    en: Only the extension is removed.
+  - choice: rapport
+    fr: .pdf est ajouté après.
+    en: .pdf is added afterwards.
+- text: Quelle boucle lit un fichier ligne par ligne sans altérer les lignes ?
+  why:
+  - choice: for ligne in $(cat fichier)
+    fr: for … $(cat) coupe aussi aux espaces.
+    en: for … $(cat) also splits on spaces.
+  - choice: cat fichier | for ligne
+    fr: for ne lit pas un tube de cette façon.
+    en: for does not read a pipe that way.
+  - choice: read fichier
+    fr: read sans redirection lit le clavier.
+    en: read without redirection reads the keyboard.
+- text: Que fait Ctrl+R dans bash ?
+  why:
+  - choice: Il relance la dernière commande
+    fr: Relancer la dernière commande, c'est !! ou la flèche haut.
+    en: Rerunning the last command is !! or the up arrow.
+  - choice: Il recharge .bashrc
+    fr: Recharger .bashrc, c'est source ~/.bashrc.
+    en: Reloading .bashrc is source ~/.bashrc.
+  - choice: Il redémarre le terminal
+    fr: Rien ne redémarre.
+    en: Nothing restarts.
+- text: Que fait « sudo !! » ?
+  why:
+  - choice: Il donne root pour toujours
+    fr: sudo ne s'applique qu'à cette commande.
+    en: sudo applies only to this command.
+  - choice: Il annule sudo
+    fr: '!! ne retire rien.'
+    en: '!! removes nothing.'
+  - choice: Il affiche les droits sudo
+    fr: Les droits sudo s'affichent avec sudo -l.
+    en: sudo rights show with sudo -l.
+- text: Que fait « jq '.name' info.json » ?
+  why:
+  - choice: Il valide un fichier Java
+    fr: jq lit du JSON, pas du Java.
+    en: jq reads JSON, not Java.
+  - choice: Il convertit en YAML
+    fr: La conversion en YAML demande yq.
+    en: Converting to YAML needs yq.
+  - choice: Il compresse le JSON
+    fr: jq ne compresse rien (sauf -c qui retire les espaces).
+    en: jq compresses nothing (except -c, which strips spaces).
+- text: Pourquoi « n=0; cat f | while read l; do n=$((n+1)); done; echo $n » affiche-t-il 0 ?
+  why:
+  - choice: read ne lit rien
+    fr: read lit bien les lignes.
+    en: read does read the lines.
+  - choice: $(( )) ne marche pas en boucle
+    fr: $(( )) marche aussi en boucle.
+    en: $(( )) works in loops too.
+  - choice: cat vide le fichier
+    fr: cat ne vide jamais le fichier.
+    en: cat never empties the file.
+- text: Quel avantage [[ ]] a-t-il sur [ ] dans bash ?
+  why:
+  - choice: Il est plus portable
+    fr: '[ ] est plus portable que [[ ]].'
+    en: '[ ] is more portable than [[ ]].'
+  - choice: Il est plus rapide de 10 fois
+    fr: La vitesse n'est pas le vrai gain.
+    en: Speed is not the real gain.
+  - choice: Aucun
+    fr: Les avantages sont réels.
+    en: The advantages are real.
+- text: Pourquoi préférer printf à echo dans un script ?
+  why:
+  - choice: Il est plus court
+    fr: printf n'est pas plus court.
+    en: printf is not shorter.
+  - choice: echo est obsolète
+    fr: echo n'est pas obsolète.
+    en: echo is not obsolete.
+  - choice: printf écrit dans un fichier
+    fr: printf écrit à l'écran, comme echo.
+    en: printf writes to the screen, like echo.
+- text: Sur « <a><b> », que trouve « grep -o '<.*>' » ?
+  why:
+  - choice: <a> seulement
+    fr: '.* est gourmand : il ne s''arrête pas au premier >.'
+    en: '.* is greedy: it does not stop at the first >.'
+  - choice: <a> puis <b>
+    fr: Un motif gourmand donne une seule correspondance, la plus longue.
+    en: A greedy pattern gives a single match, the longest.
+  - choice: Rien
+    fr: Le motif correspond bien.
+    en: The pattern does match.
+- text: Que fait « exec > >(tee -a script.log) 2>&1 » en tête d'un script ?
+  why:
+  - choice: Il remplace le script par tee
+    fr: Sans commande, exec ne remplace pas le script.
+    en: With no command, exec does not replace the script.
+  - choice: Il exécute le journal
+    fr: Le journal n'est pas exécuté.
+    en: The log is not executed.
+  - choice: Il masque les erreurs
+    fr: 2>&1 envoie les erreurs avec le reste, il ne les masque pas.
+    en: 2>&1 sends errors with the rest, it does not hide them.
+- text: Que fait « diff <(sort a) <(sort b) » ?
+  why:
+  - choice: Il trie et écrase a et b
+    fr: sort lit, il n'écrase rien.
+    en: sort reads, it overwrites nothing.
+  - choice: Il redirige vers a et b
+    fr: <( ) n'est pas une redirection vers un fichier.
+    en: <( ) is not a redirection into a file.
+  - choice: C'est une erreur de syntaxe
+    fr: C'est une syntaxe valide de bash.
+    en: It is valid bash syntax.
+- text: Avec v=bonjour, qu'affiche « echo ${#v} » ?
+  why:
+  - choice: bonjour
+    fr: ${#v} donne la longueur, pas la valeur.
+    en: ${#v} gives the length, not the value.
+  - choice: '1'
+    fr: C'est le nombre de caractères.
+    en: It is the number of characters.
+  - choice: '#bonjour'
+    fr: '# n''est pas affiché tel quel ici.'
+    en: '# is not printed as is here.'
+- text: Dans une fonction bash, à quoi sert local ?
+  why:
+  - choice: À cacher la fonction
+    fr: local ne cache pas la fonction.
+    en: local does not hide the function.
+  - choice: À exécuter localement
+    fr: local n'a rien à voir avec la machine.
+    en: local has nothing to do with the machine.
+  - choice: À lire un fichier local
+    fr: local ne lit aucun fichier.
+    en: local reads no file.
+- text: Que fait « set -x » ?
+  why:
+  - choice: Il quitte à la première erreur
+    fr: Quitter à la première erreur, c'est set -e.
+    en: Stopping at the first error is set -e.
+  - choice: Il rend le script exécutable
+    fr: Rendre exécutable, c'est chmod +x.
+    en: Making executable is chmod +x.
+  - choice: Il exporte tout
+    fr: Tout exporter, c'est set -a.
+    en: Exporting everything is set -a.
+- text: Que vaut $'a\tb' en bash ?
+  why:
+  - choice: Le texte a\tb
+    fr: $'…' interprète \t, il ne le garde pas tel quel.
+    en: $'…' interprets \t, it does not keep it as is.
+  - choice: La variable a
+    fr: Ce n'est pas une variable.
+    en: It is not a variable.
+  - choice: Une erreur
+    fr: C'est une syntaxe valide de bash.
+    en: It is valid bash syntax.
+- text: Que fait « awk 'END{print NR}' f » ?
+  why:
+  - choice: Affiche la dernière ligne
+    fr: La dernière ligne, ce serait print $0 dans END.
+    en: The last line would be print $0 in END.
+  - choice: Affiche « NR »
+    fr: NR est une variable, pas un texte.
+    en: NR is a variable, not text.
+  - choice: Ne fait rien
+    fr: awk affiche bien quelque chose.
+    en: awk does print something.
+- text: Pourquoi « LC_ALL=C sort » ?
+  why:
+  - choice: Tri en anglais
+    fr: 'C ne veut pas dire anglais : c''est l''ordre des octets.'
+    en: 'C does not mean English: it is byte order.'
+  - choice: Tri des chiffres seulement
+    fr: Le tri porte sur tout le texte.
+    en: The sort covers all text.
+  - choice: Tri inversé
+    fr: L'ordre inverse, c'est -r.
+    en: Reverse order is -r.
+- text: Effet de « xargs -P 4 -n 1 » ?
+  why:
+  - choice: 4 arguments par commande
+    fr: -n 1 donne un argument par commande, pas quatre.
+    en: -n 1 gives one argument per command, not four.
+  - choice: 4 essais par commande
+    fr: -P règle le parallélisme, pas des essais.
+    en: -P sets parallelism, not retries.
+  - choice: Pause de 4 s
+    fr: xargs ne fait pas de pause.
+    en: xargs does not pause.
+- text: Pourquoi « IFS=$'\n' » avant une boucle for ?
+  why:
+  - choice: Interdire les fichiers
+    fr: IFS n'interdit rien.
+    en: IFS forbids nothing.
+  - choice: Ajouter un retour à la ligne
+    fr: IFS n'ajoute rien au texte.
+    en: IFS adds nothing to the text.
+  - choice: Désactiver les jokers
+    fr: Désactiver les jokers, c'est set -f.
+    en: Disabling wildcards is set -f.
+- text: Pourquoi « rm -rf "$DIR/" » est-il dangereux sans set -u ?
+  why:
+  - choice: Les guillemets sont refusés
+    fr: Les guillemets sont permis.
+    en: Quotes are allowed.
+  - choice: rm ignore les dossiers
+    fr: rm -rf supprime les dossiers.
+    en: rm -rf deletes directories.
+  - choice: Aucun danger
+    fr: Le danger est bien réel.
+    en: The danger is very real.
+- text: Que fait « shopt -s nullglob » ?
+  why:
+  - choice: Désactive les jokers
+    fr: Désactiver les jokers, c'est set -f.
+    en: Disabling wildcards is set -f.
+  - choice: Inclut les fichiers cachés
+    fr: Les fichiers cachés, c'est dotglob.
+    en: Hidden files is dotglob.
+  - choice: Rend les jokers récursifs
+    fr: Récursif, c'est globstar.
+    en: Recursive is globstar.
+- text: Que fait « declare -A ages » ?
+  why:
+  - choice: Crée une variable en lecture seule
+    fr: Lecture seule, c'est declare -r.
+    en: Read-only is declare -r.
+  - choice: Exporte ages
+    fr: Exporter, c'est declare -x.
+    en: Exporting is declare -x.
+  - choice: Crée un alias
+    fr: Un alias se crée avec alias.
+    en: An alias is created with alias.
+- text: Que fait « sed -E 's/([0-9]+)-([0-9]+)/\2-\1/' » ?
+  why:
+  - choice: Il soustrait les nombres
+    fr: sed ne calcule rien.
+    en: sed calculates nothing.
+  - choice: Il supprime les nombres
+    fr: Les nombres restent, dans l'autre ordre.
+    en: The numbers stay, in the other order.
+  - choice: Il double les nombres
+    fr: Chaque nombre n'apparaît qu'une fois.
+    en: Each number appears only once.
+- text: Que trouve « grep -P '\d+(?= ms)' » ?
+  why:
+  - choice: Le texte « ms »
+    fr: (?= ) vérifie « ms » sans l'inclure.
+    en: (?= ) checks for "ms" without including it.
+  - choice: Toute ligne avec un d
+    fr: \d désigne un chiffre, pas la lettre d.
+    en: \d is a digit, not the letter d.
+  - choice: 'Rien : syntaxe invalide'
+    fr: La syntaxe est valide avec -P.
+    en: The syntax is valid with -P.
+- text: Que fait « awk '!vu[$0]++' f » ?
+  why:
+  - choice: Compte les lignes
+    fr: Compter, c'est wc -l.
+    en: Counting is wc -l.
+  - choice: Inverse les lignes
+    fr: Inverser, c'est tac.
+    en: Reversing is tac.
+  - choice: Garde les doublons seulement
+    fr: 'C''est l''inverse : chaque ligne n''est gardée qu''une fois.'
+    en: 'It is the opposite: each line is kept only once.'
+- text: Pourquoi « eval » est-il risqué dans un script ?
+  why:
+  - choice: Il est lent
+    fr: Le risque n'est pas la lenteur.
+    en: The risk is not slowness.
+  - choice: Il efface les variables
+    fr: eval n'efface rien.
+    en: eval erases nothing.
+  - choice: Il est obsolète
+    fr: 'eval n''est pas obsolète : il est dangereux.'
+    en: 'eval is not obsolete: it is dangerous.'
+- text: Que fait « readarray -t lignes < f » ?
+  why:
+  - choice: Lit f en binaire
+    fr: readarray lit du texte, pas du binaire.
+    en: readarray reads text, not binary.
+  - choice: Affiche f
+    fr: Il n'affiche rien.
+    en: It prints nothing.
+  - choice: Trie f
+    fr: Il ne trie rien.
+    en: It sorts nothing.
+- text: Que vaut « ${v//a/b} » avec v=banana ?
+  why:
+  - choice: bbnana
+    fr: Avec un seul /, seul le premier a serait remplacé.
+    en: With a single /, only the first a would be replaced.
+  - choice: banana
+    fr: Les a sont bien remplacés.
+    en: The a's are replaced.
+  - choice: nn
+    fr: Les a deviennent des b, ils ne disparaissent pas.
+    en: The a's become b's, they do not disappear.
+- text: 'Que fait « column -t -s: » ?'
+  why:
+  - choice: Compte les colonnes
+    fr: column ne compte rien.
+    en: column counts nothing.
+  - choice: 'Supprime les :'
+    fr: 'Les : disparaissent bien de l''affichage, mais le but est d''aligner les champs.'
+    en: 'The : do vanish from the display, but the aim is to align the fields.'
+  - choice: Trie par colonne
+    fr: column ne trie pas.
+    en: column does not sort.
+- text: Que fait « wait » dans un script ?
+  why:
+  - choice: Fait une pause d'une seconde
+    fr: La pause, c'est sleep.
+    en: Pausing is sleep.
+  - choice: Attend une saisie
+    fr: Attendre une saisie, c'est read.
+    en: Waiting for input is read.
+  - choice: Attend le réseau
+    fr: wait ne surveille pas le réseau.
+    en: wait does not watch the network.
+- text: Pourquoi « cmd | grep -q x » peut-il faire échouer cmd avec set -o pipefail ?
+  why:
+  - choice: grep -q est lent
+    fr: grep -q est au contraire rapide.
+    en: grep -q is rather fast.
+  - choice: cmd écrit trop peu
+    fr: C'est quand cmd écrit beaucoup que le cas se produit.
+    en: It happens when cmd writes a lot.
+  - choice: Ce n'est jamais le cas
+    fr: Le cas arrive bien avec pipefail.
+    en: It does happen with pipefail.
+- text: Que fait « printf '%q\n' "$var" » ?
+  why:
+  - choice: Affiche var entre guillemets doubles
+    fr: '%q protège avec antislashs ou $''…'', pas forcément des guillemets doubles.'
+    en: '%q escapes with backslashes or $''…'', not necessarily double quotes.'
+  - choice: Affiche la longueur
+    fr: La longueur, c'est ${#var}.
+    en: The length is ${#var}.
+  - choice: Chiffre var
+    fr: printf ne chiffre rien.
+    en: printf encrypts nothing.

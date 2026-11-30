@@ -187,6 +187,46 @@ export function processEvent(db: Db, userId: number, event: GameEvent, at: numbe
   return unlocked;
 }
 
+export interface NearAchievement {
+  readonly name: string;
+  readonly remaining: number;
+}
+
+/**
+ * Succès visibles, actifs et pas encore débloqués dont la règle sait mesurer l'avancement,
+ * triés du plus proche au plus lointain. Sert à Maxwell (« succès en approche »).
+ * Les succès cachés ne sont jamais annoncés.
+ */
+export function nearAchievements(db: Db, userId: number, event: GameEvent, locale: 'fr' | 'en', maxRemaining: number): NearAchievement[] {
+  const stats = (db.prepare('SELECT points, level, best_streak FROM user_stats WHERE user_id = ?').get(userId) as
+    | { points: number; level: number; best_streak: number }
+    | undefined) ?? { points: 0, level: 1, best_streak: 0 };
+  const rows = db
+    .prepare(
+      `SELECT * FROM achievements a WHERE a.enabled = 1 AND a.hidden = 0 AND NOT EXISTS
+         (SELECT 1 FROM user_achievements ua WHERE ua.user_id = ? AND ua.achievement_id = a.id)
+       ORDER BY a.id`,
+    )
+    .all(userId) as AchievementRow[];
+  const near: NearAchievement[] = [];
+  for (const row of rows) {
+    const parsed = parseStored(row);
+    if (parsed === null || parsed.rule.progress === undefined || !parsed.rule.events.includes(event.type)) continue;
+    const progress = parsed.rule.progress({
+      db,
+      userId,
+      event,
+      params: parsed.params,
+      stats: { points: stats.points, level: stats.level, bestStreak: stats.best_streak },
+      counter: (key) => getCounter(db, userId, key),
+    });
+    if (progress === null) continue;
+    const remaining = progress.target - progress.current;
+    if (remaining >= 1 && remaining <= maxRemaining) near.push({ name: locale === 'en' ? row.name_en : row.name_fr, remaining });
+  }
+  return near.sort((a, b) => a.remaining - b.remaining);
+}
+
 /** Noms des succès, dans la langue demandée, pour un affichage après déblocage. */
 export function achievementNames(db: Db, slugs: readonly string[], locale: 'fr' | 'en'): string[] {
   const find = db.prepare('SELECT name_fr, name_en FROM achievements WHERE slug = ?');

@@ -1,0 +1,38 @@
+<p><a href="/maxwell">Maxwell</a></p>
+<h1>Réaction <%= it.item.slug %></h1>
+<% if (it.errors.length > 0) { %>
+<ul role="alert"><% for (const error of it.errors) { %><li><%= error %></li><% } %></ul>
+<% } %>
+<% if (!it.item.valid) { %>
+<p role="alert">Cette réaction est ignorée : règle inconnue ou paramètres invalides.</p>
+<% } %>
+<form method="post" action="/maxwell/<%= it.item.id %>" autocomplete="off">
+  <input type="hidden" name="_csrf" value="<%= it.csrf %>">
+  <p>Identifiant : <%= it.item.slug %> (non modifiable)</p>
+  <p><label>Règle
+    <select name="rule">
+<% for (const rule of it.rules) { %>
+      <option value="<%= rule.name %>"<%= rule.name === it.item.rule ? ' selected' : '' %>><%= rule.name %> : <%= rule.label %></option>
+<% } %>
+    </select>
+  </label></p>
+  <p><label>Paramètres <input type="text" name="params" size="40" maxlength="300" value="<%= it.item.paramsText %>"></label>
+     <label>Priorité (1 à 99) <input type="text" name="priority" size="3" maxlength="2" value="<%= it.item.priority %>"></label></p>
+  <p><label>Texte français<br><textarea name="text_fr" rows="3" cols="80" maxlength="2000" required><%= it.item.text.fr %></textarea></label></p>
+  <p><label>Texte anglais<br><textarea name="text_en" rows="3" cols="80" maxlength="2000"><%= it.item.text.en %></textarea></label></p>
+  <p><label><input type="checkbox" name="enabled" value="1"<%= it.item.enabled ? ' checked' : '' %>> Active</label></p>
+  <p><button type="submit" name="action" value="save">Enregistrer</button></p>
+</form>
+<form method="post" action="/maxwell/<%= it.item.id %>">
+  <input type="hidden" name="_csrf" value="<%= it.csrf %>">
+  <button type="submit" name="action" value="delete">Supprimer</button>
+</form>
+<h2>Règle et trous</h2>
+<table>
+  <thead><tr><th>Règle</th><th>Paramètres</th><th>Trous</th></tr></thead>
+  <tbody>
+<% for (const rule of it.rules) { %>
+    <tr><td><%= rule.name %></td><td><%= rule.params || 'aucun' %></td><td><%= rule.vars || 'aucun' %></td></tr>
+<% } %>
+  </tbody>
+</table>

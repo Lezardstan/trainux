@@ -1,0 +1,74 @@
+<h1>Maxwell</h1>
+<p>Maxwell accompagne le joueur dans le Quizz et le Shell : il donne les conseils (à la place des indices) et réagit à ce que fait le joueur, uniquement avec les règles et les textes ci-dessous. Aucune IA, aucun appel réseau.</p>
+<% if (it.message) { %>
+<p role="status"><%= it.message %></p>
+<% } %>
+<% if (it.errors.length > 0) { %>
+<ul role="alert"><% for (const error of it.errors) { %><li><%= error %></li><% } %></ul>
+<% } %>
+<h2>Réglages</h2>
+<form method="post" action="/maxwell/settings" autocomplete="off">
+  <input type="hidden" name="_csrf" value="<%= it.csrf %>">
+<% for (const field of it.settings) { %>
+  <p><label><%= field.label %> (<%= field.min %> à <%= field.max %>)
+    <input type="text" name="<%= field.key %>" size="5" maxlength="4" required value="<%= field.value %>"></label></p>
+<% } %>
+  <p><button type="submit">Enregistrer les réglages</button></p>
+</form>
+<p class="note">Le nombre de conseils suit le nombre d'indices de chaque niveau (3 au plus), et leur coût le malus des indices (page <a href="/settings">Paramètres</a>).</p>
+
+<h2>Réactions</h2>
+<p>Une seule réaction par action du joueur : la plus prioritaire (1 = la plus forte) parmi celles qui s'appliquent ; à priorité égale, la moins souvent dite. En expert (aucun conseil), seules les réactions humoristiques restent.</p>
+<table>
+  <thead><tr><th>Identifiant</th><th>Règle</th><th>Paramètres</th><th>Priorité</th><th>Texte (français)</th><th>État</th></tr></thead>
+  <tbody>
+<% for (const item of it.items) { %>
+    <tr>
+      <td><a href="/maxwell/<%= item.id %>"><%= item.slug %></a></td>
+      <td><%= item.rule %></td>
+      <td><%= item.paramsText %></td>
+      <td><%= item.priority %></td>
+      <td><%= item.text.fr.length > 90 ? item.text.fr.slice(0, 90) + '…' : item.text.fr %></td>
+      <td><%= !item.valid ? 'invalide (ignorée)' : item.enabled ? 'active' : 'désactivée' %></td>
+    </tr>
+<% } %>
+  </tbody>
+</table>
+
+<h2>Nouvelle réaction</h2>
+<form method="post" action="/maxwell" autocomplete="off">
+  <input type="hidden" name="_csrf" value="<%= it.csrf %>">
+  <p><label>Identifiant (minuscules, chiffres, tirets) <input type="text" name="slug" required maxlength="40"></label></p>
+  <p><label>Règle
+    <select name="rule">
+<% for (const rule of it.rules) { %>
+      <option value="<%= rule.name %>"><%= rule.name %> : <%= rule.label %></option>
+<% } %>
+    </select>
+  </label></p>
+  <p><label>Paramètres (ex. kind=natural, count=3 ou kinds=mkfs+dd) <input type="text" name="params" size="40" maxlength="300"></label>
+     <label>Priorité (1 à 99, vide = celle de la règle) <input type="text" name="priority" size="3" maxlength="2"></label></p>
+  <p><label>Texte français<br><textarea name="text_fr" rows="3" cols="80" maxlength="2000" required></textarea></label></p>
+  <p><label>Texte anglais (vide = même texte)<br><textarea name="text_en" rows="3" cols="80" maxlength="2000"></textarea></label></p>
+  <p><label><input type="checkbox" name="enabled" value="1" checked> Active</label></p>
+  <p><button type="submit">Créer</button></p>
+</form>
+
+<h2>Règles disponibles</h2>
+<p>Les textes sont du texte brut. Seuls les trous de la règle sont remplacés, par une valeur de 40 caractères au plus.</p>
+<table>
+  <thead><tr><th>Règle</th><th>Quand</th><th>Ton</th><th>Priorité proposée</th><th>Paramètres</th><th>Trous</th></tr></thead>
+  <tbody>
+<% for (const rule of it.rules) { %>
+    <tr><td><%= rule.name %></td><td><%= rule.label %></td><td><%= rule.tone %></td><td><%= rule.priority %></td><td><%= rule.params || 'aucun' %></td><td><%= rule.vars || 'aucun' %></td></tr>
+<% } %>
+  </tbody>
+</table>
+
+<h2>Import et export</h2>
+<form method="post" action="/maxwell/import" enctype="multipart/form-data">
+  <input type="hidden" name="_csrf" value="<%= it.csrf %>">
+  <label>Fichier YAML ou JSON <input type="file" name="file" accept=".yaml,.yml,.json" required></label>
+  <button type="submit">Importer</button>
+</form>
+<p><a href="/maxwell/export">Exporter toutes les réactions (JSON)</a>. Le fichier exporté peut être réimporté tel quel. Les modifications sont inscrites au <a href="/logs">journal</a>.</p>

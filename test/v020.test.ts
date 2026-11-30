@@ -185,7 +185,7 @@ test('réglages : niveaux en boutons, verrouillés selon le joueur, détail du n
   }
   const quiz = (await guest.get('/quiz')).body;
   assert.match(quiz, /<span>questions\.txt<\/span>/);
-  assert.match(quiz, /<ul class="level-details level-details-2">\s*<li>Points × 1,5<\/li>\s*<li>2 indice\(s\) au maximum<\/li>\s*<li>45 s par question avec Overclock<\/li>/);
+  assert.match(quiz, /<ul class="level-details level-details-2">\s*<li>Points × 1,5<\/li>\s*<li>2 conseil\(s\) au maximum<\/li>\s*<li>45 s par question avec Overclock<\/li>/);
   assert.match(quiz, /<input type="checkbox" name="timed" value="1"><img src="\/static\/chrono\.png\?v=[0-9a-f]+" alt="" width="22" height="22">Overclock<\/label>/);
   assert.match(quiz, /<input type="checkbox" name="random" value="1" checked><img src="\/static\/shuffle\.png/);
   assert.ok(!quiz.includes('level-details-4'), 'pas de détail pour un niveau verrouillé');
@@ -234,7 +234,7 @@ test('accueil et connexion : boîtes ./trainux, citation, écran façon console'
   const app = buildWebApp(config, db);
   const visitor = new Client(app);
   const login = (await visitor.get('/login')).body;
-  assert.match(login, /<h1>Trainux 0\.2\.0 \(tty1\)<\/h1>/);
+  assert.match(login, /<h1>Trainux 0\.3\.0 \(tty1\)<\/h1>/);
   assert.match(login, /<label>trainux login: <input type="text" name="username"/);
   assert.match(login, /<label>Password: <input type="password" name="password"/);
   assert.match(login, /<button type="submit" class="wide secondary mono">su - invite<\/button>/);

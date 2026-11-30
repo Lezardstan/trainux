@@ -35,3 +35,4 @@
 </table>
 <% } %>
 <p><a class="button" href="/live"><%= it.t('result.again') %></a></p>
+<%~ include('./maxwell', { mx: it.mx, csrf: it.csrf, t: it.t, v: it.v }) %>

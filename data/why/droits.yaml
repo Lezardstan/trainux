@@ -1,0 +1,940 @@
+# Explications « why » de Maxwell : droits (255 mauvaises réponses de 85 QCM).
+# Appliquées une seule fois au démarrage de trainux-admin, sans écraser un why déjà rempli.
+# Format : voir src/core/maxwell/seed-why.ts.
+category: droits
+questions:
+- text: Sur un fichier, que permet le droit « r » ?
+  why:
+  - choice: Le renommer
+    fr: Renommer dépend du droit w du dossier, pas du fichier.
+    en: Renaming depends on the directory's w permission, not the file's.
+  - choice: L'exécuter
+    fr: Exécuter, c'est le droit x.
+    en: Executing is the x permission.
+  - choice: Le supprimer
+    fr: Supprimer dépend du droit w du dossier qui contient le fichier.
+    en: Deleting depends on the w permission of the containing directory.
+- text: Sur un fichier, que permet le droit « w » ?
+  why:
+  - choice: L'afficher à l'écran
+    fr: Afficher le contenu demande le droit r.
+    en: Printing the content needs the r permission.
+  - choice: L'exécuter
+    fr: Exécuter, c'est le droit x.
+    en: Executing is the x permission.
+  - choice: Changer son propriétaire
+    fr: Changer le propriétaire est réservé à root, quels que soient les droits.
+    en: Changing the owner is reserved to root, whatever the permissions.
+- text: Sur un fichier, que permet le droit « x » ?
+  why:
+  - choice: L'effacer
+    fr: Effacer dépend du droit w du dossier.
+    en: Deleting depends on the directory's w permission.
+  - choice: Le copier
+    fr: Copier demande seulement de pouvoir lire (r).
+    en: Copying only requires reading (r).
+  - choice: Le cacher
+    fr: Cacher un fichier, c'est faire commencer son nom par un point.
+    en: Hiding a file means starting its name with a dot.
+- text: Dans « rwxr-xr-- », dans quel ordre sont donnés les trois groupes de droits ?
+  why:
+  - choice: Autres, groupe, propriétaire
+    fr: 'C''est l''ordre inverse : le propriétaire vient en premier.'
+    en: 'That is the reverse order: the owner comes first.'
+  - choice: Groupe, propriétaire, autres
+    fr: Le groupe vient en deuxième, après le propriétaire.
+    en: The group comes second, after the owner.
+  - choice: Root, propriétaire, autres
+    fr: 'root n''a pas de groupe de droits à lui : il passe outre.'
+    en: 'root has no permission group of its own: it bypasses them.'
+- text: Comment s'appelle le compte qui a tous les droits sur un système Linux ?
+  why:
+  - choice: admin
+    fr: admin n'est pas un compte spécial sous Linux.
+    en: admin is not a special account on Linux.
+  - choice: system
+    fr: system n'est pas un compte Linux.
+    en: system is not a Linux account.
+  - choice: superuser
+    fr: « Superutilisateur » décrit root, mais le compte s'appelle root.
+    en: '"Superuser" describes root, but the account is called root.'
+- text: Que fait la commande whoami ?
+  why:
+  - choice: Elle affiche le nom de la machine
+    fr: Le nom de la machine, c'est hostname.
+    en: The machine name is hostname.
+  - choice: Elle liste les comptes connectés
+    fr: Les comptes connectés se voient avec who ou w.
+    en: Logged-in accounts show with who or w.
+  - choice: Elle change de compte
+    fr: Changer de compte, c'est su ou sudo.
+    en: Switching accounts is su or sudo.
+- text: Quel fichier liste les comptes du système ?
+  why:
+  - choice: /etc/users
+    fr: /etc/users n'existe pas.
+    en: /etc/users does not exist.
+  - choice: /etc/accounts
+    fr: /etc/accounts n'existe pas.
+    en: /etc/accounts does not exist.
+  - choice: /home/users
+    fr: /home contient des dossiers personnels, pas une liste de comptes.
+    en: /home holds home directories, not a list of accounts.
+- text: Un fichier a les droits « -rw-r--r-- ». Que peut faire son propriétaire ?
+  why:
+  - choice: Seulement le lire
+    fr: 'rw- : le propriétaire a aussi le droit d''écrire.'
+    en: 'rw-: the owner may also write.'
+  - choice: Le lire, le modifier et l'exécuter
+    fr: 'Il n''y a pas de x : il ne peut pas l''exécuter.'
+    en: 'There is no x: it cannot be executed.'
+  - choice: Rien du tout
+    fr: rw- donne bien deux droits au propriétaire.
+    en: rw- does give the owner two permissions.
+- text: En notation octale, quelles valeurs correspondent à r, w et x ?
+  why:
+  - choice: r = 1, w = 2, x = 4
+    fr: 'C''est l''inverse : r vaut 4 et x vaut 1.'
+    en: 'It is the reverse: r is 4 and x is 1.'
+  - choice: r = 3, w = 2, x = 1
+    fr: 'r vaut 4 : les valeurs sont des puissances de deux.'
+    en: 'r is 4: the values are powers of two.'
+  - choice: r = 4, w = 1, x = 2
+    fr: w vaut 2 et x vaut 1, pas l'inverse.
+    en: w is 2 and x is 1, not the other way round.
+- text: Quels droits donne « chmod 755 script.sh » ?
+  why:
+  - choice: rw-r--r--
+    fr: rw-r--r-- correspond à 644.
+    en: rw-r--r-- is 644.
+  - choice: rwxrwxrwx
+    fr: rwxrwxrwx correspond à 777.
+    en: rwxrwxrwx is 777.
+  - choice: rwx------
+    fr: rwx------ correspond à 700.
+    en: rwx------ is 700.
+- text: Quels droits donne « chmod 644 notes.txt » ?
+  why:
+  - choice: rwxr--r--
+    fr: 'rwxr--r-- correspond à 744 : 6 n''inclut pas x.'
+    en: 'rwxr--r-- is 744: 6 does not include x.'
+  - choice: rw-rw-rw-
+    fr: rw-rw-rw- correspond à 666.
+    en: rw-rw-rw- is 666.
+  - choice: r--r--r--
+    fr: r--r--r-- correspond à 444.
+    en: r--r--r-- is 444.
+- text: Que fait « chmod u+x script.sh » ?
+  why:
+  - choice: Il ajoute l'exécution pour tout le monde
+    fr: Pour tout le monde, ce serait a+x (ou +x).
+    en: For everyone it would be a+x (or +x).
+  - choice: Il retire l'exécution au propriétaire
+    fr: Retirer s'écrit avec « - », pas « + ».
+    en: Removing is written with "-", not "+".
+  - choice: Il change le propriétaire
+    fr: Changer le propriétaire, c'est chown.
+    en: Changing the owner is chown.
+- text: Que montre la commande id ?
+  why:
+  - choice: Le numéro de la session
+    fr: Le numéro de session n'apparaît pas dans id.
+    en: The session number does not appear in id.
+  - choice: L'adresse IP de la machine
+    fr: L'adresse IP se voit avec ip addr.
+    en: The IP address shows with ip addr.
+  - choice: Le numéro du processus courant
+    fr: Le numéro du shell courant se lit dans $$.
+    en: The current shell's number is in $$.
+- text: Dans « -rw-r----- 1 alice compta 120 … rapport.txt », quel est le groupe du fichier ?
+  why:
+  - choice: alice
+    fr: alice est le propriétaire, la colonne d'avant.
+    en: alice is the owner, the column before.
+  - choice: rapport
+    fr: rapport est le début du nom de fichier.
+    en: rapport is the start of the file name.
+  - choice: '1'
+    fr: 1 est le nombre de liens.
+    en: 1 is the number of links.
+- text: 'Dans une invite de commande, que signale le plus souvent un « # » final au lieu de « $ » ?'
+  why:
+  - choice: Une erreur s'est produite
+    fr: Une erreur s'affiche en texte, pas dans l'invite.
+    en: An error shows as text, not in the prompt.
+  - choice: Vous êtes dans un commentaire
+    fr: 'Dans le shell, # ouvre un commentaire seulement dans une commande, pas à la fin de l''invite.'
+    en: 'In the shell, # starts a comment only inside a command, not at the end of the prompt.'
+  - choice: La machine est en réseau
+    fr: Le réseau n'a aucun effet sur l'invite.
+    en: The network has no effect on the prompt.
+- text: Pourquoi éviter de travailler en permanence en root ?
+  why:
+  - choice: root est plus lent
+    fr: root n'est pas plus lent.
+    en: root is not slower.
+  - choice: root n'a pas accès à Internet
+    fr: root a accès au réseau comme les autres.
+    en: root has network access like everyone else.
+  - choice: root ne peut pas lancer de programmes
+    fr: root peut lancer tous les programmes.
+    en: root can run every program.
+- text: Sur un dossier, que permet le droit « x » ?
+  why:
+  - choice: Exécuter tous ses fichiers
+    fr: Exécuter ses fichiers dépend du x de chaque fichier.
+    en: Executing its files depends on each file's x.
+  - choice: Lister son contenu
+    fr: Lister le contenu, c'est le droit r du dossier.
+    en: Listing the content is the directory's r.
+  - choice: Le supprimer
+    fr: Supprimer le dossier dépend du w de son dossier parent.
+    en: Deleting the directory depends on its parent's w.
+- text: Sur un dossier, que permet le droit « r » ?
+  why:
+  - choice: Lire le contenu de tous ses fichiers
+    fr: Lire un fichier dépend des droits de ce fichier.
+    en: Reading a file depends on that file's permissions.
+  - choice: Y entrer
+    fr: Y entrer, c'est le droit x.
+    en: Entering it is the x permission.
+  - choice: Le copier
+    fr: Copier le dossier demande r et x sur lui, et r sur chaque fichier.
+    en: Copying it needs r and x on it, and r on each file.
+- text: Sur un dossier, que permet le droit « w » (avec x) ?
+  why:
+  - choice: Modifier le contenu de ses fichiers
+    fr: Modifier un fichier dépend du w de ce fichier.
+    en: Modifying a file depends on that file's w.
+  - choice: Changer son propriétaire
+    fr: Changer le propriétaire est réservé à root.
+    en: Changing the owner is reserved to root.
+  - choice: Rien de plus que r
+    fr: 'w permet bien plus : créer, renommer, supprimer.'
+    en: 'w allows much more: create, rename, delete.'
+- text: Quels droits donne « chmod 640 paie.csv » ?
+  why:
+  - choice: rw-rw----
+    fr: rw-rw---- correspond à 660.
+    en: rw-rw---- is 660.
+  - choice: rwxr-----
+    fr: rwxr----- correspond à 740.
+    en: rwxr----- is 740.
+  - choice: r--r-----
+    fr: r--r----- correspond à 440.
+    en: r--r----- is 440.
+- text: Que fait « chmod go-w fichier » ?
+  why:
+  - choice: Il donne l'écriture au groupe et aux autres
+    fr: Le signe - retire, il ne donne pas.
+    en: The - sign removes, it does not grant.
+  - choice: Il retire l'écriture au propriétaire
+    fr: 'Le propriétaire s''écrit u : il n''est pas concerné ici.'
+    en: 'The owner is written u: it is not affected here.'
+  - choice: Il retire tous les droits
+    fr: Seul w est retiré, r et x restent.
+    en: Only w is removed, r and x stay.
+- text: Que fait « chown alice:dev rapport.txt » ?
+  why:
+  - choice: Il copie le fichier pour alice et dev
+    fr: chown ne copie rien.
+    en: chown copies nothing.
+  - choice: Il crée le groupe dev
+    fr: Créer un groupe, c'est groupadd.
+    en: Creating a group is groupadd.
+  - choice: Il ajoute alice au groupe dev
+    fr: Ajouter à un groupe, c'est usermod -aG.
+    en: Adding to a group is usermod -aG.
+- text: Que contient /etc/shadow ?
+  why:
+  - choice: Les mots de passe en clair
+    fr: Les mots de passe ne sont jamais gardés en clair.
+    en: Passwords are never kept in clear text.
+  - choice: Les fichiers cachés
+    fr: Les fichiers cachés sont ceux dont le nom commence par un point.
+    en: Hidden files are those whose name starts with a dot.
+  - choice: Les groupes
+    fr: Les groupes sont dans /etc/group.
+    en: Groups are in /etc/group.
+- text: Qui peut lire /etc/shadow sur Rocky Linux ?
+  why:
+  - choice: Tous les utilisateurs
+    fr: Le fichier est illisible pour les comptes ordinaires.
+    en: The file is unreadable for ordinary accounts.
+  - choice: Les membres du groupe wheel
+    fr: wheel donne sudo, pas la lecture directe du fichier.
+    en: wheel gives sudo, not direct reading of the file.
+  - choice: Personne, même pas root
+    fr: root lit tout fichier, même en droits 000.
+    en: root reads any file, even with permissions 000.
+- text: Sur Rocky Linux, à quel groupe faut-il appartenir pour utiliser sudo par défaut ?
+  why:
+  - choice: sudo
+    fr: Le groupe sudo est celui de Debian et Ubuntu.
+    en: The sudo group is the one on Debian and Ubuntu.
+  - choice: admin
+    fr: admin n'est pas utilisé par défaut sur Rocky.
+    en: admin is not used by default on Rocky.
+  - choice: root
+    fr: Le groupe root ne donne pas l'accès à sudo.
+    en: The root group does not grant sudo.
+- text: Que fait l'option -m de useradd ?
+  why:
+  - choice: Elle donne un mot de passe
+    fr: Le mot de passe se donne avec passwd (ou -p, déconseillé).
+    en: The password is set with passwd (or -p, not recommended).
+  - choice: Elle ajoute le compte au groupe wheel
+    fr: Les groupes se donnent avec -G.
+    en: Groups are set with -G.
+  - choice: Elle crée un compte administrateur
+    fr: useradd n'a pas d'option « administrateur ».
+    en: useradd has no "administrator" option.
+- text: Que fait « usermod -aG dev alice » ?
+  why:
+  - choice: Il crée le compte alice dans dev
+    fr: 'Le compte doit déjà exister : usermod ne crée rien.'
+    en: 'The account must already exist: usermod creates nothing.'
+  - choice: Il retire alice du groupe dev
+    fr: Retirer d'un groupe, c'est gpasswd -d.
+    en: Removing from a group is gpasswd -d.
+  - choice: Il fait de dev le groupe principal d'alice
+    fr: Le groupe principal se change avec -g, pas -G.
+    en: The primary group is changed with -g, not -G.
+- text: Que se passe-t-il avec « usermod -G dev alice », sans -a ?
+  why:
+  - choice: La commande est refusée
+    fr: La commande est acceptée sans broncher.
+    en: The command is accepted without complaint.
+  - choice: C'est identique à -aG
+    fr: Sans -a, la liste est remplacée au lieu d'être complétée.
+    en: Without -a, the list is replaced instead of extended.
+  - choice: alice est supprimée
+    fr: Le compte reste ; seuls ses groupes changent.
+    en: The account stays; only its groups change.
+- text: Quel est l'UID du compte root ?
+  why:
+  - choice: '1'
+    fr: 1 est l'UID de bin, un compte système.
+    en: 1 is the UID of bin, a system account.
+  - choice: '1000'
+    fr: 1000 est le premier compte ordinaire.
+    en: 1000 is the first ordinary account.
+  - choice: '65535'
+    fr: 65535 est souvent réservé à nobody.
+    en: 65535 is often reserved for nobody.
+- text: Dans /etc/passwd, que contient le dernier champ d'une ligne ?
+  why:
+  - choice: Le mot de passe
+    fr: Le mot de passe est remplacé par « x », dans le deuxième champ.
+    en: The password is replaced by "x", in the second field.
+  - choice: Le dossier personnel
+    fr: Le dossier personnel est l'avant-dernier champ.
+    en: The home directory is the second-to-last field.
+  - choice: La date de création
+    fr: /etc/passwd ne garde pas de date de création.
+    en: /etc/passwd keeps no creation date.
+- text: Quelle est la différence entre « su alice » et « su - alice » ?
+  why:
+  - choice: « - » ne demande pas de mot de passe
+    fr: Les deux demandent le mot de passe d'alice.
+    en: Both ask for alice's password.
+  - choice: « - » ouvre une session graphique
+    fr: su n'ouvre jamais de session graphique.
+    en: su never opens a graphical session.
+  - choice: Aucune différence
+    fr: Sans « - », on garde l'environnement et le dossier courant.
+    en: Without "-", you keep the environment and the current directory.
+- text: Quel fichier définit qui a le droit d'utiliser sudo ?
+  why:
+  - choice: /etc/sudo.conf
+    fr: sudo.conf règle le programme sudo, pas les droits des utilisateurs.
+    en: sudo.conf configures the sudo program, not users' rights.
+  - choice: /etc/group
+    fr: /etc/group liste les groupes, sans règle sudo.
+    en: /etc/group lists groups, with no sudo rule.
+  - choice: /root/.sudo
+    fr: /root/.sudo n'existe pas.
+    en: /root/.sudo does not exist.
+- text: Vous venez d'ajouter votre compte à un groupe. Quand cela prend-il effet ?
+  why:
+  - choice: Immédiatement, dans tous les terminaux
+    fr: Les terminaux déjà ouverts gardent leurs anciens groupes.
+    en: Already open terminals keep their old groups.
+  - choice: Au prochain redémarrage seulement
+    fr: Une nouvelle connexion suffit, sans redémarrer.
+    en: A new login is enough, without rebooting.
+  - choice: Jamais sans redémarrer le service sshd
+    fr: 'sshd n''a pas besoin de redémarrer : c''est la connexion qui compte.'
+    en: 'sshd does not need a restart: the login is what counts.'
+- text: Avec un umask de 022, quels droits ont un nouveau fichier et un nouveau dossier ?
+  why:
+  - choice: Fichier 755, dossier 755
+    fr: 'Un fichier n''a jamais x par défaut : la base est 666.'
+    en: 'A file never gets x by default: the base is 666.'
+  - choice: Fichier 022, dossier 022
+    fr: 022 est le masque, pas le résultat.
+    en: 022 is the mask, not the result.
+  - choice: Fichier 666, dossier 777
+    fr: 666 et 777 sont les valeurs de départ, avant le masque.
+    en: 666 and 777 are the starting values, before the mask.
+- text: À quoi sert le « sticky bit » posé sur /tmp ?
+  why:
+  - choice: Les fichiers restent en mémoire
+    fr: Le sticky bit ne garde rien en mémoire.
+    en: The sticky bit keeps nothing in memory.
+  - choice: Les fichiers ne sont jamais effacés
+    fr: /tmp est nettoyé régulièrement, sticky bit ou pas.
+    en: /tmp is cleaned regularly, sticky bit or not.
+  - choice: Seul root peut écrire
+    fr: Tout le monde peut écrire dans /tmp.
+    en: Everyone can write in /tmp.
+- text: Que fait le bit setuid sur un exécutable ?
+  why:
+  - choice: Le programme ne peut être lancé que par root
+    fr: N'importe qui peut lancer le programme ; c'est son UID effectif qui change.
+    en: Anyone can run the program; its effective UID changes.
+  - choice: Le programme change d'UID au démarrage du système
+    fr: 'Rien ne se passe au démarrage : l''effet a lieu à chaque lancement.'
+    en: 'Nothing happens at boot: the effect occurs at each launch.'
+  - choice: Le programme est verrouillé
+    fr: Le programme n'est pas verrouillé, il tourne avec d'autres droits.
+    en: The program is not locked, it runs with other rights.
+- text: Quelle commande courante est setuid root, pour pouvoir modifier /etc/shadow ?
+  why:
+  - choice: ls
+    fr: ls n'a pas besoin de privilèges.
+    en: ls needs no privileges.
+  - choice: chmod
+    fr: 'chmod n''agit que sur vos fichiers : pas besoin de setuid.'
+    en: 'chmod only acts on your files: no need for setuid.'
+  - choice: cat
+    fr: cat lit avec les droits de l'utilisateur.
+    en: cat reads with the user's rights.
+- text: Que fait le bit setgid sur un dossier ?
+  why:
+  - choice: Seuls les membres du groupe peuvent y entrer
+    fr: L'accès dépend toujours des droits rwx, pas de setgid.
+    en: Access still depends on rwx, not on setgid.
+  - choice: Le dossier devient invisible
+    fr: setgid ne cache rien.
+    en: setgid hides nothing.
+  - choice: Les fichiers deviennent exécutables
+    fr: setgid ne touche pas aux droits d'exécution.
+    en: setgid does not touch execute permissions.
+- text: Quels droits affiche ls -l après « chmod 4755 programme » ?
+  why:
+  - choice: rwxr-sr-x
+    fr: Un s côté groupe, c'est setgid (2755).
+    en: An s on the group side is setgid (2755).
+  - choice: rwxr-xr-t
+    fr: Le t final, c'est le sticky bit (1755).
+    en: The final t is the sticky bit (1755).
+  - choice: rwxr-xr-x
+    fr: 'Le 4 initial ajoute bien setuid : ce ne serait plus rwx simple.'
+    en: 'The leading 4 does add setuid: it would no longer be plain rwx.'
+- text: Que signifie le « S » majuscule dans « rwSr--r-- » ?
+  why:
+  - choice: setuid et exécution
+    fr: Avec exécution, la lettre serait un s minuscule.
+    en: With execution, the letter would be a lowercase s.
+  - choice: Fichier système
+    fr: Les droits ne disent pas si un fichier est « système ».
+    en: Permissions do not say whether a file is a "system" one.
+  - choice: Fichier partagé
+    fr: « Partagé » n'est pas un état dans les droits Linux.
+    en: '"Shared" is not a state in Linux permissions.'
+- text: Pourquoi, sur Rocky Linux, chaque nouveau compte a-t-il un groupe du même nom ?
+  why:
+  - choice: C'est obligatoire pour le noyau
+    fr: 'Le noyau ne l''exige pas : c''est un choix de configuration.'
+    en: 'The kernel does not require it: it is a configuration choice.'
+  - choice: Pour pouvoir utiliser sudo
+    fr: sudo dépend du groupe wheel, pas du groupe privé.
+    en: sudo depends on the wheel group, not the private group.
+  - choice: Pour séparer les sauvegardes
+    fr: Les sauvegardes n'ont rien à voir avec ce groupe.
+    en: Backups have nothing to do with this group.
+- text: Sur Rocky Linux, à partir de quel UID commencent les comptes ordinaires ?
+  why:
+  - choice: '500'
+    fr: 500, c'était l'ancienne valeur (RHEL 6 et avant).
+    en: 500 was the old value (RHEL 6 and earlier).
+  - choice: '100'
+    fr: Les UID en dessous de 1000 sont réservés aux comptes système.
+    en: UIDs below 1000 are reserved to system accounts.
+  - choice: '1'
+    fr: L'UID 1 appartient à bin, un compte système.
+    en: UID 1 belongs to bin, a system account.
+- text: Que fait « chage -l alice » ?
+  why:
+  - choice: Il verrouille le compte
+    fr: Verrouiller, c'est passwd -l ou usermod -L.
+    en: Locking is passwd -l or usermod -L.
+  - choice: Il change le shell d'alice
+    fr: Changer le shell, c'est chsh ou usermod -s.
+    en: Changing the shell is chsh or usermod -s.
+  - choice: Il liste les connexions d'alice
+    fr: Les connexions se voient avec last.
+    en: Logins show with last.
+- text: Pourquoi les comptes de service ont-ils souvent le shell /sbin/nologin ?
+  why:
+  - choice: Pour qu'ils démarrent plus vite
+    fr: Le shell ne change rien à la vitesse du service.
+    en: The shell does not change the service's speed.
+  - choice: Pour masquer leurs fichiers
+    fr: nologin ne cache aucun fichier.
+    en: nologin hides no file.
+  - choice: Parce qu'ils n'ont pas de dossier personnel
+    fr: 'Un compte de service peut avoir un dossier : le shell est un autre réglage.'
+    en: 'A service account may have a directory: the shell is a separate setting.'
+- text: Que fait « userdel -r bob » de plus que « userdel bob » ?
+  why:
+  - choice: Il supprime bob récursivement de tous les groupes
+    fr: Les groupes sont nettoyés dans les deux cas.
+    en: Groups are cleaned up in both cases.
+  - choice: Il supprime aussi les fichiers de bob partout sur le disque
+    fr: Les fichiers ailleurs sur le disque restent.
+    en: Files elsewhere on disk stay.
+  - choice: Il redémarre les services de bob
+    fr: userdel ne touche à aucun service.
+    en: userdel touches no service.
+- text: Dans /etc/shadow, que signifie « !! » à la place de l'empreinte ?
+  why:
+  - choice: Le mot de passe est vide
+    fr: Un mot de passe vide laisserait le champ vide.
+    en: An empty password would leave the field empty.
+  - choice: Le mot de passe est « !! »
+    fr: '« !! » n''est pas une empreinte valide : aucun mot de passe ne correspond.'
+    en: '"!!" is not a valid hash: no password matches it.'
+  - choice: Le compte est administrateur
+    fr: Rien dans /etc/shadow ne marque un administrateur.
+    en: Nothing in /etc/shadow marks an administrator.
+- text: Que fait « passwd -l alice » ?
+  why:
+  - choice: Il affiche le mot de passe d'alice
+    fr: 'Aucune commande n''affiche un mot de passe : il n''est pas stocké en clair.'
+    en: 'No command prints a password: it is not stored in clear text.'
+  - choice: Il liste les mots de passe
+    fr: Lister l'état se fait avec passwd -S.
+    en: Showing the state is done with passwd -S.
+  - choice: Il supprime alice
+    fr: Supprimer un compte, c'est userdel.
+    en: Deleting an account is userdel.
+- text: Que fait « sudo -i » ?
+  why:
+  - choice: Il affiche des informations sur sudo
+    fr: Les informations sur les droits, c'est sudo -l.
+    en: Information about rights is sudo -l.
+  - choice: Il installe sudo
+    fr: On installe sudo avec dnf.
+    en: sudo is installed with dnf.
+  - choice: Il lance une commande en arrière-plan
+    fr: L'arrière-plan, c'est sudo -b.
+    en: Background is sudo -b.
+- text: Que montre « sudo -l » ?
+  why:
+  - choice: Les dernières commandes lancées avec sudo
+    fr: L'historique de sudo est dans le journal (journalctl).
+    en: sudo's history is in the log (journalctl).
+  - choice: La liste des comptes
+    fr: Les comptes sont dans /etc/passwd ou getent passwd.
+    en: Accounts are in /etc/passwd or getent passwd.
+  - choice: La version de sudo
+    fr: La version, c'est sudo -V.
+    en: The version is sudo -V.
+- text: Où vaut-il mieux ajouter une règle sudo personnalisée ?
+  why:
+  - choice: À la fin de /etc/passwd
+    fr: /etc/passwd décrit les comptes, sudo ne le lit pas pour ses règles.
+    en: /etc/passwd describes accounts; sudo does not read rules from it.
+  - choice: Dans ~/.bashrc
+    fr: .bashrc règle le shell d'un utilisateur, pas sudo.
+    en: .bashrc configures a user's shell, not sudo.
+  - choice: Dans /etc/group
+    fr: /etc/group liste les groupes, sans règle sudo.
+    en: /etc/group lists groups, with no sudo rule.
+- text: Comment donner à bob le droit de lire « budget.ods » sans changer son propriétaire ni son groupe ?
+  why:
+  - choice: chmod o+r budget.ods
+    fr: o+r ouvre le fichier à tous les comptes, pas seulement à bob.
+    en: o+r opens the file to every account, not only bob.
+  - choice: chown bob budget.ods
+    fr: chown change le propriétaire, ce qui est justement interdit ici.
+    en: chown changes the owner, which is exactly what is not allowed here.
+  - choice: usermod -aG budget bob
+    fr: Il n'y a pas de groupe « budget » lié à ce fichier.
+    en: There is no "budget" group tied to this file.
+- text: Que signale le « + » final dans « -rw-r-----+ » ?
+  why:
+  - choice: Le fichier a été modifié récemment
+    fr: La date se lit dans une autre colonne.
+    en: The date is read in another column.
+  - choice: Le fichier est plus gros que prévu
+    fr: La taille se lit dans une autre colonne.
+    en: The size is read in another column.
+  - choice: Le fichier a des liens physiques
+    fr: Le nombre de liens est dans la deuxième colonne.
+    en: The number of links is in the second column.
+- text: Dans une ACL, à quoi sert l'entrée « mask » ?
+  why:
+  - choice: Elle cache le fichier
+    fr: Le masque ne cache pas le fichier.
+    en: The mask does not hide the file.
+  - choice: Elle remplace le umask
+    fr: Le umask agit à la création des fichiers, le masque d'ACL ensuite.
+    en: The umask acts at file creation, the ACL mask afterwards.
+  - choice: Elle limite les droits du propriétaire
+    fr: Le propriétaire n'est jamais limité par le masque.
+    en: The owner is never limited by the mask.
+- text: Que fait « setfacl -d -m g:dev:rwX /srv/projet » ?
+  why:
+  - choice: Il supprime l'ACL du groupe dev
+    fr: -m ajoute une entrée, il n'en retire pas (c'est -x).
+    en: -m adds an entry, it does not remove one (that is -x).
+  - choice: Il donne les droits au dossier seulement
+    fr: Avec -d, la règle vise les futurs fichiers, pas le dossier lui-même.
+    en: With -d, the rule targets future files, not the directory itself.
+  - choice: Il change le groupe propriétaire
+    fr: setfacl ne change jamais le groupe propriétaire.
+    en: setfacl never changes the owning group.
+- text: Que signifie la ligne de sudoers « %wheel ALL=(ALL) ALL » ?
+  why:
+  - choice: Le compte wheel a tous les droits
+    fr: Le % désigne un groupe, pas un compte.
+    en: The % marks a group, not an account.
+  - choice: Tous les comptes sont dans wheel
+    fr: La règle ne met personne dans wheel.
+    en: The rule puts nobody in wheel.
+  - choice: wheel ne peut rien faire
+    fr: ALL partout donne tous les droits, pas aucun.
+    en: ALL everywhere grants everything, not nothing.
+- text: 'Que change « NOPASSWD: » dans une règle sudoers ?'
+  why:
+  - choice: Le compte n'a plus de mot de passe
+    fr: Le compte garde son mot de passe.
+    en: The account keeps its password.
+  - choice: La commande est interdite
+    fr: La commande reste autorisée.
+    en: The command stays allowed.
+  - choice: La commande n'est plus tracée
+    fr: sudo trace toujours la commande dans le journal.
+    en: sudo still logs the command.
+- text: Pourquoi ne pas modifier /etc/sudoers avec un éditeur ordinaire ?
+  why:
+  - choice: Le fichier serait chiffré
+    fr: sudoers est un simple fichier texte, non chiffré.
+    en: sudoers is a plain text file, not encrypted.
+  - choice: L'éditeur ne peut pas l'ouvrir
+    fr: Un éditeur peut l'ouvrir en root.
+    en: An editor can open it as root.
+  - choice: Il serait recréé au redémarrage
+    fr: Rien ne le recrée au démarrage.
+    en: Nothing recreates it at boot.
+- text: Que fait « chage -M 90 alice » ?
+  why:
+  - choice: Le compte expire dans 90 jours
+    fr: L'expiration du compte, c'est -E.
+    en: Account expiry is -E.
+  - choice: alice ne peut pas changer de mot de passe avant 90 jours
+    fr: La durée minimale entre deux changements, c'est -m.
+    en: The minimum time between two changes is -m.
+  - choice: Le mot de passe doit faire 90 caractères
+    fr: La longueur se règle dans pwquality, pas avec chage.
+    en: Length is set in pwquality, not with chage.
+- text: Que fait « chage -E 2026-12-31 stagiaire » ?
+  why:
+  - choice: Le mot de passe expire à cette date mais reste utilisable
+    fr: Après -E, le compte est désactivé, pas seulement le mot de passe.
+    en: After -E, the account is disabled, not just the password.
+  - choice: Une alerte sera envoyée à cette date
+    fr: chage n'envoie aucune alerte.
+    en: chage sends no alert.
+  - choice: Les fichiers du compte seront supprimés
+    fr: Les fichiers restent sur le disque.
+    en: The files stay on disk.
+- text: sshd refuse une clé alors que ~/.ssh/authorized_keys est correct. Quel réglage de droits est en cause le plus souvent ?
+  why:
+  - choice: Le fichier est en 600
+    fr: 600 est justement le bon réglage.
+    en: 600 is precisely the right setting.
+  - choice: Le dossier .ssh est en 700
+    fr: 700 est justement le bon réglage.
+    en: 700 is precisely the right setting.
+  - choice: Le fichier appartient à l'utilisateur
+    fr: 'C''est ce qui est attendu : le fichier doit appartenir à l''utilisateur.'
+    en: 'That is what is expected: the file must belong to the user.'
+- text: Un fichier a les droits 000. Que peut faire root ?
+  why:
+  - choice: Rien du tout
+    fr: root passe outre la lecture et l'écriture.
+    en: root bypasses read and write.
+  - choice: Seulement le supprimer
+    fr: root peut aussi lire et modifier, pas seulement supprimer.
+    en: root can also read and modify, not only delete.
+  - choice: Le lire, le modifier et l'exécuter
+    fr: Sans aucun x, même root ne peut pas l'exécuter.
+    en: With no x at all, even root cannot execute it.
+- text: Que fait le bit setgid sur un exécutable ?
+  why:
+  - choice: Seul le groupe peut le lancer
+    fr: Tout le monde peut le lancer si les droits x le permettent.
+    en: Anyone can run it if the x permissions allow.
+  - choice: Il change le groupe de l'utilisateur pour de bon
+    fr: Le changement ne dure que le temps du programme.
+    en: The change only lasts as long as the program.
+  - choice: Il n'a aucun effet
+    fr: Le bit a bien un effet sur un exécutable.
+    en: The bit does have an effect on an executable.
+- text: Que fait le noyau Linux d'un sticky bit posé sur un fichier ordinaire ?
+  why:
+  - choice: Il garde le programme en mémoire
+    fr: Ce comportement historique a disparu.
+    en: That historical behaviour is gone.
+  - choice: Il empêche la suppression du fichier
+    fr: Empêcher la suppression, c'est chattr +i.
+    en: Preventing deletion is chattr +i.
+  - choice: Il rend le fichier immuable
+    fr: Rendre immuable, c'est chattr +i.
+    en: Making immutable is chattr +i.
+- text: Qu'arrive-t-il au bit setuid d'un exécutable quand on change son propriétaire avec chown ?
+  why:
+  - choice: Il est conservé
+    fr: Le noyau le retire, justement pour la sécurité.
+    en: The kernel removes it, precisely for security.
+  - choice: Il est transformé en setgid
+    fr: Aucune conversion n'a lieu.
+    en: No conversion happens.
+  - choice: chown est refusé
+    fr: chown est accepté, il retire seulement le bit.
+    en: chown is accepted, it just removes the bit.
+- text: Que trouve « find / -perm -4000 -type f » ?
+  why:
+  - choice: Les fichiers de plus de 4000 octets
+    fr: La taille se cherche avec -size.
+    en: Size is searched with -size.
+  - choice: Les fichiers sans droits
+    fr: Sans droits, ce serait -perm 0000.
+    en: With no permissions it would be -perm 0000.
+  - choice: Les fichiers modifiés depuis 4000 minutes
+    fr: Les minutes se cherchent avec -mmin.
+    en: Minutes are searched with -mmin.
+- text: Que fait « newgrp dev » ?
+  why:
+  - choice: Il crée le groupe dev
+    fr: Créer un groupe, c'est groupadd.
+    en: Creating a group is groupadd.
+  - choice: Il ajoute l'utilisateur à dev pour toujours
+    fr: L'effet s'arrête en quittant ce shell.
+    en: The effect ends when leaving that shell.
+  - choice: Il renomme le groupe dev
+    fr: Renommer un groupe, c'est groupmod -n.
+    en: Renaming a group is groupmod -n.
+- text: Pourquoi utiliser vipw plutôt qu'un éditeur pour modifier /etc/passwd ?
+  why:
+  - choice: Il chiffre le fichier
+    fr: vipw ne chiffre rien.
+    en: vipw encrypts nothing.
+  - choice: Il trie les comptes
+    fr: vipw ne trie pas les lignes.
+    en: vipw does not sort the lines.
+  - choice: Il redémarre les services
+    fr: vipw ne touche à aucun service.
+    en: vipw touches no service.
+- text: Pourquoi « getent passwd alice » peut-il trouver un compte absent de /etc/passwd ?
+  why:
+  - choice: Il lit une copie de sauvegarde
+    fr: getent lit les sources en direct, pas une sauvegarde.
+    en: getent reads the sources live, not a backup.
+  - choice: Il crée le compte à la volée
+    fr: getent ne crée jamais de compte.
+    en: getent never creates an account.
+  - choice: Il lit /etc/shadow
+    fr: /etc/shadow ne sert pas à trouver un compte.
+    en: /etc/shadow is not used to find an account.
+- text: Quelle capacité permet à root d'ignorer les droits de lecture et d'écriture ?
+  why:
+  - choice: CAP_SYS_ADMIN
+    fr: CAP_SYS_ADMIN couvre l'administration système (montages…), pas les droits de fichiers.
+    en: CAP_SYS_ADMIN covers system administration (mounts…), not file permissions.
+  - choice: CAP_SETUID
+    fr: CAP_SETUID permet de changer d'UID.
+    en: CAP_SETUID allows changing UID.
+  - choice: CAP_CHOWN
+    fr: CAP_CHOWN permet de changer le propriétaire.
+    en: CAP_CHOWN allows changing the owner.
+- text: Effet de « setcap cap_net_bind_service=+ep serveur » ?
+  why:
+  - choice: Ouvrir le pare-feu
+    fr: Le pare-feu se règle avec firewalld.
+    en: The firewall is set with firewalld.
+  - choice: Lancer le serveur au démarrage
+    fr: Le lancement au démarrage se règle avec systemctl enable.
+    en: Starting at boot is set with systemctl enable.
+  - choice: Lier le serveur à une interface
+    fr: Lier à une interface se règle dans le programme.
+    en: Binding to an interface is set in the program.
+- text: Que fait Linux du bit setuid posé sur un script shell ?
+  why:
+  - choice: Il lance le script en root
+    fr: Le noyau n'applique pas setuid aux scripts.
+    en: The kernel does not apply setuid to scripts.
+  - choice: Il refuse de lancer le script
+    fr: Le script se lance, mais avec les droits de l'utilisateur.
+    en: The script runs, but with the user's rights.
+  - choice: Il lance l'interpréteur en root
+    fr: L'interpréteur tourne avec les droits de l'utilisateur.
+    en: The interpreter runs with the user's rights.
+- text: Un fichier d'alice a les droits ---rwxrwx. alice peut-elle le lire ?
+  why:
+  - choice: Oui, via le groupe
+    fr: 'alice est propriétaire : les droits du groupe ne sont pas consultés.'
+    en: 'alice is the owner: the group permissions are not consulted.'
+  - choice: Oui, via les autres
+    fr: 'alice est propriétaire : les droits des autres ne sont pas consultés.'
+    en: 'alice is the owner: the others permissions are not consulted.'
+  - choice: Oui, elle est propriétaire
+    fr: 'Être propriétaire ne suffit pas : ses propres droits sont vides.'
+    en: 'Being the owner is not enough: her own permissions are empty.'
+- text: 'Supprimer un fichier en lecture seule dans son propre dossier : possible ?'
+  why:
+  - choice: Non, il faut w sur le fichier
+    fr: Supprimer modifie le dossier, pas le fichier.
+    en: Deleting modifies the directory, not the file.
+  - choice: Seulement en root
+    fr: Les droits du dossier suffisent, pas besoin d'être root.
+    en: The directory's permissions are enough, no need to be root.
+  - choice: Seulement avec chattr
+    fr: chattr n'est pas nécessaire.
+    en: chattr is not needed.
+- text: Dans /etc/shadow, que contient le 3e champ ?
+  why:
+  - choice: L'UID
+    fr: L'UID est dans /etc/passwd.
+    en: The UID is in /etc/passwd.
+  - choice: Le shell
+    fr: Le shell est dans /etc/passwd.
+    en: The shell is in /etc/passwd.
+  - choice: Le nombre d'échecs
+    fr: Les échecs sont comptés par faillock.
+    en: Failures are counted by faillock.
+- text: 'Une empreinte commençant par « $6$ » dans /etc/shadow utilise :'
+  why:
+  - choice: MD5
+    fr: MD5 se reconnaît à $1$.
+    en: MD5 shows as $1$.
+  - choice: yescrypt
+    fr: yescrypt se reconnaît à $y$.
+    en: yescrypt shows as $y$.
+  - choice: bcrypt
+    fr: bcrypt se reconnaît à $2b$.
+    en: bcrypt shows as $2b$.
+- text: Effet de « Defaults timestamp_timeout=0 » dans sudoers ?
+  why:
+  - choice: Plus jamais de mot de passe
+    fr: 'C''est l''inverse : 0 fait demander le mot de passe à chaque fois.'
+    en: 'It is the opposite: 0 asks for the password every time.'
+  - choice: sudo désactivé
+    fr: sudo reste actif.
+    en: sudo stays active.
+  - choice: Session root sans limite
+    fr: 0 ne donne aucune durée, il en retire.
+    en: 0 grants no duration, it removes it.
+- text: 'umask 027 : droits d''un dossier créé par mkdir ?'
+  why:
+  - choice: '640'
+    fr: 640 serait le droit d'un fichier.
+    en: 640 would be a file's permissions.
+  - choice: '755'
+    fr: 755 correspond à un umask 022.
+    en: 755 matches a umask of 022.
+  - choice: '770'
+    fr: 770 correspond à un umask 007.
+    en: 770 matches a umask of 007.
+- text: 'Fichier avec ACL : que modifie « chmod g-w » ?'
+  why:
+  - choice: L'entrée du groupe propriétaire seulement
+    fr: Avec des ACL, les bits du groupe affichés sont ceux du masque.
+    en: With ACLs, the group bits shown are the mask's.
+  - choice: Rien
+    fr: chmod a bien un effet.
+    en: chmod does have an effect.
+  - choice: Toutes les ACL sont effacées
+    fr: Les ACL restent en place.
+    en: The ACLs stay in place.
+- text: 'Dossier avec une ACL par défaut : le umask s''applique-t-il aux nouveaux fichiers ?'
+  why:
+  - choice: Oui, toujours
+    fr: L'ACL par défaut prend la place du umask.
+    en: The default ACL replaces the umask.
+  - choice: Seulement pour root
+    fr: root suit la même règle.
+    en: root follows the same rule.
+  - choice: Seulement aux dossiers
+    fr: La règle vaut aussi pour les fichiers.
+    en: The rule also applies to files.
+- text: 'Dossier setgid : un sous-dossier créé dedans hérite-t-il du bit setgid ?'
+  why:
+  - choice: Non
+    fr: Il en hérite, pour que toute l'arborescence garde le groupe.
+    en: It inherits it, so the whole tree keeps the group.
+  - choice: Seulement si root le crée
+    fr: Peu importe qui le crée.
+    en: It does not matter who creates it.
+  - choice: Seulement avec une ACL
+    fr: Aucune ACL n'est nécessaire.
+    en: No ACL is needed.
+- text: Comment réserver su aux membres de wheel ?
+  why:
+  - choice: chmod 700 /usr/bin/su
+    fr: chmod 700 casserait su pour tout le monde sauf root.
+    en: chmod 700 would break su for everyone but root.
+  - choice: Ajouter su dans sudoers
+    fr: sudoers règle sudo, pas su.
+    en: sudoers configures sudo, not su.
+  - choice: Supprimer le mot de passe root
+    fr: Supprimer le mot de passe root ne réserve rien à wheel.
+    en: Removing root's password reserves nothing for wheel.
+- text: À quoi sert /etc/subuid ?
+  why:
+  - choice: Liste des comptes supprimés
+    fr: Les comptes supprimés ne sont listés nulle part.
+    en: Deleted accounts are listed nowhere.
+  - choice: UID des comptes système
+    fr: Les UID système sont dans /etc/passwd.
+    en: System UIDs are in /etc/passwd.
+  - choice: Alias de comptes
+    fr: Les alias de comptes n'existent pas sous cette forme.
+    en: Account aliases do not exist in that form.
+- text: Effet de « chmod 2770 /srv/partage » ?
+  why:
+  - choice: sticky bit et 770
+    fr: Le sticky bit vaut 1, pas 2.
+    en: The sticky bit is 1, not 2.
+  - choice: setuid et 770
+    fr: setuid vaut 4, pas 2.
+    en: setuid is 4, not 2.
+  - choice: Droits 770 pendant 2 jours
+    fr: Les droits n'ont pas de durée.
+    en: Permissions have no duration.
+- text: Que fait « faillock --user alice --reset » ?
+  why:
+  - choice: Réinitialise son mot de passe
+    fr: Le mot de passe se change avec passwd.
+    en: The password is changed with passwd.
+  - choice: Supprime ses verrous de fichiers
+    fr: faillock ne gère pas les verrous de fichiers.
+    en: faillock does not handle file locks.
+  - choice: Ferme ses sessions
+    fr: Fermer les sessions, c'est loginctl terminate-user.
+    en: Closing sessions is loginctl terminate-user.
+- text: Que fait « sudo -E commande » ?
+  why:
+  - choice: Lance la commande en éditeur
+    fr: -E ne lance aucun éditeur (c'est sudoedit).
+    en: -E launches no editor (that is sudoedit).
+  - choice: Chiffre la sortie
+    fr: sudo ne chiffre pas la sortie.
+    en: sudo does not encrypt the output.
+  - choice: Ignore les erreurs
+    fr: -E n'a rien à voir avec les erreurs.
+    en: -E has nothing to do with errors.

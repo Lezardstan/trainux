@@ -1,0 +1,8 @@
+<div class="advice" id="advice-box"<%~ it.advice.length > 0 ? '' : ' hidden' %>>
+<h2><%= it.t('maxwell.advice.title') %></h2>
+<ol id="advice-list">
+<% for (const text of it.advice) { %>
+  <li><%= text %></li>
+<% } %>
+</ol>
+</div>

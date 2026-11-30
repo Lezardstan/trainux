@@ -10,6 +10,8 @@ import { randomInt } from 'node:crypto';
 import { processEvent } from './achievements/engine.js';
 import { now, type Db } from './db.js';
 import type { Settings } from './settings.js';
+import { quizAdviceStatus, takeQuizAdvice } from './maxwell/advice.js';
+import { memoryOf, newMaxwellState, resetForNext, type MaxwellState } from './maxwell/types.js';
 
 export type Locale = 'fr' | 'en';
 
@@ -54,6 +56,8 @@ export interface GameState {
   answers: AnswerRecord[];
   levelBefore: number | null;
   levelAfter: number | null;
+  /** Maxwell : conseils donnés, réponses retirées, réactions déjà dites (voir core/maxwell). */
+  maxwell?: MaxwellState;
 }
 
 // ---------------------------------------------------------------------------
@@ -122,6 +126,8 @@ export interface PlayableChoice {
   readonly id: number;
   readonly text: string;
   readonly correct: boolean;
+  /** Explication propre à cette réponse si elle est fausse (champ why), ou chaîne vide. */
+  readonly why: string;
 }
 
 export interface PlayableQuestion {
@@ -153,8 +159,8 @@ export function loadQuestion(db: Db, id: number, locale: Locale): PlayableQuesti
     | undefined;
   if (row === undefined) return null;
   const choices = db
-    .prepare(`SELECT id, text_${column} AS text, is_correct FROM choices WHERE question_id = ? ORDER BY position`)
-    .all(id) as Array<{ id: number; text: string; is_correct: number }>;
+    .prepare(`SELECT id, text_${column} AS text, is_correct, why_${column} AS why FROM choices WHERE question_id = ? ORDER BY position`)
+    .all(id) as Array<{ id: number; text: string; is_correct: number; why: string }>;
   const answer = db.prepare('SELECT answer FROM free_answers WHERE question_id = ?').get(id) as
     | { answer: string }
     | undefined;
@@ -163,7 +169,7 @@ export function loadQuestion(db: Db, id: number, locale: Locale): PlayableQuesti
     .all(id) as Array<{ text: string }>;
   return {
     ...row,
-    choices: choices.map((choice) => ({ id: choice.id, text: choice.text, correct: choice.is_correct === 1 })),
+    choices: choices.map((choice) => ({ id: choice.id, text: choice.text, correct: choice.is_correct === 1, why: choice.why })),
     multiple: choices.filter((choice) => choice.is_correct === 1).length > 1,
     answer: answer?.answer ?? null,
     hints: hints.map((hint) => hint.text),
@@ -253,6 +259,7 @@ export function startGame(db: Db, settings: Settings, options: QuizOptions, user
       answers: [],
       levelBefore,
       levelAfter: levelBefore,
+      maxwell: newMaxwellState(),
     },
   };
 }
@@ -304,6 +311,7 @@ function advance(db: Db, state: GameState): void {
   state.shownAt = null;
   state.hintsUsed = 0;
   state.choiceOrder = [];
+  resetForNext(memoryOf(state), 'quiz');
   if (state.index >= state.questionIds.length) finish(db, state, false);
   else state.phase = 'question';
 }
@@ -314,13 +322,23 @@ export function remainingSeconds(state: GameState, nowMs: number): number | null
   return Math.max(0, Math.ceil(state.seconds - (nowMs - state.shownAt) / 1000));
 }
 
-/** Nombre d'indices que le joueur peut encore demander pour cette question. */
+/**
+ * Conseils de Maxwell que le joueur peut encore demander pour cette question
+ * (0 s'il n'en a plus le droit, ou si Maxwell n'a plus rien à dire).
+ */
 export function hintsLeft(state: GameState, question: PlayableQuestion): number {
-  return Math.max(0, Math.min(state.maxHints, question.hints.length) - state.hintsUsed);
+  const status = quizAdviceStatus(state.maxHints, state.hintsUsed, question, memoryOf(state));
+  return status.more ? status.left : 0;
 }
 
-export function useHint(state: GameState, question: PlayableQuestion): boolean {
-  if (state.phase !== 'question' || hintsLeft(state, question) === 0) return false;
+/**
+ * Demande un conseil à Maxwell. `seen` : nombre de conseils affichés par la page au moment
+ * de la demande ; une demande répétée ou périmée ne compte pas. Compté comme un indice
+ * (malus et hints_used inchangés). Vrai si un conseil a été donné.
+ */
+export function useHint(state: GameState, question: PlayableQuestion, seen: number = state.hintsUsed): boolean {
+  if (state.phase !== 'question' || state.questionIds[state.index] !== question.id) return false;
+  if (takeQuizAdvice(state.maxHints, state.hintsUsed, seen, question, memoryOf(state)) === null) return false;
   state.hintsUsed += 1;
   return true;
 }

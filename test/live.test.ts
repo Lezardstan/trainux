@@ -270,7 +270,7 @@ test('pages : partie complète avec le terminal (envoi par script)', async () =>
   const ls = await run('ls -a');
   assert.deepEqual(ls, {
     status: 200,
-    body: { ok: true, reset: false, echo: '[eleve@trainux ~]$ ls -a\n.  ..\n', prompt: '[eleve@trainux ~]$ ', clear: false, exit: false, checks: [false], solved: false, points: 0, score: 0, unlocked: [] },
+    body: { ok: true, reset: false, echo: '[eleve@trainux ~]$ ls -a\n.  ..\n', prompt: '[eleve@trainux ~]$ ', clear: false, exit: false, checks: [false], solved: false, points: 0, score: 0, unlocked: [], maxwell: null, advice: { left: 3, more: true, used: 0 } },
   });
   assert.equal((await run('cd /tmp')).body['prompt'], '[eleve@trainux tmp]$ ');
   const solved = await run('mkdir ~/d');
@@ -330,7 +330,7 @@ test('pages : sans script, le formulaire du terminal fonctionne aussi', async ()
 
 test('pages : indices, recommencer, passer, abandonner', async () => {
   const { app, client, csrf, run } = await guestGame();
-  await client.post('/live/hint', { _csrf: csrf });
+  await client.post('/live/hint', { _csrf: csrf, n: '0' });
   const page = (await client.get('/live/play')).body;
   assert.match(page, /<li>Indice un<\/li>/);
   assert.doesNotMatch(page, /Indice deux/);

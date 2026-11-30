@@ -9,7 +9,12 @@ import { isLevelOpen } from './levels.js';
 import { randomBytes, randomInt } from 'node:crypto';
 import { evaluate, type Check } from '../shell/exercise.js';
 import type { ShellLocale } from '../shell/shell.js';
-import { processEvent } from './achievements/engine.js';
+import { nearAchievements, processEvent } from './achievements/engine.js';
+import type { GameEvent } from './achievements/types.js';
+import { adviceQuota, shellAdviceStatus, takeShellAdvice, type AdviceStatus } from './maxwell/advice.js';
+import { publicState, react } from './maxwell/engine.js';
+import { commandEvent, isDangerous, isExit, isPointlessSudo } from './maxwell/facts.js';
+import { memoryOf, newMaxwellState, resetForNext, type Bubble, type MaxwellState } from './maxwell/types.js';
 import { now, type Db } from './db.js';
 import { getExercise, type StoredExercise } from './exercises.js';
 import { appendTranscript, type Terminal, type TerminalLimits, type TerminalStore } from './live-terminals.js';
@@ -61,6 +66,8 @@ export interface LiveState {
   unlocked: string[];
   /** Succès débloqués depuis le début de l'exercice en cours. */
   pending?: string[];
+  /** Maxwell : conseils donnés, compteurs de l'exercice, réactions déjà dites (voir core/maxwell). */
+  maxwell?: MaxwellState;
 }
 
 export type LiveStartResult =
@@ -136,6 +143,7 @@ export function startLive(db: Db, settings: Settings, options: LiveOptions, user
       levelBefore,
       levelAfter: levelBefore,
       unlocked: [],
+      maxwell: newMaxwellState(),
     },
   };
 }
@@ -164,6 +172,7 @@ function advance(db: Db, state: LiveState): void {
   state.hintsUsed = 0;
   state.commands = 0;
   state.pending = [];
+  resetForNext(memoryOf(state), 'shell');
   if (state.index >= state.exerciseIds.length) finish(db, state, false);
   else state.phase = 'exercise';
 }
@@ -228,12 +237,25 @@ export function dropExercise(db: Db, state: LiveState): void {
   if (state.phase === 'exercise') advance(db, state);
 }
 
-export function hintsLeft(state: LiveState, exercise: StoredExercise): number {
-  return Math.max(0, Math.min(state.maxHints, exercise.hints.length) - state.hintsUsed);
+/** État du bouton « Demander à Maxwell » : conseils autorisés, restants, et s'il a encore quelque chose à dire. */
+export function adviceStatus(state: LiveState, exercise: StoredExercise, checks: readonly boolean[]): AdviceStatus {
+  return shellAdviceStatus(state.maxHints, state.hintsUsed, exercise, checks, memoryOf(state));
 }
 
-export function useHint(state: LiveState, exercise: StoredExercise): boolean {
-  if (state.phase !== 'exercise' || hintsLeft(state, exercise) === 0) return false;
+/** Conseils encore disponibles (0 si le joueur n'y a plus droit ou si Maxwell n'a plus rien à dire). */
+export function hintsLeft(state: LiveState, exercise: StoredExercise, checks: readonly boolean[] = []): number {
+  const status = adviceStatus(state, exercise, checks);
+  return status.more ? status.left : 0;
+}
+
+/**
+ * Demande un conseil à Maxwell pour l'exercice en cours. `checks` : objectifs remplis
+ * actuellement ; `seen` : nombre de conseils affichés par la page (une demande répétée ou
+ * périmée ne compte pas). Compté comme un indice. Vrai si un conseil a été donné.
+ */
+export function useHint(state: LiveState, exercise: StoredExercise, checks: readonly boolean[] = [], seen: number = state.hintsUsed): boolean {
+  if (state.phase !== 'exercise' || state.exerciseIds[state.index] !== exercise.id) return false;
+  if (takeShellAdvice(state.maxHints, state.hintsUsed, seen, exercise, checks, memoryOf(state)) === null) return false;
   state.hintsUsed += 1;
   return true;
 }
@@ -308,17 +330,23 @@ export interface LineOutcome {
   readonly points: number;
   /** Identifiants des succès débloqués par cette ligne. */
   readonly unlocked: string[];
+  /** Réaction de Maxwell à cette ligne, ou null. */
+  readonly maxwell: Bubble | null;
+  /** État du bouton de conseil après cette ligne. */
+  readonly advice: AdviceStatus;
+}
+
+export interface LineOptions {
+  /** Langue du joueur, pour le texte de la réaction. */
+  readonly locale: ShellLocale;
+  /** Faux si les réactions sont coupées (admin, préférence du joueur). */
+  readonly reactions: boolean;
 }
 
 export const MAX_LINE_LENGTH = 4096;
 
-/** Commandes absentes du simulateur qui, sur une vraie machine, peuvent tout casser. */
-const DESTRUCTIVE = new Set(['dd', 'mkfs', 'fdisk', 'shutdown', 'reboot', 'poweroff']);
-
-/** Vrai si l'élément signalé par le shell est un geste dangereux. */
-function isDangerous(tag: string): boolean {
-  return tag.startsWith('danger:') || (tag.startsWith('command:') && DESTRUCTIVE.has(tag.slice('command:'.length)));
-}
+/** Règles dont la réaction explique l'erreur de la ligne (le conseil ne la répète pas). */
+const EXPLAINING_RULES = new Set(['same_error', 'typo', 'unavailable', 'unsupported_option', 'unsupported_syntax', 'off_track']);
 
 /** Exécute une ligne dans le terminal de l'exercice en cours, puis contrôle les conditions. */
 export function runLine(
@@ -329,11 +357,13 @@ export function runLine(
   terminal: Terminal,
   line: string,
   nowMs: number,
+  options: LineOptions = { locale: 'fr', reactions: true },
 ): LineOutcome {
   const shell = terminal.shell;
   // Une seule ligne : un retour à la ligne collé dans le champ coupe la saisie.
   const typed = line.split(/\r?\n/)[0]?.slice(0, MAX_LINE_LENGTH) ?? '';
   const before = shell.prompt();
+  const checksBefore = evaluate(shell, exercise.checks, null);
   const result = shell.run(typed);
   if (typed.trim() !== '') state.commands += 1;
   state.startedAt ??= nowMs;
@@ -344,18 +374,20 @@ export function runLine(
 
   // Succès liés aux commandes : pour un compte seulement, et pour une ligne non vide.
   const unlocked: string[] = [];
+  const facts = commandEvent(typed, result, new Set(shell.commands.keys()));
+  const gameEvent: GameEvent = {
+    type: 'command',
+    length: typed.trim().length,
+    pipes: result.pipes,
+    succeeded: result.status === 0 && result.unsupported.length === 0,
+    commands: result.commands,
+    dangerous: result.unsupported.some(isDangerous),
+    unavailable: result.unsupported.some((tag) => tag.startsWith('command:') && !isDangerous(tag)),
+    errorKind: facts.errorKind,
+    firstWord: facts.firstWord,
+  };
   if (state.userId !== null && typed.trim() !== '') {
-    unlocked.push(
-      ...processEvent(db, state.userId, {
-        type: 'command',
-        length: typed.trim().length,
-        pipes: result.pipes,
-        succeeded: result.status === 0 && result.unsupported.length === 0,
-        commands: result.commands,
-        dangerous: result.unsupported.some(isDangerous),
-        unavailable: result.unsupported.some((tag) => tag.startsWith('command:') && !isDangerous(tag)),
-      }),
-    );
+    unlocked.push(...processEvent(db, state.userId, gameEvent));
     state.unlocked = [...state.unlocked, ...unlocked];
     state.pending = [...(state.pending ?? []), ...unlocked];
   }
@@ -370,7 +402,54 @@ export function runLine(
     // Succès débloqués par la réussite elle-même (premier exercice, total de points…).
     unlocked.push(...state.unlocked.slice(before));
   }
-  return { echo: result.clear ? '' : echo, prompt: shell.prompt(), clear: result.clear, exit: result.exit, checks, solved, points, unlocked };
+
+  // Maxwell : compteurs de l'exercice, puis au plus une réaction.
+  const memory = memoryOf(state);
+  let maxwell: Bubble | null = null;
+  if (typed.trim() !== '') {
+    const newlyChecked = checks.filter((ok, index) => ok && checksBefore[index] !== true).length;
+    memory.idle = newlyChecked > 0 ? 0 : memory.idle + 1;
+    memory.checksDone = checks.filter(Boolean).length;
+    memory.errorStreak = facts.errorKind === null ? 0 : facts.errorKind === memory.lastError ? memory.errorStreak + 1 : 1;
+    memory.lastError = facts.errorKind;
+    memory.pointlessSudo = isPointlessSudo(facts) ? memory.pointlessSudo + 1 : 0;
+    if (isExit(facts)) memory.exits += 1;
+    if (options.reactions && !memory.muted) {
+      const quota = adviceQuota(state.maxHints);
+      const reaction = react(db, {
+        mode: 'shell',
+        event: facts,
+        state: publicState({
+          mode: 'shell',
+          adviceLeft: Math.max(0, quota - state.hintsUsed),
+          penaltyPercent: settings.score_hint_penalty_percent,
+          checksDone: memory.checksDone,
+          checksTotal: checks.length,
+          newlyChecked,
+          solved,
+          linesWithoutProgress: memory.idle,
+          idleThreshold: settings.maxwell_idle_lines,
+          sameErrorStreak: memory.errorStreak,
+          pointlessSudo: memory.pointlessSudo,
+          exits: memory.exits,
+          nearAchievements: state.userId === null ? [] : nearAchievements(db, state.userId, gameEvent, options.locale, 100),
+        }),
+        memory,
+        locale: options.locale,
+        repeatMax: settings.maxwell_repeat_max,
+        humourOnly: quota === 0,
+      });
+      if (reaction !== null) {
+        maxwell = { kind: reaction.kind, tone: reaction.tone, text: reaction.text };
+        memory.last = maxwell;
+        if (facts.errorKind !== null && EXPLAINING_RULES.has(reaction.rule) && !memory.explained.includes(facts.errorKind)) memory.explained.push(facts.errorKind);
+      }
+    }
+  }
+  const advice = solved
+    ? { quota: adviceQuota(state.maxHints), left: 0, more: false }
+    : shellAdviceStatus(state.maxHints, state.hintsUsed, exercise, checks, memory);
+  return { echo: result.clear ? '' : echo, prompt: shell.prompt(), clear: result.clear, exit: result.exit, checks, solved, points, unlocked, maxwell, advice };
 }
 
 /** Conditions remplies dans l'état actuel du terminal (sans nouvelle commande). */

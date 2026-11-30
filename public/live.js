@@ -68,6 +68,76 @@
     if (next) next.focus();
   };
 
+  // --- Maxwell : bulle, ligne grise dans le terminal, bouton de conseil ---
+  const maxwell = document.getElementById('maxwell');
+  const say = (bubbleText, tone, inTerminal) => {
+    if (!maxwell) return;
+    const box = document.getElementById('maxwell-bubble');
+    const label = document.getElementById('maxwell-text');
+    if (box && label) {
+      label.textContent = bubbleText;
+      box.classList.toggle('humour', tone === 'humour');
+      box.hidden = false;
+    }
+    if (inTerminal) {
+      const line = document.createElement('span');
+      line.className = 'maxwell-line';
+      // Fonction de remplacement : « $& » ou « $1 » dans le texte restent du texte.
+      line.textContent = `${maxwell.dataset.prefix.replace('{text}', () => bubbleText)}\n`;
+      screen.append(line);
+      scroll();
+    }
+  };
+
+  const hintForm = document.getElementById('hint-form');
+  const hintButton = document.getElementById('hint-button');
+  const hintSeen = document.getElementById('hint-n');
+  const showAdvice = (status) => {
+    if (!hintForm || !hintButton || !status) return;
+    if (hintSeen) hintSeen.value = String(status.used);
+    if (status.left <= 0) {
+      hintForm.hidden = true;
+      return;
+    }
+    hintButton.disabled = !status.more;
+    hintButton.textContent = status.more ? hintButton.dataset.ask.replace('{left}', String(status.left)) : hintButton.dataset.empty;
+    hintButton.title = hintButton.dataset.note.replace('{left}', String(status.left));
+  };
+
+  if (hintForm) {
+    hintForm.addEventListener('submit', async (event) => {
+      event.preventDefault();
+      if (busy) return;
+      busy = true;
+      try {
+        const response = await fetch(hintForm.action, {
+          method: 'POST',
+          credentials: 'same-origin',
+          headers: { 'Content-Type': 'application/x-www-form-urlencoded', Accept: 'application/json', 'X-CSRF-Token': csrf },
+          body: new URLSearchParams({ n: hintSeen ? hintSeen.value : '0' }),
+        });
+        const data = await response.json();
+        if (data.ok && typeof data.advice === 'string') {
+          const box = document.getElementById('advice-box');
+          const list = document.getElementById('advice-list');
+          if (list) {
+            const item = document.createElement('li');
+            item.textContent = data.advice;
+            list.append(item);
+          }
+          if (box) box.hidden = false;
+          say(data.advice, 'pedagogic', true);
+        }
+        showAdvice(data);
+      } catch {
+        append(`${text.network}\n`);
+      } finally {
+        busy = false;
+        if (!form.hidden) input.focus();
+      }
+    });
+  }
+
   scroll();
   // Un clic dans le terminal donne la main au champ, sauf pendant une sélection de texte.
   term.addEventListener('click', (event) => {
@@ -114,10 +184,15 @@
         earned.push(name);
       }
       prompt.textContent = data.prompt;
+      if (data.maxwell) say(data.maxwell.text, data.maxwell.tone, true);
+      showAdvice(data.advice);
       showChecks(data.checks);
       const score = document.getElementById('score');
       if (score) score.textContent = text.score.replace('{score}', String(data.score));
-      if (data.solved) solved(data.points, earned);
+      if (data.solved) {
+        if (hintForm) hintForm.hidden = true;
+        solved(data.points, earned);
+      }
     } catch {
       append(`${text.network}\n`);
     } finally {

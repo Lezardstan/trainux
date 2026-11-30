@@ -20,7 +20,7 @@
 <% if (!level.locked) { %>
   <ul class="level-details level-details-<%= level.id %>">
     <li><%= it.t('setup.multiplier', { multiplier: level.multiplierText }) %></li>
-    <li><%= level.maxHints === 0 ? it.t('setup.nohints') : it.t('setup.hints', { hints: level.maxHints }) %></li>
+    <li><%= Math.min(3, level.maxHints) === 0 ? it.t('setup.nohints') : it.t('setup.hints', { hints: Math.min(3, level.maxHints) }) %></li>
 <% if (it.mode === 'quiz' && it.timerMode === 1) { %>
     <li><%= it.t('setup.seconds.overclock', { seconds: level.seconds }) %></li>
 <% } else if (it.mode === 'quiz' && it.timerMode === 2) { %>

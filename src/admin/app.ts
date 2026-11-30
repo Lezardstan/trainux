@@ -12,6 +12,7 @@ import { registerSecurity, type RateSetting } from '../core/security.js';
 import { registerStatic, STATIC_ROUTE } from '../core/static.js';
 import { createViews } from '../core/views.js';
 import { registerAchievementRoutes } from './achievements-routes.js';
+import { registerMaxwellAdminRoutes } from './maxwell-routes.js';
 import { registerBackupRoutes } from './backup-routes.js';
 import { registerContentRoutes } from './content-routes.js';
 import { registerExerciseRoutes } from './exercise-routes.js';
@@ -97,6 +98,7 @@ export function buildAdminApp(config: Config, db: Db, overrides: AppOverrides = 
   registerExerciseRoutes(app, db, views);
   registerSettingsRoutes(app, db, views);
   registerAchievementRoutes(app, db, views);
+  registerMaxwellAdminRoutes(app, db, views);
   registerBackupRoutes(app, db, views, config.backupDir);
   registerStatic(app);
 

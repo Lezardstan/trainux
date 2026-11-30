@@ -89,7 +89,7 @@ interface QuestionForm {
   explanation_fr: string;
   explanation_en: string;
   answer: string;
-  choices: Array<{ fr: string; en: string; ok: boolean }>;
+  choices: Array<{ fr: string; en: string; ok: boolean; why_fr: string; why_en: string }>;
   hints: Array<{ fr: string; en: string }>;
 }
 
@@ -104,7 +104,7 @@ function emptyForm(): QuestionForm {
     explanation_fr: '',
     explanation_en: '',
     answer: '',
-    choices: Array.from({ length: CHOICE_SLOTS }, () => ({ fr: '', en: '', ok: false })),
+    choices: Array.from({ length: CHOICE_SLOTS }, () => ({ fr: '', en: '', ok: false, why_fr: '', why_en: '' })),
     hints: Array.from({ length: HINT_SLOTS }, () => ({ fr: '', en: '' })),
   };
 }
@@ -121,7 +121,7 @@ function formFromStored(question: StoredQuestion): QuestionForm {
   form.explanation_en = question.explanation.en;
   form.answer = question.answer ?? '';
   question.choices.slice(0, CHOICE_SLOTS).forEach((choice, index) => {
-    form.choices[index] = { fr: choice.text.fr, en: choice.text.en, ok: choice.correct };
+    form.choices[index] = { fr: choice.text.fr, en: choice.text.en, ok: choice.correct, why_fr: choice.why?.fr ?? '', why_en: choice.why?.en ?? '' };
   });
   question.hints.forEach((hint, index) => {
     form.hints[index] = { fr: hint.fr, en: hint.en };
@@ -144,6 +144,8 @@ function formFromBody(body: Form): QuestionForm {
     fr: field(body, `choice_fr_${index + 1}`),
     en: field(body, `choice_en_${index + 1}`),
     ok: field(body, `choice_ok_${index + 1}`) === '1',
+    why_fr: field(body, `choice_why_fr_${index + 1}`),
+    why_en: field(body, `choice_why_en_${index + 1}`),
   }));
   form.hints = form.hints.map((_, index) => ({
     fr: field(body, `hint_fr_${index + 1}`),
@@ -173,7 +175,13 @@ function rawFromBody(body: Form): Record<string, unknown> {
       if (field(body, `choice_fr_${i}`).trim() === '') continue;
       const en = field(body, `choice_en_${i}`);
       const fr = field(body, `choice_fr_${i}`);
-      choices.push({ text: en.trim() === '' ? { fr } : { fr, en }, correct: field(body, `choice_ok_${i}`) === '1' });
+      const whyFr = field(body, `choice_why_fr_${i}`);
+      const whyEn = field(body, `choice_why_en_${i}`);
+      choices.push({
+        text: en.trim() === '' ? { fr } : { fr, en },
+        correct: field(body, `choice_ok_${i}`) === '1',
+        ...(whyFr.trim() === '' ? {} : { why: whyEn.trim() === '' ? { fr: whyFr } : { fr: whyFr, en: whyEn } }),
+      });
     }
     raw['choices'] = choices;
   } else {

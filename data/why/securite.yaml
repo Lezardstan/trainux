@@ -1,0 +1,951 @@
+# Explications « why » de Maxwell : securite (258 mauvaises réponses de 86 QCM).
+# Appliquées une seule fois au démarrage de trainux-admin, sans écraser un why déjà rempli.
+# Format : voir src/core/maxwell/seed-why.ts.
+category: securite
+questions:
+- text: Quel mot de passe est le plus solide ?
+  why:
+  - choice: P@ssw0rd
+    fr: P@ssw0rd est dans toutes les listes de mots de passe testés en premier.
+    en: P@ssw0rd is in every list of passwords tried first.
+  - choice: azerty123
+    fr: 'azerty123 suit le clavier : il est deviné en quelques secondes.'
+    en: 'azerty123 follows the keyboard: it is guessed in seconds.'
+  - choice: 01/01/1990
+    fr: Une date de naissance se devine ou se trouve facilement.
+    en: A birth date is easy to guess or find.
+- text: À quoi sert un pare-feu ?
+  why:
+  - choice: À détecter les virus dans les fichiers
+    fr: Détecter les virus, c'est le rôle d'un antivirus.
+    en: Detecting viruses is an antivirus's job.
+  - choice: À sauvegarder les données
+    fr: Sauvegarder, c'est un autre outil.
+    en: Backing up is another tool.
+  - choice: À accélérer Internet
+    fr: Un pare-feu ne rend pas Internet plus rapide.
+    en: A firewall does not make the Internet faster.
+- text: Pourquoi installer régulièrement les mises à jour ?
+  why:
+  - choice: Elles libèrent de la place
+    fr: Les mises à jour prennent plutôt de la place.
+    en: Updates rather take up space.
+  - choice: Elles changent les mots de passe
+    fr: Les mises à jour ne touchent pas aux mots de passe.
+    en: Updates do not touch passwords.
+  - choice: Elles sont obligatoires pour démarrer
+    fr: La machine démarre très bien sans elles.
+    en: The machine boots fine without them.
+- text: Pourquoi utiliser SSH plutôt que telnet ?
+  why:
+  - choice: telnet est plus lent
+    fr: 'La vitesse n''est pas le problème : telnet envoie tout en clair.'
+    en: 'Speed is not the issue: telnet sends everything in clear text.'
+  - choice: SSH ne demande jamais de mot de passe
+    fr: SSH demande un mot de passe ou une clé.
+    en: SSH asks for a password or a key.
+  - choice: telnet n'existe pas sous Linux
+    fr: telnet existe sous Linux, mais il ne faut pas l'utiliser.
+    en: telnet exists on Linux, but should not be used.
+- text: Que veut dire le principe du moindre privilège ?
+  why:
+  - choice: Donner peu de mots de passe
+    fr: Le principe porte sur les droits, pas sur le nombre de mots de passe.
+    en: The principle is about rights, not the number of passwords.
+  - choice: Utiliser root le moins souvent possible, mais toujours pour installer
+    fr: Même pour installer, on passe par sudo plutôt que par une session root.
+    en: Even to install, you go through sudo rather than a root session.
+  - choice: Interdire Internet
+    fr: Il ne s'agit pas de couper Internet.
+    en: It is not about cutting off the Internet.
+- text: Qu'est-ce que SELinux ?
+  why:
+  - choice: Une version de Linux
+    fr: 'SELinux n''est pas une distribution : il s''ajoute au noyau.'
+    en: 'SELinux is not a distribution: it is added to the kernel.'
+  - choice: Un antivirus
+    fr: SELinux ne cherche pas de virus.
+    en: SELinux does not look for viruses.
+  - choice: Un pare-feu réseau
+    fr: Le filtrage réseau, c'est firewalld.
+    en: Network filtering is firewalld.
+- text: En mode Enforcing, que fait SELinux ?
+  why:
+  - choice: Il journalise sans bloquer
+    fr: Journaliser sans bloquer, c'est le mode Permissive.
+    en: Logging without blocking is Permissive mode.
+  - choice: Il ne fait rien
+    fr: En Enforcing, SELinux agit bel et bien.
+    en: In Enforcing, SELinux does act.
+  - choice: Il chiffre les fichiers
+    fr: SELinux ne chiffre rien.
+    en: SELinux encrypts nothing.
+- text: Quel fichier enregistre les connexions et les usages de sudo sur Rocky Linux ?
+  why:
+  - choice: /var/log/messages
+    fr: /var/log/messages reçoit les messages généraux, pas les connexions.
+    en: /var/log/messages gets general messages, not logins.
+  - choice: /etc/secure
+    fr: /etc contient la configuration, pas les journaux.
+    en: /etc holds configuration, not logs.
+  - choice: /var/log/sudo.txt
+    fr: /var/log/sudo.txt n'existe pas.
+    en: /var/log/sudo.txt does not exist.
+- text: Que montre la commande w ?
+  why:
+  - choice: Les fichiers modifiés
+    fr: Les fichiers modifiés se cherchent avec find -mmin.
+    en: Modified files are searched with find -mmin.
+  - choice: Le Wi-Fi
+    fr: w n'a rien à voir avec le Wi-Fi.
+    en: w has nothing to do with Wi-Fi.
+  - choice: Les mots de passe faibles
+    fr: Aucune commande ne montre les mots de passe.
+    en: No command shows passwords.
+- text: Que garantit le « S » de HTTPS ?
+  why:
+  - choice: Un site sans virus
+    fr: HTTPS ne garantit pas l'absence de virus.
+    en: HTTPS does not guarantee there is no virus.
+  - choice: Un site rapide
+    fr: HTTPS n'accélère pas le site.
+    en: HTTPS does not speed up the site.
+  - choice: Un site officiel du gouvernement
+    fr: N'importe quel site peut avoir un certificat.
+    en: Any site can have a certificate.
+- text: Qu'est-ce qu'un rançongiciel ?
+  why:
+  - choice: Un logiciel de sauvegarde payant
+    fr: Un rançongiciel prend les données en otage, il ne les sauvegarde pas.
+    en: Ransomware holds data hostage, it does not back it up.
+  - choice: Un antivirus
+    fr: C'est l'inverse d'un antivirus.
+    en: It is the opposite of an antivirus.
+  - choice: Une panne de disque
+    fr: Une panne de disque n'exige aucune rançon.
+    en: A disk failure demands no ransom.
+- text: Qu'apporte l'authentification à deux facteurs ?
+  why:
+  - choice: Deux mots de passe à retenir
+    fr: Le second facteur n'est pas un deuxième mot de passe, mais autre chose (code, clé).
+    en: The second factor is not a second password but something else (code, key).
+  - choice: Une connexion plus rapide
+    fr: Elle ajoute plutôt une étape.
+    en: It rather adds a step.
+  - choice: Le chiffrement du disque
+    fr: Le chiffrement du disque est une autre protection.
+    en: Disk encryption is another protection.
+- text: Un courriel demande d'urgence votre mot de passe « pour vérifier votre compte ». Que faire ?
+  why:
+  - choice: Répondre vite
+    fr: Répondre donne ton mot de passe à l'attaquant.
+    en: Replying gives your password to the attacker.
+  - choice: Cliquer sur le lien pour vérifier
+    fr: Le lien mène justement au faux site.
+    en: The link leads precisely to the fake site.
+  - choice: Le transférer à des collègues
+    fr: Transférer propage le piège.
+    en: Forwarding spreads the trap.
+- text: Pourquoi ne pas travailler en root au quotidien ?
+  why:
+  - choice: root est plus lent
+    fr: root n'est pas plus lent.
+    en: root is not slower.
+  - choice: root n'a pas accès à Internet
+    fr: root a accès au réseau.
+    en: root has network access.
+  - choice: root ne peut pas lire les fichiers
+    fr: root peut lire tous les fichiers.
+    en: root can read every file.
+- text: Où ranger un mot de passe d'administration ?
+  why:
+  - choice: Sur un post-it sous le clavier
+    fr: Un post-it se lit par quiconque passe.
+    en: A sticky note can be read by anyone passing by.
+  - choice: Dans un fichier texte sur le bureau
+    fr: Un fichier texte en clair se lit par tout programme ou intrus.
+    en: A plain text file can be read by any program or intruder.
+  - choice: Dans un courriel à soi-même
+    fr: Ta boîte de courriel peut être piratée.
+    en: Your mailbox can be hacked.
+- text: Pourquoi utiliser un mot de passe différent pour chaque service ?
+  why:
+  - choice: C'est obligatoire par la loi
+    fr: Aucune loi ne l'impose.
+    en: No law requires it.
+  - choice: Les sites refusent les mots de passe déjà utilisés ailleurs
+    fr: Les sites ne savent pas ce que tu utilises ailleurs.
+    en: Sites do not know what you use elsewhere.
+  - choice: C'est plus rapide
+    fr: Ce n'est pas plus rapide, c'est plus sûr.
+    en: It is not faster, it is safer.
+- text: Quel réglage de /etc/ssh/sshd_config interdit la connexion directe de root ?
+  why:
+  - choice: RootLogin off
+    fr: RootLogin n'est pas un réglage de sshd.
+    en: RootLogin is not a sshd setting.
+  - choice: DenyUsers all
+    fr: DenyUsers all bloquerait tout le monde, toi compris.
+    en: DenyUsers all would block everyone, you included.
+  - choice: AllowRoot false
+    fr: AllowRoot n'est pas un réglage de sshd.
+    en: AllowRoot is not a sshd setting.
+- text: Quel réglage de sshd n'accepte plus que les clés ?
+  why:
+  - choice: KeyOnly yes
+    fr: KeyOnly n'existe pas.
+    en: KeyOnly does not exist.
+  - choice: UsePassword false
+    fr: UsePassword n'existe pas.
+    en: UsePassword does not exist.
+  - choice: PubkeyAuthentication only
+    fr: PubkeyAuthentication prend yes ou no, pas only.
+    en: PubkeyAuthentication takes yes or no, not only.
+- text: Avant de relancer sshd après une modification, quelle commande vérifie la configuration ?
+  why:
+  - choice: ssh -v
+    fr: ssh -v détaille une connexion côté client.
+    en: ssh -v details a connection on the client side.
+  - choice: sshd --dry
+    fr: sshd n'a pas d'option --dry.
+    en: sshd has no --dry option.
+  - choice: systemctl check sshd
+    fr: systemctl n'a pas de verbe check.
+    en: systemctl has no check verb.
+- text: Quelle commande n'installe que les mises à jour de sécurité ?
+  why:
+  - choice: dnf security-only
+    fr: security-only n'est pas une commande de dnf.
+    en: security-only is not a dnf command.
+  - choice: dnf upgrade --safe
+    fr: --safe n'existe pas.
+    en: --safe does not exist.
+  - choice: dnf patch
+    fr: patch n'est pas une commande de dnf.
+    en: patch is not a dnf command.
+- text: Qu'est-ce qu'une CVE ?
+  why:
+  - choice: Un virus
+    fr: Une CVE décrit une faille, pas un virus.
+    en: A CVE describes a flaw, not a virus.
+  - choice: Un type de chiffrement
+    fr: Ce n'est pas un chiffrement.
+    en: It is not an encryption scheme.
+  - choice: Un pare-feu
+    fr: Ce n'est pas un pare-feu.
+    en: It is not a firewall.
+- text: Pourquoi protéger une clé SSH privée par une phrase de passe ?
+  why:
+  - choice: Pour accélérer la connexion
+    fr: La phrase de passe ajoute une étape, elle n'accélère rien.
+    en: The passphrase adds a step, it speeds up nothing.
+  - choice: Le serveur l'exige
+    fr: Le serveur ne la voit jamais.
+    en: The server never sees it.
+  - choice: Pour la partager
+    fr: Une clé privée ne se partage pas.
+    en: A private key is not shared.
+- text: Comment passer SELinux en mode Permissive jusqu'au prochain redémarrage ?
+  why:
+  - choice: getenforce 0
+    fr: getenforce affiche le mode, il ne le change pas.
+    en: getenforce shows the mode, it does not change it.
+  - choice: selinux off
+    fr: selinux n'est pas une commande.
+    en: selinux is not a command.
+  - choice: systemctl stop selinux
+    fr: SELinux n'est pas un service qu'on arrête.
+    en: SELinux is not a service you stop.
+- text: Où SELinux enregistre-t-il les refus (AVC) ?
+  why:
+  - choice: /var/log/selinux
+    fr: /var/log/selinux n'existe pas.
+    en: /var/log/selinux does not exist.
+  - choice: /etc/selinux/log
+    fr: /etc/selinux contient la configuration.
+    en: /etc/selinux holds the configuration.
+  - choice: /var/log/secure
+    fr: /var/log/secure reçoit les connexions, pas les refus SELinux.
+    en: /var/log/secure gets logins, not SELinux denials.
+- text: Que veut dire « httpd_sys_content_t » dans un contexte SELinux ?
+  why:
+  - choice: Le nom du service web
+    fr: Le service s'appelle httpd ; le _t marque un type.
+    en: The service is called httpd; the _t marks a type.
+  - choice: Un utilisateur
+    fr: Un utilisateur SELinux finit par _u.
+    en: An SELinux user ends in _u.
+  - choice: Un port réseau
+    fr: Un type de port s'écrirait http_port_t.
+    en: A port type would be written http_port_t.
+- text: Un fichier déplacé avec mv dans /var/www/html donne une erreur 403. Pourquoi ?
+  why:
+  - choice: mv retire les droits de lecture
+    fr: mv conserve les droits classiques.
+    en: mv keeps the classic permissions.
+  - choice: Le serveur web est arrêté
+    fr: Un service arrêté ne répondrait pas du tout.
+    en: A stopped service would not answer at all.
+  - choice: Le fichier est corrompu
+    fr: 'Le fichier est intact : seul son contexte pose problème.'
+    en: 'The file is intact: only its context is the problem.'
+- text: Qu'est-ce qu'un booléen SELinux ?
+  why:
+  - choice: Un mot de passe
+    fr: Un booléen n'est pas un mot de passe.
+    en: A boolean is not a password.
+  - choice: Un type de fichier
+    fr: Un type de fichier finit par _t.
+    en: A file type ends in _t.
+  - choice: Un mode de démarrage
+    fr: Ce n'est pas un mode de démarrage.
+    en: It is not a boot mode.
+- text: Pourquoi désactiver les services inutiles ?
+  why:
+  - choice: Pour gagner de l'espace disque
+    fr: Le gain d'espace est négligeable.
+    en: The space saved is negligible.
+  - choice: Pour accélérer le réseau
+    fr: Le réseau n'en devient pas plus rapide.
+    en: The network does not get faster.
+  - choice: Ce n'est pas utile
+    fr: C'est une mesure de base, bien utile.
+    en: It is a basic, very useful measure.
+- text: Que fait GPG avec une clé publique ?
+  why:
+  - choice: Il déchiffre les messages de son propriétaire
+    fr: Déchiffrer demande la clé privée.
+    en: Decrypting needs the private key.
+  - choice: Il signe à sa place
+    fr: Signer demande la clé privée.
+    en: Signing needs the private key.
+  - choice: Il crée un certificat web
+    fr: Un certificat web, c'est TLS et une autorité.
+    en: A web certificate is TLS and an authority.
+- text: Quel fichier règle la complexité exigée des mots de passe sur Rocky ?
+  why:
+  - choice: /etc/passwd
+    fr: /etc/passwd décrit les comptes.
+    en: /etc/passwd describes accounts.
+  - choice: /etc/shadow
+    fr: /etc/shadow garde les empreintes, pas les règles.
+    en: /etc/shadow keeps the hashes, not the rules.
+  - choice: /etc/ssh/sshd_config
+    fr: sshd_config règle le serveur SSH.
+    en: sshd_config configures the SSH server.
+- text: Quel réglage de sshd limite les comptes autorisés à se connecter ?
+  why:
+  - choice: PermitUsers
+    fr: PermitUsers n'existe pas.
+    en: PermitUsers does not exist.
+  - choice: UserList
+    fr: UserList n'existe pas.
+    en: UserList does not exist.
+  - choice: MaxUsers
+    fr: MaxUsers n'existe pas.
+    en: MaxUsers does not exist.
+- text: Comment rendre un nouveau dossier /srv/site lisible par Apache sous SELinux, durablement ?
+  why:
+  - choice: chcon seulement
+    fr: chcon seul est effacé au prochain réétiquetage.
+    en: chcon alone is erased at the next relabel.
+  - choice: setenforce 0
+    fr: Passer en Permissive coupe la protection au lieu de corriger.
+    en: Going Permissive switches protection off instead of fixing.
+  - choice: chmod 777 /srv/site
+    fr: 777 ne change rien au contexte SELinux et ouvre tout.
+    en: 777 changes nothing in the SELinux context and opens everything.
+- text: Apache doit écouter sur le port 8081. Que demande SELinux ?
+  why:
+  - choice: setsebool httpd_8081 on
+    fr: 'Ce booléen n''existe pas : les ports se déclarent avec semanage port.'
+    en: 'That boolean does not exist: ports are declared with semanage port.'
+  - choice: firewall-cmd --add-port=8081/tcp seulement
+    fr: 'Le pare-feu ne suffit pas : SELinux bloque l''écoute.'
+    en: 'The firewall is not enough: SELinux blocks listening.'
+  - choice: Rien
+    fr: SELinux refuse un port non déclaré.
+    en: SELinux refuses an undeclared port.
+- text: Une application PHP n'arrive pas à joindre une base distante. Quel booléen essayer ?
+  why:
+  - choice: httpd_enable_homedirs
+    fr: Ce booléen concerne les dossiers personnels.
+    en: That boolean is about home directories.
+  - choice: allow_ftpd_full_access
+    fr: Celui-ci concerne FTP.
+    en: This one is about FTP.
+  - choice: selinux_allow_all
+    fr: Ce booléen n'existe pas.
+    en: That boolean does not exist.
+- text: Que fait audit2why sur un refus SELinux ?
+  why:
+  - choice: Il désactive SELinux
+    fr: audit2why ne désactive rien.
+    en: audit2why disables nothing.
+  - choice: Il supprime le refus
+    fr: Il explique, il ne supprime rien.
+    en: It explains, it deletes nothing.
+  - choice: Il crée une règle automatiquement
+    fr: Créer une règle, c'est audit2allow.
+    en: Creating a rule is audit2allow.
+- text: Pourquoi se méfier de audit2allow ?
+  why:
+  - choice: Il est lent
+    fr: La vitesse n'est pas le problème.
+    en: Speed is not the problem.
+  - choice: Il désactive auditd
+    fr: Il ne touche pas à auditd.
+    en: It does not touch auditd.
+  - choice: Il ne marche qu'en Permissive
+    fr: Il marche aussi en Enforcing.
+    en: It works in Enforcing too.
+- text: Où se règle le mode SELinux appliqué au démarrage ?
+  why:
+  - choice: /etc/sysconfig/network
+    fr: /etc/sysconfig/network concerne le réseau.
+    en: /etc/sysconfig/network is about the network.
+  - choice: /etc/selinux/mode
+    fr: /etc/selinux/mode n'existe pas.
+    en: /etc/selinux/mode does not exist.
+  - choice: /boot/selinux
+    fr: /boot/selinux n'existe pas.
+    en: /boot/selinux does not exist.
+- text: Que fait « auditctl -w /etc/passwd -p wa -k comptes » ?
+  why:
+  - choice: Il protège /etc/passwd en écriture
+    fr: auditctl observe, il ne protège pas.
+    en: auditctl watches, it does not protect.
+  - choice: Il sauvegarde /etc/passwd
+    fr: Il ne sauvegarde rien.
+    en: It backs nothing up.
+  - choice: Il chiffre /etc/passwd
+    fr: Il ne chiffre rien.
+    en: It encrypts nothing.
+- text: À quoi sert AIDE ?
+  why:
+  - choice: Chiffrer les disques
+    fr: Chiffrer les disques, c'est LUKS.
+    en: Encrypting disks is LUKS.
+  - choice: Bloquer les virus
+    fr: AIDE détecte des changements, il ne bloque rien.
+    en: AIDE detects changes, it blocks nothing.
+  - choice: Aider à écrire des scripts
+    fr: AIDE n'a rien d'un assistant d'écriture.
+    en: AIDE is no writing assistant.
+- text: Que fait « openssl x509 -in cert.pem -noout -dates » ?
+  why:
+  - choice: Il renouvelle le certificat
+    fr: Le renouvellement se fait avec l'autorité (certbot…).
+    en: Renewal is done with the authority (certbot…).
+  - choice: Il chiffre le certificat
+    fr: Rien n'est chiffré.
+    en: Nothing is encrypted.
+  - choice: Il crée une clé
+    fr: Créer une clé, c'est openssl genpkey.
+    en: Creating a key is openssl genpkey.
+- text: Pourquoi un navigateur avertit-il face à un certificat auto-signé ?
+  why:
+  - choice: Le chiffrement est plus faible
+    fr: Le chiffrement est exactement le même.
+    en: The encryption is exactly the same.
+  - choice: Le certificat a expiré
+    fr: Un certificat auto-signé peut être tout à fait valide en date.
+    en: A self-signed certificate can be perfectly valid date-wise.
+  - choice: Le site est forcément malveillant
+    fr: 'Le site n''est pas forcément malveillant : son identité n''est juste pas prouvée.'
+    en: 'The site is not necessarily malicious: its identity is just not proven.'
+- text: Que propose Let's Encrypt ?
+  why:
+  - choice: Un pare-feu gratuit
+    fr: Let's Encrypt ne fournit pas de pare-feu.
+    en: Let's Encrypt provides no firewall.
+  - choice: Un antivirus
+    fr: Ce n'est pas un antivirus.
+    en: It is not an antivirus.
+  - choice: Un VPN
+    fr: Ce n'est pas un VPN.
+    en: It is not a VPN.
+- text: Quelle est la différence entre chiffrement symétrique et asymétrique ?
+  why:
+  - choice: Le symétrique est toujours plus sûr
+    fr: 'Aucun n''est toujours plus sûr : tout dépend de l''usage.'
+    en: 'Neither is always safer: it depends on the use.'
+  - choice: L'asymétrique ne chiffre pas
+    fr: L'asymétrique chiffre aussi.
+    en: Asymmetric encryption encrypts too.
+  - choice: Aucune
+    fr: 'La différence est réelle : une clé contre une paire.'
+    en: 'The difference is real: one key versus a pair.'
+- text: Que fait « update-crypto-policies --set FUTURE » ?
+  why:
+  - choice: Il met à jour OpenSSL
+    fr: Mettre à jour OpenSSL, c'est dnf.
+    en: Updating OpenSSL is dnf.
+  - choice: Il chiffre le disque
+    fr: Les politiques ne chiffrent pas le disque.
+    en: Policies do not encrypt the disk.
+  - choice: Il active SELinux
+    fr: SELinux se règle à part.
+    en: SELinux is configured separately.
+- text: Pourquoi envoyer les journaux vers un serveur distant ?
+  why:
+  - choice: Pour libérer de la place
+    fr: Le gain de place est secondaire.
+    en: Saving space is secondary.
+  - choice: C'est plus rapide
+    fr: Ce n'est pas plus rapide.
+    en: It is not faster.
+  - choice: Pour les chiffrer
+    fr: L'envoi seul ne chiffre pas les journaux.
+    en: Sending alone does not encrypt the logs.
+- text: Que fait « ausearch -m avc -ts today » ?
+  why:
+  - choice: Il supprime les refus
+    fr: ausearch ne supprime rien.
+    en: ausearch deletes nothing.
+  - choice: Il audite les comptes
+    fr: -m avc vise les refus SELinux, pas les comptes.
+    en: -m avc targets SELinux denials, not accounts.
+  - choice: Il recherche des virus
+    fr: Il ne cherche pas de virus.
+    en: It does not look for viruses.
+- text: Pourquoi monter /tmp avec noexec,nosuid,nodev ?
+  why:
+  - choice: Accélérer /tmp
+    fr: Ces options n'accélèrent rien.
+    en: These options speed up nothing.
+  - choice: Chiffrer /tmp
+    fr: Elles ne chiffrent rien.
+    en: They encrypt nothing.
+  - choice: Vider /tmp au démarrage
+    fr: Vider /tmp au démarrage est un autre réglage.
+    en: Emptying /tmp at boot is another setting.
+- text: Que fait sshd avec « MaxAuthTries 3 » ?
+  why:
+  - choice: Il bannit l'adresse pour toujours
+    fr: Bannir une adresse, c'est fail2ban.
+    en: Banning an address is fail2ban.
+  - choice: Il limite à 3 utilisateurs
+    fr: Ce n'est pas un nombre d'utilisateurs.
+    en: It is not a number of users.
+  - choice: Il bloque le compte
+    fr: Le compte n'est pas bloqué, seule la connexion est coupée.
+    en: The account is not locked, only the connection is cut.
+- text: Pourquoi mettre « X11Forwarding no » dans sshd_config sur un serveur ?
+  why:
+  - choice: Elle ralentit SSH
+    fr: La vitesse n'est pas en cause.
+    en: Speed is not the issue.
+  - choice: Elle est interdite par la loi
+    fr: Aucune loi ne l'interdit.
+    en: No law forbids it.
+  - choice: Elle chiffre mal
+    fr: Le chiffrement reste celui de SSH.
+    en: Encryption stays SSH's.
+- text: Qu'indique un compte en « unconfined_t » sous SELinux ?
+  why:
+  - choice: Il est bloqué
+    fr: unconfined ne veut pas dire bloqué, au contraire.
+    en: unconfined does not mean blocked, quite the opposite.
+  - choice: Il n'a pas de mot de passe
+    fr: Le type ne dit rien du mot de passe.
+    en: The type says nothing about the password.
+  - choice: Il est root
+    fr: Un compte ordinaire peut aussi être unconfined.
+    en: An ordinary account can also be unconfined.
+- text: Dans authorized_keys, que fait le préfixe command="/usr/local/bin/sauve" devant une clé ?
+  why:
+  - choice: La commande est lancée à chaque connexion de tout le monde
+    fr: command= ne s'applique qu'à cette clé.
+    en: command= applies only to that key.
+  - choice: La clé est désactivée
+    fr: La clé reste active, avec une seule commande.
+    en: The key stays active, with a single command.
+  - choice: La commande est interdite
+    fr: La commande est imposée, pas interdite.
+    en: The command is enforced, not forbidden.
+- text: Dans authorized_keys, que fait from="192.168.1.0/24" ?
+  why:
+  - choice: La clé ne sert qu'à se connecter vers ce réseau
+    fr: from= filtre l'origine de la connexion, pas sa destination.
+    en: from= filters where the connection comes from, not where it goes.
+  - choice: Le réseau est bloqué
+    fr: 'Le réseau n''est pas bloqué : il est le seul autorisé.'
+    en: 'The network is not blocked: it is the only one allowed.'
+  - choice: La clé est copiée sur ce réseau
+    fr: Rien n'est copié.
+    en: Nothing is copied.
+- text: Que fait fapolicyd ?
+  why:
+  - choice: Il filtre le réseau
+    fr: Filtrer le réseau, c'est firewalld.
+    en: Filtering the network is firewalld.
+  - choice: Il chiffre les fichiers
+    fr: fapolicyd ne chiffre rien.
+    en: fapolicyd encrypts nothing.
+  - choice: Il gère les mots de passe
+    fr: Les mots de passe ne le concernent pas.
+    en: Passwords are not its concern.
+- text: À quoi sert OpenSCAP (oscap) ?
+  why:
+  - choice: À analyser le réseau
+    fr: L'analyse réseau, c'est nmap.
+    en: Network scanning is nmap.
+  - choice: À chiffrer les disques
+    fr: Chiffrer les disques, c'est LUKS.
+    en: Encrypting disks is LUKS.
+  - choice: À installer SELinux
+    fr: SELinux est déjà installé ; OpenSCAP le vérifie seulement.
+    en: SELinux is already installed; OpenSCAP only checks it.
+- text: Que fait l'ASLR du noyau ?
+  why:
+  - choice: Il chiffre la mémoire
+    fr: L'ASLR ne chiffre pas la mémoire.
+    en: ASLR does not encrypt memory.
+  - choice: Il limite la mémoire
+    fr: Limiter la mémoire, c'est un cgroup.
+    en: Limiting memory is a cgroup.
+  - choice: Il vérifie les signatures
+    fr: Vérifier les signatures, c'est Secure Boot ou RPM.
+    en: Checking signatures is Secure Boot or RPM.
+- text: À quoi sert net.ipv4.tcp_syncookies=1 ?
+  why:
+  - choice: À activer les cookies web
+    fr: Les cookies web n'ont rien à voir.
+    en: Web cookies have nothing to do with it.
+  - choice: À accélérer TCP
+    fr: TCP n'en devient pas plus rapide.
+    en: TCP gets no faster.
+  - choice: À bloquer les pings
+    fr: Bloquer les pings est un autre réglage.
+    en: Blocking pings is another setting.
+- text: Que fait USBGuard ?
+  why:
+  - choice: Il chiffre les clés USB
+    fr: USBGuard ne chiffre rien.
+    en: USBGuard encrypts nothing.
+  - choice: Il recharge les batteries
+    fr: Il ne touche pas à l'alimentation.
+    en: It does not touch power.
+  - choice: Il sauvegarde sur USB
+    fr: Il ne sauvegarde rien.
+    en: It backs nothing up.
+- text: Que vérifie Secure Boot ?
+  why:
+  - choice: Que le mot de passe est fort
+    fr: Secure Boot ne juge pas les mots de passe.
+    en: Secure Boot does not judge passwords.
+  - choice: Que le disque est chiffré
+    fr: Le chiffrement du disque, c'est LUKS.
+    en: Disk encryption is LUKS.
+  - choice: Que le réseau est sûr
+    fr: Il ne vérifie pas le réseau.
+    en: It does not check the network.
+- text: Pourquoi lancer des conteneurs sans root (rootless) ?
+  why:
+  - choice: Ils démarrent plus vite
+    fr: La vitesse de démarrage est la même.
+    en: Startup speed is the same.
+  - choice: Ils n'ont pas besoin d'image
+    fr: Ils ont besoin d'une image comme les autres.
+    en: They need an image like any other.
+  - choice: Ils ont accès au matériel
+    fr: Ils ont au contraire moins d'accès au matériel.
+    en: They have less hardware access, not more.
+- text: Dans une unité systemd, que fait NoNewPrivileges=yes ?
+  why:
+  - choice: Le service tourne en root
+    fr: NoNewPrivileges ne donne aucun droit root.
+    en: NoNewPrivileges grants no root rights.
+  - choice: Le service ne peut pas écrire
+    fr: L'écriture se limite avec ProtectSystem=.
+    en: Writing is limited with ProtectSystem=.
+  - choice: Le service n'a pas de réseau
+    fr: Le réseau se coupe avec PrivateNetwork=.
+    en: The network is cut with PrivateNetwork=.
+- text: Que limite seccomp (SystemCallFilter= dans systemd) ?
+  why:
+  - choice: Les ports réseau
+    fr: Les ports se filtrent avec le pare-feu.
+    en: Ports are filtered with the firewall.
+  - choice: La mémoire
+    fr: La mémoire se limite avec MemoryMax=.
+    en: Memory is limited with MemoryMax=.
+  - choice: Les fichiers lisibles
+    fr: Les fichiers lisibles se règlent avec les droits ou ProtectHome=.
+    en: Readable files are set with permissions or ProtectHome=.
+- text: Qu'apporte la confidentialité persistante (forward secrecy) en TLS ?
+  why:
+  - choice: Le certificat dure plus longtemps
+    fr: La durée du certificat ne change pas.
+    en: The certificate's lifetime does not change.
+  - choice: Le serveur garde les échanges
+    fr: Le serveur ne garde pas les échanges.
+    en: The server does not keep the exchanges.
+  - choice: La connexion est plus rapide
+    fr: Le but est la sécurité, pas la vitesse.
+    en: The goal is security, not speed.
+- text: Pourquoi ajouter un sel aléatoire avant de hacher un mot de passe ?
+  why:
+  - choice: Pour pouvoir le déchiffrer
+    fr: Un hachage ne se déchiffre jamais, sel ou pas.
+    en: A hash is never decrypted, salt or not.
+  - choice: Pour raccourcir l'empreinte
+    fr: Le sel allonge plutôt les données stockées.
+    en: The salt rather lengthens the stored data.
+  - choice: Pour accélérer la vérification
+    fr: Le sel n'accélère rien.
+    en: The salt speeds up nothing.
+- text: Pourquoi hacher les mots de passe avec argon2id ou bcrypt plutôt que SHA-256 ?
+  why:
+  - choice: SHA-256 est réversible
+    fr: SHA-256 n'est pas réversible, mais il est trop rapide.
+    en: SHA-256 is not reversible, but it is too fast.
+  - choice: Ils produisent des empreintes plus courtes
+    fr: La longueur de l'empreinte n'est pas le sujet.
+    en: Hash length is not the point.
+  - choice: SHA-256 n'existe pas sous Linux
+    fr: SHA-256 existe bien sous Linux (sha256sum).
+    en: SHA-256 does exist on Linux (sha256sum).
+- text: À quoi sert un HMAC ?
+  why:
+  - choice: Chiffrer un message
+    fr: Un HMAC ne cache pas le contenu.
+    en: An HMAC does not hide the content.
+  - choice: Compresser un message
+    fr: Il ne compresse rien.
+    en: It compresses nothing.
+  - choice: Hacher un mot de passe
+    fr: Hacher un mot de passe demande argon2id ou bcrypt.
+    en: Hashing a password needs argon2id or bcrypt.
+- text: Qu'est-ce qu'une attaque CSRF ?
+  why:
+  - choice: Un vol de mot de passe par écoute
+    fr: L'écoute réseau est une autre attaque.
+    en: Network sniffing is another attack.
+  - choice: Une injection SQL
+    fr: L'injection SQL vise la base de données.
+    en: SQL injection targets the database.
+  - choice: Une saturation du serveur
+    fr: Saturer le serveur, c'est un déni de service.
+    en: Flooding the server is a denial of service.
+- text: Qu'est-ce qu'une faille XSS ?
+  why:
+  - choice: Un fichier trop gros
+    fr: La taille d'un fichier n'a rien à voir.
+    en: File size has nothing to do with it.
+  - choice: Un mot de passe faible
+    fr: Un mot de passe faible est un autre problème.
+    en: A weak password is another problem.
+  - choice: Une erreur de certificat
+    fr: Une erreur de certificat concerne TLS.
+    en: A certificate error concerns TLS.
+- text: Que fait l'attribut SameSite=Strict d'un cookie ?
+  why:
+  - choice: Il chiffre le cookie
+    fr: SameSite ne chiffre pas le cookie.
+    en: SameSite does not encrypt the cookie.
+  - choice: Il le rend illisible en JavaScript
+    fr: Le cacher à JavaScript, c'est HttpOnly.
+    en: Hiding it from JavaScript is HttpOnly.
+  - choice: Il le limite à HTTPS
+    fr: Le limiter à HTTPS, c'est Secure.
+    en: Restricting it to HTTPS is Secure.
+- text: Que permet l'en-tête Content-Security-Policy ?
+  why:
+  - choice: Chiffrer la page
+    fr: La CSP ne chiffre rien.
+    en: The CSP encrypts nothing.
+  - choice: Compresser la page
+    fr: Elle ne compresse rien.
+    en: It compresses nothing.
+  - choice: Bloquer les robots
+    fr: Les robots se règlent avec robots.txt.
+    en: Robots are handled with robots.txt.
+- text: Qu'est-ce qu'une faille TOCTOU ?
+  why:
+  - choice: Un débordement de tampon
+    fr: Un débordement de tampon est une autre famille de failles.
+    en: A buffer overflow is another family of flaws.
+  - choice: Une clé trop courte
+    fr: La taille de clé n'est pas en cause.
+    en: Key size is not the cause.
+  - choice: Un mot de passe par défaut
+    fr: Un mot de passe par défaut est un autre problème.
+    en: A default password is another problem.
+- text: Qu'est-ce que la défense en profondeur ?
+  why:
+  - choice: Un pare-feu très strict
+    fr: Un seul pare-feu, même strict, reste une seule couche.
+    en: A single firewall, even strict, is still one layer.
+  - choice: Un chiffrement doublé
+    fr: Chiffrer deux fois n'ajoute pas de couche indépendante.
+    en: Encrypting twice adds no independent layer.
+  - choice: Un seul point de contrôle
+    fr: 'C''est l''inverse : plusieurs points de contrôle.'
+    en: 'It is the opposite: several checkpoints.'
+- text: Quel type de règle SELinux associe un processus à ses fichiers permis ?
+  why:
+  - choice: RBAC seul
+    fr: RBAC gère les rôles, pas les accès fins aux fichiers.
+    en: RBAC handles roles, not fine file access.
+  - choice: Une ACL POSIX
+    fr: Une ACL POSIX fait partie des droits classiques, pas de SELinux.
+    en: A POSIX ACL belongs to classic permissions, not SELinux.
+  - choice: Une règle de pare-feu
+    fr: Le pare-feu filtre le réseau.
+    en: The firewall filters the network.
+- text: Pourquoi un refus SELinux peut-il manquer dans audit.log ?
+  why:
+  - choice: auditd est trop lent
+    fr: auditd n'est pas trop lent.
+    en: auditd is not too slow.
+  - choice: Les refus vont dans /tmp
+    fr: Les refus ne vont jamais dans /tmp.
+    en: Denials never go to /tmp.
+  - choice: Le noyau l'a corrigé
+    fr: Le noyau ne corrige rien tout seul.
+    en: The kernel fixes nothing by itself.
+- text: À quoi servent les catégories MCS (s0:c1,c2) ?
+  why:
+  - choice: Classer les fichiers par taille
+    fr: Les catégories ne parlent pas de taille.
+    en: Categories say nothing about size.
+  - choice: Donner des priorités
+    fr: Elles ne donnent pas de priorité.
+    en: They give no priority.
+  - choice: Chiffrer
+    fr: Elles ne chiffrent rien.
+    en: They encrypt nothing.
+- text: Effet de :Z sur un volume Podman ?
+  why:
+  - choice: Le compresse
+    fr: :Z ne compresse rien.
+    en: :Z compresses nothing.
+  - choice: Le monte en lecture seule
+    fr: La lecture seule, c'est :ro.
+    en: Read-only is :ro.
+  - choice: Le chiffre
+    fr: :Z ne chiffre rien.
+    en: :Z encrypts nothing.
+- text: Que fait la politique crypto FIPS ?
+  why:
+  - choice: Désactive TLS
+    fr: TLS reste actif, avec des algorithmes choisis.
+    en: TLS stays active, with chosen algorithms.
+  - choice: Chiffre le disque
+    fr: Le chiffrement du disque, c'est LUKS.
+    en: Disk encryption is LUKS.
+  - choice: Active SELinux
+    fr: SELinux se règle à part.
+    en: SELinux is configured separately.
+- text: Pourquoi ne pas comparer deux secrets avec == ?
+  why:
+  - choice: == modifie le secret
+    fr: == ne modifie rien.
+    en: == modifies nothing.
+  - choice: C'est trop lent
+    fr: Le problème n'est pas la lenteur mais le temps variable.
+    en: The problem is not slowness but variable timing.
+  - choice: == est réservé aux nombres
+    fr: == compare aussi des chaînes.
+    en: == compares strings too.
+- text: Qu'est-ce qu'une attaque par rejeu ?
+  why:
+  - choice: Deviner un mot de passe
+    fr: Deviner un mot de passe, c'est de la force brute.
+    en: Guessing a password is brute force.
+  - choice: Saturer un serveur
+    fr: Saturer un serveur, c'est un déni de service.
+    en: Flooding a server is a denial of service.
+  - choice: Voler un cookie par XSS
+    fr: Un vol de cookie par XSS est une autre attaque.
+    en: Stealing a cookie through XSS is another attack.
+- text: Pourquoi régénérer l'identifiant de session à la connexion ?
+  why:
+  - choice: Accélérer le site
+    fr: Le site n'en est pas plus rapide.
+    en: The site gets no faster.
+  - choice: Réduire les cookies
+    fr: Le nombre de cookies ne change pas.
+    en: The number of cookies does not change.
+  - choice: Chiffrer le mot de passe
+    fr: Le mot de passe n'est pas concerné.
+    en: The password is not involved.
+- text: Qu'est-ce qu'une injection de commande ?
+  why:
+  - choice: Un virus dans un paquet
+    fr: Un virus dans un paquet relève de la chaîne d'approvisionnement.
+    en: A virus in a package is a supply-chain issue.
+  - choice: Une requête SQL lente
+    fr: Une requête lente n'est pas une injection.
+    en: A slow query is not an injection.
+  - choice: Un mauvais certificat
+    fr: Un mauvais certificat concerne TLS.
+    en: A bad certificate concerns TLS.
+- text: Comment éviter une injection SQL ?
+  why:
+  - choice: Retirer les apostrophes
+    fr: 'Retirer les apostrophes ne suffit pas : il existe d''autres façons d''injecter.'
+    en: 'Removing quotes is not enough: there are other ways to inject.'
+  - choice: Limiter la longueur
+    fr: Limiter la longueur n'empêche pas l'injection.
+    en: Limiting length does not prevent injection.
+  - choice: Chiffrer la base
+    fr: Chiffrer la base ne protège pas les requêtes.
+    en: Encrypting the database does not protect queries.
+- text: Que signale « kernel.yama.ptrace_scope = 1 » ?
+  why:
+  - choice: ptrace est interdit à root
+    fr: root peut encore utiliser ptrace.
+    en: root can still use ptrace.
+  - choice: Le noyau est en débogage
+    fr: Le noyau n'est pas en débogage.
+    en: The kernel is not in debug mode.
+  - choice: Les journaux sont tracés
+    fr: Il ne s'agit pas de journaux.
+    en: It is not about logs.
+- text: Pourquoi « kernel.kptr_restrict=2 » ?
+  why:
+  - choice: Limiter la mémoire
+    fr: Ce réglage ne limite pas la mémoire.
+    en: This setting does not limit memory.
+  - choice: Interdire les modules
+    fr: Interdire les modules, c'est modules_disabled.
+    en: Forbidding modules is modules_disabled.
+  - choice: Activer l'ASLR
+    fr: L'ASLR se règle avec randomize_va_space.
+    en: ASLR is set with randomize_va_space.
+- text: Qu'empêche « kernel.modules_disabled=1 » ?
+  why:
+  - choice: Le démarrage
+    fr: La machine démarre normalement.
+    en: The machine boots normally.
+  - choice: Les mises à jour
+    fr: Les mises à jour s'installent ; seuls les modules ne se chargent plus.
+    en: Updates install; only modules can no longer load.
+  - choice: SELinux
+    fr: SELinux n'est pas concerné.
+    en: SELinux is not involved.
+- text: Qu'est-ce qu'une attaque de la chaîne d'approvisionnement ?
+  why:
+  - choice: Voler un camion de serveurs
+    fr: Il ne s'agit pas de vol physique.
+    en: It is not about physical theft.
+  - choice: Saturer un fournisseur
+    fr: Saturer un fournisseur, c'est un déni de service.
+    en: Flooding a supplier is a denial of service.
+  - choice: Un hameçonnage ciblé
+    fr: L'hameçonnage ciblé vise des personnes, pas des logiciels.
+    en: Spear phishing targets people, not software.
+- text: Qu'indique un « S » dans « rpm -Va » sur /usr/bin/ls ?
+  why:
+  - choice: Fichier de configuration
+    fr: Un fichier de configuration serait marqué « c ».
+    en: A configuration file would be marked "c".
+  - choice: Fichier signé
+    fr: rpm -V ne vérifie pas une signature par fichier ainsi.
+    en: rpm -V does not check a per-file signature that way.
+  - choice: Lien symbolique
+    fr: S parle de taille, pas de lien (« L »).
+    en: S is about size, not about links ("L").

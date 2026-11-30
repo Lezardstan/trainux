@@ -37,3 +37,4 @@
   <input type="hidden" name="_csrf" value="<%= it.csrf %>">
   <button type="submit" autofocus><%= it.t(it.last ? 'feedback.result' : 'feedback.next') %></button>
 </form>
+<%~ include('./maxwell', { mx: it.mx, csrf: it.csrf, t: it.t, v: it.v }) %>

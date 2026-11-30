@@ -3,6 +3,7 @@ import { importDirectory } from '../core/content-dir.js';
 import { parseContent } from '../core/content.js';
 import { seedExerciseLots, seedExercises } from '../core/exercises.js';
 import { seedQuestions } from '../core/seed-questions.js';
+import { seedWhy } from '../core/maxwell/seed-why.js';
 import { getSettings } from '../core/settings.js';
 import { startService } from '../core/start.js';
 import { bootstrapAdmin } from '../core/users.js';
@@ -38,6 +39,8 @@ await startService(
     if (seeded !== null) messages.push(seeded);
     messages.push(...seedExerciseLots(db, parseContent));
     messages.push(...seedQuestions(db));
+    // Explications « why » de Maxwell : après les questions, une seule fois par fichier.
+    messages.push(...seedWhy(db));
     if (config.contentDir !== null) messages.push(...importDirectory(db, config.contentDir));
     return messages;
   },

@@ -1,0 +1,931 @@
+# Explications « why » de Maxwell : fichiers (252 mauvaises réponses de 85 QCM).
+# Appliquées une seule fois au démarrage de trainux-admin, sans écraser un why déjà rempli.
+# Format : voir src/core/maxwell/seed-why.ts.
+category: fichiers
+questions:
+- text: Quelle commande affiche le chemin du dossier courant ?
+  why:
+  - choice: cd
+    fr: cd change de dossier, il n'affiche aucun chemin.
+    en: cd changes directory, it prints no path.
+  - choice: ls
+    fr: ls liste le contenu du dossier, pas son chemin.
+    en: ls lists the content of the directory, not its path.
+  - choice: dir
+    fr: dir est une commande Windows ; sous Linux, elle liste un dossier comme ls.
+    en: dir is a Windows command; on Linux it lists a directory like ls.
+- text: Quelle commande liste le contenu d'un dossier ?
+  why:
+  - choice: cat
+    fr: cat affiche le contenu d'un fichier, pas celui d'un dossier.
+    en: cat prints the content of a file, not of a directory.
+  - choice: pwd
+    fr: pwd affiche le chemin du dossier courant, pas ce qu'il contient.
+    en: pwd prints the path of the current directory, not what it contains.
+  - choice: list
+    fr: 'list n''est pas une commande Linux : c''est ls, en deux lettres.'
+    en: 'list is not a Linux command: it is ls, two letters.'
+- text: Quel caractère désigne le dossier personnel de l'utilisateur dans le shell ?
+  why:
+  - choice: /
+    fr: / désigne la racine du système, pas ton dossier personnel.
+    en: / is the root of the system, not your home directory.
+  - choice: .
+    fr: . désigne le dossier courant, où que tu sois.
+    en: . is the current directory, wherever you are.
+  - choice: $
+    fr: $ sert à lire une variable ($HOME, par exemple), seul il ne désigne rien.
+    en: $ is used to read a variable ($HOME, for instance); on its own it means nothing.
+- text: Que désigne « .. » dans un chemin ?
+  why:
+  - choice: Le dossier courant
+    fr: 'Le dossier courant s''écrit avec un seul point : « . ».'
+    en: 'The current directory is written with a single dot: ".".'
+  - choice: Le dossier personnel
+    fr: Le dossier personnel s'écrit « ~ ».
+    en: The home directory is written "~".
+  - choice: La racine du système
+    fr: La racine s'écrit « / ».
+    en: The root is written "/".
+- text: Quelle commande copie un fichier ?
+  why:
+  - choice: mv
+    fr: 'mv déplace ou renomme : l''original ne reste pas en place.'
+    en: 'mv moves or renames: the original does not stay in place.'
+  - choice: copy
+    fr: copy est une commande Windows, pas Linux.
+    en: copy is a Windows command, not a Linux one.
+  - choice: dd
+    fr: 'dd copie des blocs bruts, pour des disques ou des images : ce n''est pas l''outil courant.'
+    en: 'dd copies raw blocks, for disks or images: it is not the everyday tool.'
+- text: Quelle commande renomme le fichier « a.txt » en « b.txt » ?
+  why:
+  - choice: cp a.txt b.txt
+    fr: 'cp crée une copie : a.txt existerait toujours.'
+    en: 'cp makes a copy: a.txt would still exist.'
+  - choice: rn a.txt b.txt
+    fr: rn n'existe pas sous Linux.
+    en: rn does not exist on Linux.
+  - choice: ren a.txt b.txt
+    fr: ren est une commande Windows.
+    en: ren is a Windows command.
+- text: Comment s'appelle le dossier de plus haut niveau de l'arborescence Linux ?
+  why:
+  - choice: C:\
+    fr: C:\ est la racine d'un disque Windows ; Linux n'a pas de lettres de lecteur.
+    en: C:\ is the root of a Windows drive; Linux has no drive letters.
+  - choice: /root
+    fr: /root est le dossier personnel du compte root, pas la racine.
+    en: /root is the home directory of the root account, not the root of the tree.
+  - choice: /home
+    fr: /home contient les dossiers des utilisateurs, il est lui-même sous /.
+    en: /home holds the users' directories; it sits under / itself.
+- text: Comment reconnaît-on un fichier caché sous Linux ?
+  why:
+  - choice: Il a l'extension .hid
+    fr: Linux ne connaît pas d'extension spéciale pour cacher un fichier.
+    en: Linux has no special extension to hide a file.
+  - choice: Il appartient à root
+    fr: 'Le propriétaire n''a rien à voir avec l''affichage : seul le point compte.'
+    en: 'The owner has nothing to do with display: only the dot matters.'
+  - choice: Son nom est en majuscules
+    fr: Les majuscules changent le nom, pas sa visibilité.
+    en: Capitals change the name, not its visibility.
+- text: Quelle option de ls affiche aussi les fichiers cachés ?
+  why:
+  - choice: -h
+    fr: -h affiche les tailles en Ko, Mo… (avec -l), sans montrer les fichiers cachés.
+    en: -h shows sizes in K, M… (with -l), without showing hidden files.
+  - choice: -l
+    fr: -l affiche les détails, mais toujours sans les fichiers cachés.
+    en: -l shows details, but still without hidden files.
+  - choice: -r
+    fr: -r inverse l'ordre de tri.
+    en: -r reverses the sort order.
+- text: Quelle option de ls affiche les détails (droits, propriétaire, taille, date) ?
+  why:
+  - choice: -a
+    fr: -a affiche aussi les fichiers cachés, sans détails.
+    en: -a also shows hidden files, without details.
+  - choice: -d
+    fr: -d affiche le dossier lui-même au lieu de son contenu.
+    en: -d shows the directory itself instead of its content.
+  - choice: '-1'
+    fr: -1 affiche un nom par ligne, sans détails.
+    en: -1 shows one name per line, without details.
+- text: Lequel de ces chemins est un chemin absolu ?
+  why:
+  - choice: notes.txt
+    fr: 'notes.txt est relatif : il dépend du dossier courant.'
+    en: 'notes.txt is relative: it depends on the current directory.'
+  - choice: ./notes.txt
+    fr: './notes.txt part du dossier courant : c''est un chemin relatif.'
+    en: './notes.txt starts from the current directory: it is a relative path.'
+  - choice: ../eleve/notes.txt
+    fr: '../eleve/notes.txt part du dossier parent : c''est relatif aussi.'
+    en: '../eleve/notes.txt starts from the parent directory: it is relative too.'
+- text: Dans quel dossier se trouvent la plupart des fichiers de configuration du système ?
+  why:
+  - choice: /bin
+    fr: /bin contient des commandes, pas leur configuration.
+    en: /bin holds commands, not their configuration.
+  - choice: /var
+    fr: '/var contient des données variables : journaux, caches, files d''attente.'
+    en: '/var holds variable data: logs, caches, queues.'
+  - choice: /conf
+    fr: /conf n'existe pas dans l'arborescence standard.
+    en: /conf does not exist in the standard tree.
+- text: Quel est, par défaut, le dossier personnel du compte « alice » ?
+  why:
+  - choice: /users/alice
+    fr: /users est la convention de macOS, pas de Linux.
+    en: /users is the macOS convention, not the Linux one.
+  - choice: /alice
+    fr: Les dossiers personnels ne sont pas posés directement sous la racine.
+    en: Home directories are not placed directly under the root.
+  - choice: /root/alice
+    fr: /root appartient au compte root, les autres comptes n'y ont pas leur dossier.
+    en: /root belongs to the root account; other accounts do not have their directory there.
+- text: Quel est le dossier personnel du compte root ?
+  why:
+  - choice: /home/root
+    fr: 'root est à part : son dossier n''est pas sous /home.'
+    en: 'root is set apart: its directory is not under /home.'
+  - choice: /
+    fr: / est la racine du système, pas le dossier personnel de root.
+    en: / is the root of the system, not root's home directory.
+  - choice: /admin
+    fr: /admin n'existe pas dans l'arborescence standard.
+    en: /admin does not exist in the standard tree.
+- text: Quelle commande affiche tout le contenu d'un petit fichier texte ?
+  why:
+  - choice: ls
+    fr: ls liste les fichiers, il n'affiche pas leur contenu.
+    en: ls lists files, it does not print their content.
+  - choice: touch
+    fr: touch crée un fichier vide ou met à jour sa date.
+    en: touch creates an empty file or updates its date.
+  - choice: mkdir
+    fr: mkdir crée un dossier.
+    en: mkdir creates a directory.
+- text: Que fait la commande « cd » tapée sans argument ?
+  why:
+  - choice: Elle va à la racine /
+    fr: Pour aller à la racine, il faut écrire cd /.
+    en: To go to the root, you must type cd /.
+  - choice: Elle affiche le dossier courant
+    fr: C'est pwd qui affiche le dossier courant.
+    en: It is pwd that prints the current directory.
+  - choice: Elle affiche une erreur
+    fr: cd sans argument est parfaitement valide.
+    en: cd without an argument is perfectly valid.
+- text: Quelle commande supprime un dossier vide ?
+  why:
+  - choice: rm
+    fr: rm seul refuse de supprimer un dossier (il faut -r).
+    en: rm alone refuses to delete a directory (it needs -r).
+  - choice: deldir
+    fr: deldir n'existe pas sous Linux.
+    en: deldir does not exist on Linux.
+  - choice: rd
+    fr: rd est une commande Windows.
+    en: rd is a Windows command.
+- text: Quelle commande supprime un dossier et tout son contenu ?
+  why:
+  - choice: rmdir dossier
+    fr: rmdir refuse un dossier qui n'est pas vide.
+    en: rmdir refuses a directory that is not empty.
+  - choice: rm dossier
+    fr: Sans -r, rm répond « Is a directory » et ne supprime rien.
+    en: Without -r, rm answers "Is a directory" and deletes nothing.
+  - choice: del -all dossier
+    fr: del n'existe pas sous Linux.
+    en: del does not exist on Linux.
+- text: Comment copier le dossier « photos » et tout son contenu vers « sauvegarde » ?
+  why:
+  - choice: cp photos sauvegarde
+    fr: Sans -r, cp ignore les dossiers.
+    en: Without -r, cp skips directories.
+  - choice: mv -r photos sauvegarde
+    fr: mv déplace le dossier au lieu de le copier, et n'a pas besoin de -r.
+    en: mv moves the directory instead of copying it, and needs no -r.
+  - choice: cp -d photos sauvegarde
+    fr: -d concerne la copie des liens, il ne rend pas la copie récursive.
+    en: -d is about copying links, it does not make the copy recursive.
+- text: Quelle commande crée un lien symbolique « lien » vers « cible » ?
+  why:
+  - choice: ln lien cible
+    fr: Sans -s, ln crée un lien physique, et l'ordre est inversé.
+    en: Without -s, ln creates a hard link, and the order is reversed.
+  - choice: ln -s lien cible
+    fr: 'Ordre inversé : la cible vient d''abord, le nom du lien ensuite.'
+    en: 'Reversed order: the target comes first, the link name second.'
+  - choice: link -s cible lien
+    fr: link n'a pas d'option -s ; la commande est ln.
+    en: link has no -s option; the command is ln.
+- text: Que devient un lien symbolique si sa cible est supprimée ?
+  why:
+  - choice: Il est supprimé automatiquement
+    fr: 'Rien ne surveille la cible : le lien reste sur place.'
+    en: 'Nothing watches the target: the link stays in place.'
+  - choice: Il devient une copie du fichier
+    fr: Le lien ne contient qu'un chemin, jamais les données.
+    en: The link only holds a path, never the data.
+  - choice: La suppression est refusée
+    fr: Supprimer la cible est autorisé, le lien n'y change rien.
+    en: Deleting the target is allowed; the link changes nothing.
+- text: Dans le shell, que représente le joker « * » ?
+  why:
+  - choice: Exactement un caractère
+    fr: Un seul caractère, c'est le joker « ? ».
+    en: A single character is the "?" wildcard.
+  - choice: Uniquement les dossiers
+    fr: '* correspond aux fichiers comme aux dossiers.'
+    en: '* matches files as well as directories.'
+  - choice: Tous les fichiers, cachés compris
+    fr: '* ignore les noms qui commencent par un point.'
+    en: '* ignores names that start with a dot.'
+- text: Dans le shell, que représente le joker « ? » ?
+  why:
+  - choice: Zéro ou un caractère
+    fr: « ? » exige exactement un caractère, jamais zéro.
+    en: '"?" requires exactly one character, never zero.'
+  - choice: N'importe quelle suite de caractères
+    fr: Une suite de caractères, c'est « * ».
+    en: A sequence of characters is "*".
+  - choice: Un chiffre
+    fr: « ? » accepte n'importe quel caractère, pas seulement un chiffre.
+    en: '"?" accepts any character, not only a digit.'
+- text: Quelle commande cherche tous les fichiers en « .conf » sous /etc ?
+  why:
+  - choice: find *.conf /etc
+    fr: find attend d'abord le dossier, puis le critère -name.
+    en: find expects the directory first, then the -name criterion.
+  - choice: ls -r /etc .conf
+    fr: ls -r inverse le tri, il ne cherche pas dans les sous-dossiers.
+    en: ls -r reverses the sort, it does not search subdirectories.
+  - choice: grep /etc *.conf
+    fr: grep cherche dans le contenu des fichiers, pas dans leurs noms.
+    en: grep searches the content of files, not their names.
+- text: Dans la sortie de « ls -l », que signifie un « d » en tout premier caractère ?
+  why:
+  - choice: Le fichier est supprimé
+    fr: Un fichier supprimé n'apparaît plus du tout dans ls.
+    en: A deleted file no longer appears in ls at all.
+  - choice: C'est un fichier de données
+    fr: Un fichier ordinaire est marqué « - », pas « d ».
+    en: A regular file is marked "-", not "d".
+  - choice: Le fichier est désactivé
+    fr: Linux n'a pas d'état « désactivé » pour un fichier.
+    en: Linux has no "disabled" state for a file.
+- text: Dans la sortie de « ls -l », que signifie un « l » en tout premier caractère ?
+  why:
+  - choice: Le fichier est verrouillé
+    fr: Le « l » donne le type, pas un verrou.
+    en: The "l" gives the type, not a lock.
+  - choice: C'est un fichier journal
+    fr: Un journal est un fichier ordinaire, marqué « - ».
+    en: A log is a regular file, marked "-".
+  - choice: C'est un long fichier
+    fr: La taille est dans une autre colonne de ls -l.
+    en: The size is in another column of ls -l.
+- text: Quel dossier est prévu pour les fichiers temporaires ?
+  why:
+  - choice: /temp
+    fr: '/temp n''existe pas : le dossier standard s''écrit /tmp.'
+    en: '/temp does not exist: the standard directory is spelled /tmp.'
+  - choice: /var/cache
+    fr: /var/cache garde des caches d'applications, pas des fichiers temporaires de tous.
+    en: /var/cache keeps application caches, not everyone's temporary files.
+  - choice: /opt
+    fr: /opt accueille des logiciels ajoutés.
+    en: /opt is for add-on software.
+- text: Dans quel dossier trouve-t-on habituellement les fichiers journaux du système et des services ?
+  why:
+  - choice: /etc/log
+    fr: /etc contient la configuration, pas les journaux.
+    en: /etc holds configuration, not logs.
+  - choice: /log
+    fr: /log n'existe pas dans l'arborescence standard.
+    en: /log does not exist in the standard tree.
+  - choice: /usr/log
+    fr: /usr contient les programmes, en lecture seule en principe.
+    en: /usr holds programs, normally read-only.
+- text: Quelle commande affiche les 10 premières lignes d'un fichier ?
+  why:
+  - choice: tail
+    fr: tail affiche la fin du fichier, pas le début.
+    en: tail prints the end of the file, not the beginning.
+  - choice: top
+    fr: top montre les processus en temps réel.
+    en: top shows processes in real time.
+  - choice: first
+    fr: first n'est pas une commande Linux.
+    en: first is not a Linux command.
+- text: Quelle commande affiche la fin d'un journal puis les nouvelles lignes au fur et à mesure ?
+  why:
+  - choice: head -f
+    fr: 'head n''a pas d''option -f : il lit le début et s''arrête.'
+    en: 'head has no -f option: it reads the beginning and stops.'
+  - choice: cat -f
+    fr: cat affiche tout le fichier une fois, sans suivre les ajouts.
+    en: cat prints the whole file once, without following additions.
+  - choice: less -n
+    fr: less -n désactive les numéros de ligne, il ne suit pas le fichier.
+    en: less -n turns off line numbers, it does not follow the file.
+- text: Que fait « cd - » ?
+  why:
+  - choice: Il remonte au dossier parent
+    fr: Pour le dossier parent, c'est cd ..
+    en: For the parent directory it is cd ..
+  - choice: Il va à la racine
+    fr: Pour la racine, c'est cd /
+    en: For the root it is cd /
+  - choice: Il affiche une erreur
+    fr: 'cd - est valide : il utilise la variable OLDPWD.'
+    en: 'cd - is valid: it uses the OLDPWD variable.'
+- text: Quelle option de ls trie les fichiers du plus récent au plus ancien ?
+  why:
+  - choice: -r
+    fr: -r inverse l'ordre du tri, il ne trie pas par date.
+    en: -r reverses the sort order, it does not sort by date.
+  - choice: -S
+    fr: -S trie par taille.
+    en: -S sorts by size.
+  - choice: -d
+    fr: -d affiche le dossier lui-même au lieu de son contenu.
+    en: -d shows the directory itself instead of its content.
+- text: Vous êtes dans /home/eleve. Où mène « cd ../../etc » ?
+  why:
+  - choice: /home/etc
+    fr: 'Deux « .. » remontent de deux niveaux : on dépasse /home.'
+    en: 'Two ".." go up two levels: you go past /home.'
+  - choice: /home/eleve/etc
+    fr: Ce serait etc tout court, sans aucun « .. ».
+    en: That would be plain etc, without any "..".
+  - choice: /root/etc
+    fr: 'Rien ne mène à /root : on remonte jusqu''à la racine.'
+    en: 'Nothing leads to /root: you go up to the root.'
+- text: Quelle information n'est PAS stockée dans l'inode d'un fichier ?
+  why:
+  - choice: Ses droits
+    fr: Les droits sont bien dans l'inode.
+    en: The permissions are indeed in the inode.
+  - choice: Son propriétaire
+    fr: Le propriétaire est bien dans l'inode.
+    en: The owner is indeed in the inode.
+  - choice: Sa taille
+    fr: La taille est bien dans l'inode.
+    en: The size is indeed in the inode.
+- text: Quelle est la différence entre un lien physique et un lien symbolique ?
+  why:
+  - choice: Le lien symbolique partage le même inode
+    fr: 'C''est l''inverse : le lien symbolique a son propre inode.'
+    en: 'It is the other way round: the symbolic link has its own inode.'
+  - choice: Le lien physique ne contient qu'un chemin
+    fr: C'est le lien symbolique qui ne contient qu'un chemin.
+    en: It is the symbolic link that only holds a path.
+  - choice: Il n'y a aucune différence
+    fr: Ils se comportent différemment, par exemple quand la cible est supprimée.
+    en: They behave differently, for example when the target is deleted.
+- text: Peut-on créer un lien physique vers un dossier avec ln ?
+  why:
+  - choice: Oui, sans restriction
+    fr: Le noyau refuse les liens physiques vers un dossier.
+    en: The kernel refuses hard links to a directory.
+  - choice: Oui, avec l'option -r
+    fr: ln n'a pas d'option -r qui lèverait cet interdit.
+    en: ln has no -r option that would lift this ban.
+  - choice: Oui, s'il est vide
+    fr: Même vide, un dossier ne peut pas recevoir de lien physique.
+    en: Even empty, a directory cannot get a hard link.
+- text: Pourquoi ne peut-on pas créer un lien physique vers un fichier d'une autre partition ?
+  why:
+  - choice: Il faut être root
+    fr: 'Même root ne peut pas : la limite vient du système de fichiers.'
+    en: 'Even root cannot: the limit comes from the file system.'
+  - choice: Les partitions sont en lecture seule
+    fr: Les partitions peuvent très bien être en écriture.
+    en: The partitions may very well be writable.
+  - choice: C'est possible avec -f
+    fr: -f force le remplacement d'un nom existant, pas le passage entre partitions.
+    en: -f forces replacing an existing name, not crossing partitions.
+- text: Que montre la commande stat sur un fichier ?
+  why:
+  - choice: Son contenu
+    fr: Pour le contenu, c'est cat ou less.
+    en: For the content, use cat or less.
+  - choice: Les processus qui l'utilisent
+    fr: Pour les processus qui l'utilisent, c'est lsof ou fuser.
+    en: For the processes using it, use lsof or fuser.
+  - choice: Les statistiques du disque
+    fr: Pour l'espace disque, c'est df.
+    en: For disk space, use df.
+- text: Quelle option de find sélectionne les fichiers modifiés il y a moins de 2 jours ?
+  why:
+  - choice: -mtime +2
+    fr: +2 veut dire plus de 2 jours, l'inverse de ce qui est demandé.
+    en: +2 means more than 2 days, the opposite of what is asked.
+  - choice: -mtime 2
+    fr: 2 sans signe veut dire exactement 2 jours.
+    en: 2 with no sign means exactly 2 days.
+  - choice: -atime -2
+    fr: -atime porte sur le dernier accès, pas sur la modification.
+    en: -atime is about the last access, not the modification.
+- text: Que sélectionne « find /srv -type d » ?
+  why:
+  - choice: Les fichiers ordinaires
+    fr: Les fichiers ordinaires, c'est -type f.
+    en: Regular files are -type f.
+  - choice: Les fichiers supprimés
+    fr: find ne voit que ce qui existe encore.
+    en: find only sees what still exists.
+  - choice: Les périphériques
+    fr: Les périphériques, c'est -type b ou -type c.
+    en: Devices are -type b or -type c.
+- text: Comment trouver les fichiers de plus de 100 Mio sous /var ?
+  why:
+  - choice: find /var -size 100M
+    fr: Sans signe, la taille doit être exactement 100 Mio.
+    en: With no sign, the size must be exactly 100 MiB.
+  - choice: find /var -big 100
+    fr: find n'a pas d'option -big.
+    en: find has no -big option.
+  - choice: find /var -size -100M
+    fr: Le signe - veut dire « moins de ».
+    en: The - sign means "less than".
+- text: Dans « find . -name "*.tmp" -exec rm {} \; », que représente {} ?
+  why:
+  - choice: Un bloc de commandes
+    fr: 'Pour find, {} n''est pas un bloc : c''est un emplacement remplacé par le chemin.'
+    en: 'For find, {} is not a block: it is a slot replaced by the path.'
+  - choice: Le dossier de départ
+    fr: Le dossier de départ est « . », écrit avant les critères.
+    en: The starting directory is ".", written before the criteria.
+  - choice: Une variable vide
+    fr: '{} est remplacé à chaque fichier trouvé, il n''est jamais vide.'
+    en: '{} is replaced for each file found, it is never empty.'
+- text: Comment supprimer un fichier nommé « -f » ? (2 réponses)
+  why:
+  - choice: rm -f
+    fr: rm prend -f pour une option (forcer), pas pour un nom de fichier.
+    en: rm takes -f as an option (force), not as a file name.
+  - choice: rm "-f"
+    fr: 'Les guillemets sont retirés par le shell : rm reçoit toujours -f.'
+    en: 'The shell strips the quotes: rm still receives -f.'
+- text: Quelle commande copie un dossier en gardant droits, propriétaires, dates et liens symboliques ?
+  why:
+  - choice: cp -r
+    fr: -r copie le contenu, mais pas les propriétaires, les droits exacts ni les dates.
+    en: -r copies the content, but not owners, exact permissions or dates.
+  - choice: cp -f
+    fr: -f force l'écrasement, il ne conserve rien de plus.
+    en: -f forces overwriting, it preserves nothing more.
+  - choice: cp -u
+    fr: -u ne copie que ce qui est plus récent.
+    en: -u only copies what is newer.
+- text: Que fait mv quand la source et la destination sont sur le même système de fichiers ?
+  why:
+  - choice: Il copie puis supprime le fichier
+    fr: Copier puis supprimer, c'est seulement entre deux systèmes de fichiers.
+    en: Copy then delete only happens between two file systems.
+  - choice: Il crée un lien symbolique
+    fr: mv ne crée jamais de lien.
+    en: mv never creates a link.
+  - choice: Il compresse le fichier
+    fr: mv ne compresse rien.
+    en: mv compresses nothing.
+- text: Que contient le dossier /proc ?
+  why:
+  - choice: Les programmes installés
+    fr: Les programmes installés sont dans /usr.
+    en: Installed programs live in /usr.
+  - choice: Les fichiers de configuration des processus
+    fr: La configuration est dans /etc, pas dans /proc.
+    en: Configuration is in /etc, not in /proc.
+  - choice: Les journaux des services
+    fr: Les journaux sont dans /var/log et dans journald.
+    en: Logs are in /var/log and in journald.
+- text: Que range-t-on dans /usr/sbin plutôt que dans /usr/bin ?
+  why:
+  - choice: Les commandes sécurisées
+    fr: Le « s » veut dire « system », pas « sécurisé ».
+    en: The "s" stands for "system", not "secure".
+  - choice: Les scripts des utilisateurs
+    fr: Les scripts des utilisateurs vont plutôt dans /usr/local/bin ou ~/bin.
+    en: User scripts rather go into /usr/local/bin or ~/bin.
+  - choice: Les bibliothèques partagées
+    fr: Les bibliothèques sont dans /usr/lib et /usr/lib64.
+    en: Libraries are in /usr/lib and /usr/lib64.
+- text: Sur Rocky Linux, qu'est-ce que /bin ?
+  why:
+  - choice: Un dossier séparé de /usr/bin
+    fr: Depuis la fusion de /usr, ce n'est plus un dossier séparé.
+    en: Since the /usr merge, it is no longer a separate directory.
+  - choice: La corbeille
+    fr: Linux n'a pas de corbeille dans /bin.
+    en: Linux has no trash can in /bin.
+  - choice: Un dossier vide
+    fr: Il donne accès à toutes les commandes de /usr/bin.
+    en: It gives access to all the commands of /usr/bin.
+- text: Que crée « mkdir -p projet/{src,doc} » dans bash ?
+  why:
+  - choice: Un dossier nommé {src,doc}
+    fr: bash développe les accolades avant d'appeler mkdir.
+    en: bash expands the braces before calling mkdir.
+  - choice: projet/src,doc
+    fr: 'La virgule sépare deux noms : il n''y a pas de dossier « src,doc ».'
+    en: 'The comma separates two names: there is no "src,doc" directory.'
+  - choice: Une erreur de syntaxe
+    fr: C'est une syntaxe valide de bash.
+    en: It is valid bash syntax.
+- text: Vous tapez « cp *.log /sauvegarde/ » dans un dossier sans aucun fichier .log. Que reçoit cp ?
+  why:
+  - choice: Une liste vide
+    fr: 'bash ne retire pas le motif : il le laisse tel quel.'
+    en: 'bash does not drop the pattern: it leaves it as is.'
+  - choice: Tous les fichiers du dossier
+    fr: '* ne correspond qu''aux noms finissant par .log, ici il n''y en a aucun.'
+    en: '* only matches names ending in .log, and there are none here.'
+  - choice: Rien, le shell bloque
+    fr: 'Le shell ne bloque pas : cp reçoit le texte et signale l''erreur.'
+    en: 'The shell does not block: cp gets the text and reports the error.'
+- text: Un journal de 5 Gio est supprimé avec rm, mais df ne montre aucun espace libéré. Cause la plus probable ?
+  why:
+  - choice: Le fichier est dans la corbeille
+    fr: 'Linux n''a pas de corbeille en ligne de commande : rm supprime pour de bon.'
+    en: 'Linux has no command-line trash can: rm deletes for good.'
+  - choice: df ne se met à jour qu'au redémarrage
+    fr: df est à jour en permanence, sans redémarrage.
+    en: df is always up to date, without a reboot.
+  - choice: rm n'efface que le nom du dossier
+    fr: 'Justement : l''espace reste occupé tant qu''un processus tient le fichier ouvert.'
+    en: 'Precisely: the space stays used while a process keeps the file open.'
+- text: Combien de liens physiques a un dossier tout juste créé et vide (ext4 ou XFS) ?
+  why:
+  - choice: '1'
+    fr: Il faut compter aussi l'entrée « . » qu'il contient.
+    en: You must also count the "." entry it contains.
+  - choice: '0'
+    fr: Un dossier existant a toujours au moins un lien.
+    en: An existing directory always has at least one link.
+  - choice: '3'
+    fr: Il faudrait un sous-dossier pour ajouter un troisième lien.
+    en: It would take a subdirectory to add a third link.
+- text: Que représente la date « ctime » d'un fichier ?
+  why:
+  - choice: Sa date de création
+    fr: La création se note « birth », quand le système la garde.
+    en: Creation is recorded as "birth", when the system keeps it.
+  - choice: Le dernier accès en lecture
+    fr: Le dernier accès, c'est atime.
+    en: The last access is atime.
+  - choice: La dernière copie
+    fr: Une copie crée un autre fichier ; ctime ne la mesure pas.
+    en: A copy makes another file; ctime does not measure it.
+- text: Que sélectionne « find /etc -newer /etc/passwd » ?
+  why:
+  - choice: Les fichiers créés après le démarrage
+    fr: 'Le démarrage n''entre pas en jeu : la référence est un fichier.'
+    en: 'Boot time plays no part: the reference is a file.'
+  - choice: Les fichiers plus récents qu'un jour
+    fr: « Plus récent qu'un jour », c'est -mtime -1.
+    en: '"Newer than a day" is -mtime -1.'
+  - choice: Les nouveaux comptes
+    fr: find cherche des fichiers, il ne lit pas les comptes.
+    en: find looks for files, it does not read accounts.
+- text: Avec find, quelle est la différence entre « -exec cmd {} \; » et « -exec cmd {} + » ?
+  why:
+  - choice: Avec +, la commande est lancée en arrière-plan
+    fr: Ni + ni ; ne lancent quoi que ce soit en arrière-plan.
+    en: Neither + nor ; run anything in the background.
+  - choice: Avec +, find demande confirmation
+    fr: Demander confirmation, c'est -ok.
+    en: Asking for confirmation is -ok.
+  - choice: Aucune différence
+    fr: 'Avec ;, find lance la commande une fois par fichier : bien plus lent.'
+    en: 'With ;, find runs the command once per file: much slower.'
+- text: Des noms de fichiers contiennent des espaces. Comment passer sans risque la liste de find à xargs ?
+  why:
+  - choice: find … | xargs …
+    fr: 'xargs coupe sur les espaces : un nom à espaces devient plusieurs arguments.'
+    en: 'xargs splits on spaces: a name with spaces becomes several arguments.'
+  - choice: find … | xargs -s …
+    fr: -s fixe une longueur de ligne, il ne protège pas les espaces.
+    en: -s sets a line length, it does not protect spaces.
+  - choice: find … -quote | xargs …
+    fr: find n'a pas d'option -quote.
+    en: find has no -quote option.
+- text: Quelle est la différence entre « rsync -a src/ dst/ » et « rsync -a src dst/ » ?
+  why:
+  - choice: Aucune différence
+    fr: La barre finale de la source change bien le résultat.
+    en: The trailing slash on the source does change the result.
+  - choice: Sans barre, rsync supprime src
+    fr: rsync ne supprime jamais la source sans option spéciale.
+    en: rsync never deletes the source without a special option.
+  - choice: Avec la barre, seuls les fichiers cachés sont copiés
+    fr: La barre finale n'a rien à voir avec les fichiers cachés.
+    en: The trailing slash has nothing to do with hidden files.
+- text: Que fait « touch -d "2026-01-01 08:00" rapport.txt » ?
+  why:
+  - choice: Il crée le fichier à cette date dans le futur
+    fr: touch agit tout de suite, il ne programme rien.
+    en: touch acts right away, it schedules nothing.
+  - choice: Il fixe la date de création
+    fr: La date de création ne se règle pas avec touch.
+    en: The creation date cannot be set with touch.
+  - choice: Il supprime le fichier à cette date
+    fr: touch ne supprime jamais rien.
+    en: touch never deletes anything.
+- text: Que renvoie « readlink -f lien » ?
+  why:
+  - choice: Le contenu du fichier cible
+    fr: readlink travaille sur les chemins, il ne lit pas le fichier.
+    en: readlink works on paths, it does not read the file.
+  - choice: La taille du lien
+    fr: La taille d'un lien se voit avec ls -l.
+    en: A link's size shows with ls -l.
+  - choice: Les droits du lien
+    fr: Les droits se voient avec ls -l ou stat.
+    en: Permissions show with ls -l or stat.
+- text: Un fichier « creux » (sparse) affiche 10G avec ls -lh mais 1,2M avec du -h. Pourquoi ?
+  why:
+  - choice: du arrondit mal
+    fr: 'du ne se trompe pas : il compte ce qui est réellement écrit.'
+    en: 'du is not wrong: it counts what is actually written.'
+  - choice: Le fichier est compressé par le noyau
+    fr: 'Le noyau ne compresse pas les fichiers creux : les zones vides ne sont simplement pas allouées.'
+    en: 'The kernel does not compress sparse files: empty areas are simply not allocated.'
+  - choice: ls compte aussi les fichiers cachés
+    fr: 'Les deux commandes portent sur le même fichier : les fichiers cachés n''y sont pour rien.'
+    en: 'Both commands look at the same file: hidden files play no part.'
+- text: Que faut-il activer dans bash pour que « ls **/*.conf » cherche dans tous les sous-dossiers ?
+  why:
+  - choice: set -o recursive
+    fr: set -o recursive n'existe pas dans bash.
+    en: set -o recursive does not exist in bash.
+  - choice: shopt -s dotglob
+    fr: dotglob fait correspondre * aux fichiers cachés, pas aux sous-dossiers.
+    en: dotglob makes * match hidden files, not subdirectories.
+  - choice: Rien, c'est le comportement par défaut
+    fr: Sans globstar, ** se comporte comme *.
+    en: Without globstar, ** behaves like *.
+- text: Quelle est la longueur maximale d'un nom de fichier (un seul élément de chemin) sur ext4 et XFS ?
+  why:
+  - choice: 64 caractères
+    fr: 64 caractères, c'était l'ancienne limite de certains systèmes, pas d'ext4 ni de XFS.
+    en: 64 characters was the old limit of some systems, not of ext4 or XFS.
+  - choice: 1024 octets
+    fr: 1024 octets dépasse la limite d'un nom ; elle est de 255.
+    en: 1024 bytes exceeds the limit for a name; it is 255.
+  - choice: 4096 octets
+    fr: 4096 octets, c'est la limite d'un chemin complet, pas d'un nom.
+    en: 4096 bytes is the limit for a full path, not for a name.
+- text: Quels caractères sont interdits dans un nom de fichier sous Linux ? (2 réponses)
+  why:
+  - choice: L'espace
+    fr: 'L''espace est permis : il faut juste mettre le nom entre guillemets.'
+    en: 'Spaces are allowed: you just have to quote the name.'
+  - choice: Le retour à la ligne
+    fr: Même le retour à la ligne est permis, ce qui piège bien des scripts.
+    en: Even a newline is allowed, which traps many scripts.
+- text: Quelles commandes indiquent quels processus utilisent un fichier ou un point de montage ? (2 réponses)
+  why:
+  - choice: stat
+    fr: stat montre les métadonnées du fichier, pas qui l'utilise.
+    en: stat shows the file's metadata, not who uses it.
+  - choice: which
+    fr: which cherche une commande dans le PATH.
+    en: which looks for a command in the PATH.
+- text: Selon la norme FHS, à quoi sert /srv ?
+  why:
+  - choice: Aux fichiers des services systemd
+    fr: Les unités systemd sont dans /usr/lib/systemd et /etc/systemd.
+    en: systemd units are in /usr/lib/systemd and /etc/systemd.
+  - choice: Aux journaux des serveurs
+    fr: Les journaux vont dans /var/log.
+    en: Logs go into /var/log.
+  - choice: Aux sauvegardes
+    fr: Rien dans la norme ne réserve /srv aux sauvegardes.
+    en: Nothing in the standard reserves /srv for backups.
+- text: Lequel de ces dossiers est prévu pour garder des fichiers temporaires d'un redémarrage à l'autre ?
+  why:
+  - choice: /tmp
+    fr: /tmp peut être vidé à chaque démarrage.
+    en: /tmp may be emptied at every boot.
+  - choice: /run
+    fr: '/run est en mémoire : il disparaît à l''arrêt.'
+    en: '/run lives in memory: it disappears at shutdown.'
+  - choice: /dev/shm
+    fr: '/dev/shm est en mémoire : il disparaît à l''arrêt.'
+    en: '/dev/shm lives in memory: it disappears at shutdown.'
+- text: Que fait « cp -l source copie » ?
+  why:
+  - choice: Il copie en suivant les liens
+    fr: Suivre les liens, c'est -L.
+    en: Following links is -L.
+  - choice: Il copie lentement pour économiser le disque
+    fr: cp n'a pas de mode lent.
+    en: cp has no slow mode.
+  - choice: Il liste ce qui serait copié
+    fr: Pour voir ce qui serait copié, il faudrait -v pendant la copie, ou rsync -n.
+    en: To see what would be copied, use -v during the copy, or rsync -n.
+- text: Que fait « ls -d */ » ?
+  why:
+  - choice: Il liste le contenu de chaque dossier
+    fr: -d empêche justement ls d'afficher le contenu.
+    en: -d precisely stops ls from showing the content.
+  - choice: Il supprime les dossiers vides
+    fr: ls ne supprime jamais rien.
+    en: ls never deletes anything.
+  - choice: Il affiche la taille des dossiers
+    fr: Pour la taille d'un dossier, c'est du.
+    en: For a directory's size, use du.
+- text: Que contient une entrée de dossier ?
+  why:
+  - choice: Le contenu du fichier
+    fr: Le contenu est dans les blocs de données, pas dans le dossier.
+    en: The content is in the data blocks, not in the directory.
+  - choice: Les droits du fichier
+    fr: Les droits sont dans l'inode.
+    en: Permissions are in the inode.
+  - choice: Le chemin absolu
+    fr: 'Le chemin n''est stocké nulle part : il se reconstruit en parcourant les dossiers.'
+    en: 'The path is stored nowhere: it is rebuilt by walking the directories.'
+- text: Pourquoi écrire un fichier de configuration dans un fichier temporaire puis faire mv vers le nom final ?
+  why:
+  - choice: mv compresse le fichier
+    fr: mv ne compresse rien.
+    en: mv compresses nothing.
+  - choice: mv garde une copie de l'ancien
+    fr: mv ne garde aucune copie de l'ancien fichier.
+    en: mv keeps no copy of the old file.
+  - choice: Pour changer le propriétaire
+    fr: mv ne change pas le propriétaire.
+    en: mv does not change the owner.
+- text: Effet de « chattr +i fichier » ?
+  why:
+  - choice: Fichier caché
+    fr: Un fichier caché commence par un point ; chattr n'y change rien.
+    en: A hidden file starts with a dot; chattr changes nothing about that.
+  - choice: Fichier chiffré
+    fr: L'attribut i ne chiffre rien.
+    en: The i attribute encrypts nothing.
+  - choice: Fichier compressé
+    fr: Compresser, c'est l'attribut c, pris en charge par peu de systèmes de fichiers.
+    en: Compression is the c attribute, supported by few file systems.
+- text: Que fait l'option -xdev de find ?
+  why:
+  - choice: Elle exclut les périphériques
+    fr: -xdev ne trie pas par type ; les périphériques, c'est -type b ou c.
+    en: -xdev does not filter by type; devices are -type b or c.
+  - choice: Elle exécute une commande
+    fr: Exécuter une commande, c'est -exec.
+    en: Running a command is -exec.
+  - choice: Elle ignore les liens
+    fr: Pour les liens, c'est -L ou -P.
+    en: For links it is -L or -P.
+- text: À quoi sert « find . -inum 1234 » ?
+  why:
+  - choice: Compter les inodes libres
+    fr: Les inodes libres se voient avec df -i.
+    en: Free inodes show with df -i.
+  - choice: Réparer un inode
+    fr: find ne répare rien ; c'est le rôle de fsck.
+    en: find repairs nothing; that is fsck's job.
+  - choice: Trouver 1234 fichiers
+    fr: 1234 est un numéro d'inode, pas un nombre de fichiers.
+    en: 1234 is an inode number, not a number of files.
+- text: '« ln -s ../data /opt/app/lien » : par rapport à quoi ../data est-il résolu ?'
+  why:
+  - choice: Au dossier courant
+    fr: Le dossier courant au moment de ln ne compte pas.
+    en: The current directory when running ln does not matter.
+  - choice: À la racine
+    fr: 'Le chemin commence par .., pas par / : il est relatif.'
+    en: 'The path starts with .., not with /: it is relative.'
+  - choice: Au dossier personnel
+    fr: Le dossier personnel n'intervient pas.
+    en: The home directory plays no part.
+- text: Sur XFS, que fait « cp --reflink=always gros.img copie.img » ?
+  why:
+  - choice: Lien physique
+    fr: Un lien physique partage l'inode ; ici, il y a deux inodes distincts.
+    en: A hard link shares the inode; here there are two distinct inodes.
+  - choice: Lien symbolique
+    fr: Un lien symbolique ne contient qu'un chemin.
+    en: A symbolic link only holds a path.
+  - choice: Copie compressée
+    fr: 'Rien n''est compressé : les blocs sont partagés.'
+    en: 'Nothing is compressed: the blocks are shared.'
+- text: « No space left on device » alors que df -h montre 40 % libre. Cause probable ?
+  why:
+  - choice: Disque en lecture seule
+    fr: Un disque en lecture seule donne « Read-only file system ».
+    en: A read-only disk gives "Read-only file system".
+  - choice: Quota de groupe
+    fr: Un quota dépassé donne « Disk quota exceeded ».
+    en: An exceeded quota gives "Disk quota exceeded".
+  - choice: Trop de processus
+    fr: Le nombre de processus n'a pas de lien avec l'espace disque.
+    en: The number of processes has nothing to do with disk space.
+- text: Sur ext4, combien de liens a un dossier qui contient 3 sous-dossiers ?
+  why:
+  - choice: '3'
+    fr: Il faut ajouter le nom du dossier et son « . ».
+    en: You must add the directory's name and its ".".
+  - choice: '4'
+    fr: Il manque un des deux liens de base.
+    en: One of the two base links is missing.
+  - choice: '2'
+    fr: 2, c'est un dossier sans aucun sous-dossier.
+    en: 2 is a directory with no subdirectory at all.
+- text: Que fait mv entre deux systèmes de fichiers différents ?
+  why:
+  - choice: Simple renommage atomique
+    fr: Le renommage atomique ne marche que sur un même système de fichiers.
+    en: Atomic renaming only works within one file system.
+  - choice: Il refuse
+    fr: 'mv ne refuse pas : il se replie sur copie puis suppression.'
+    en: 'mv does not refuse: it falls back to copy then delete.'
+  - choice: Lien physique
+    fr: Un lien physique est impossible entre deux systèmes de fichiers.
+    en: A hard link is impossible between two file systems.
+- text: Pourquoi « rm *.log » peut-il échouer avec « Argument list too long » ?
+  why:
+  - choice: Noms trop longs
+    fr: 'Chaque nom peut être court : c''est leur nombre total qui pose problème.'
+    en: 'Each name may be short: their total number is the problem.'
+  - choice: rm limité à 1000 fichiers
+    fr: 'rm n''a pas de limite propre : la limite vient du noyau (ARG_MAX).'
+    en: 'rm has no limit of its own: the limit comes from the kernel (ARG_MAX).'
+  - choice: Disque plein
+    fr: Un disque plein donne « No space left on device ».
+    en: A full disk gives "No space left on device".
+- text: Comment récupérer un fichier supprimé mais encore ouvert par le processus 4321 ?
+  why:
+  - choice: undelete
+    fr: undelete n'existe pas sous Linux.
+    en: undelete does not exist on Linux.
+  - choice: Le chercher dans /tmp
+    fr: rm ne passe pas par /tmp.
+    en: rm does not go through /tmp.
+  - choice: C'est impossible
+    fr: C'est possible tant que le processus garde le fichier ouvert.
+    en: It is possible as long as the process keeps the file open.
+- text: Quelle taille ls -l affiche-t-il pour un lien symbolique ?
+  why:
+  - choice: La taille de la cible
+    fr: La taille de la cible se voit avec ls -lL.
+    en: The target's size shows with ls -lL.
+  - choice: Toujours 0
+    fr: Le lien contient un chemin, sa taille n'est donc pas nulle.
+    en: The link holds a path, so its size is not zero.
+  - choice: Toujours 4096
+    fr: 4096 est la taille typique d'un dossier, pas d'un lien.
+    en: 4096 is the typical size of a directory, not of a link.
+- text: Que devient le contenu d'un tmpfs au redémarrage ?
+  why:
+  - choice: Il est écrit sur le disque
+    fr: 'Rien n''est écrit sur le disque : tout vit en mémoire.'
+    en: 'Nothing is written to disk: everything lives in memory.'
+  - choice: Il est compressé
+    fr: tmpfs ne compresse rien.
+    en: tmpfs compresses nothing.
+  - choice: Il est déplacé dans /var/tmp
+    fr: 'Aucun déplacement n''a lieu : le contenu est simplement perdu.'
+    en: 'Nothing is moved: the content is simply lost.'
+- text: Différence entre « rm -rf dir/* » et « rm -rf dir » ?
+  why:
+  - choice: Aucune
+    fr: Le joker * change bien le résultat.
+    en: The * wildcard does change the result.
+  - choice: Le premier supprime aussi le parent
+    fr: Aucun des deux ne touche au dossier parent.
+    en: Neither touches the parent directory.
+  - choice: Le second garde les sous-dossiers
+    fr: rm -rf dir supprime tout, sous-dossiers compris.
+    en: rm -rf dir deletes everything, subdirectories included.
+- text: Que fait « mount --bind /srv/data /mnt/vue » ?
+  why:
+  - choice: Copie /srv/data
+    fr: 'Rien n''est copié : ce sont les mêmes fichiers.'
+    en: 'Nothing is copied: they are the same files.'
+  - choice: Crée un lien symbolique
+    fr: 'Un montage lié n''est pas un lien symbolique : il passe par le noyau.'
+    en: 'A bind mount is not a symbolic link: it goes through the kernel.'
+  - choice: Monte un disque
+    fr: 'Aucun disque n''est monté : on réutilise un dossier existant.'
+    en: 'No disk is mounted: an existing directory is reused.'
+- text: Que garantit « sync » ?
+  why:
+  - choice: Les horloges sont synchronisées
+    fr: Les horloges se synchronisent avec chrony.
+    en: Clocks are synchronised with chrony.
+  - choice: Les dossiers sont identiques
+    fr: Comparer des dossiers, c'est diff ou rsync -n.
+    en: Comparing directories is diff or rsync -n.
+  - choice: Le système de fichiers est vérifié
+    fr: Vérifier un système de fichiers, c'est fsck ou xfs_repair.
+    en: Checking a file system is fsck or xfs_repair.

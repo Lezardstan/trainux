@@ -1,0 +1,15 @@
+<% /* Bouton « Demander à Maxwell (N) », à la place de l'ancien bouton Indice. */ %>
+<% if (it.adv.quota > 0 && it.adv.left > 0) { %>
+<%
+  const askKey = it.adv.maxwell ? 'maxwell.ask' : 'maxwell.ask.plain';
+  const noteKey = it.live ? 'maxwell.ask.note.live' : 'maxwell.ask.note';
+%>
+  <form method="post" action="<%= it.action %>" class="hint-corner" id="hint-form">
+    <input type="hidden" name="_csrf" value="<%= it.csrf %>">
+    <input type="hidden" name="n" value="<%= it.adv.used %>" id="hint-n">
+<% if (it.q) { %>
+    <input type="hidden" name="q" value="<%= it.q %>">
+<% } %>
+    <button type="submit" class="hint" id="hint-button" title="<%= it.t(noteKey, { left: it.adv.left, penalty: it.adv.penalty }) %>" data-ask="<%= it.t(askKey, { left: '{left}' }) %>" data-empty="<%= it.t('maxwell.empty') %>" data-note="<%= it.t(noteKey, { left: '{left}', penalty: it.adv.penalty }) %>"<%~ it.adv.more ? '' : ' disabled' %>><%= it.adv.more ? it.t(askKey, { left: it.adv.left }) : it.t('maxwell.empty') %></button>
+  </form>
+<% } %>

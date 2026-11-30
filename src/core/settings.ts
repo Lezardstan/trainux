@@ -42,6 +42,10 @@ export const SETTING_SPECS = {
   live_terminals_max: { label: 'Shell : nombre maximal de terminaux gardés en mémoire', fallback: 50, min: 5, max: 500 },
   live_idle_minutes: { label: 'Shell : un terminal inactif est fermé après (minutes)', fallback: 30, min: 5, max: 1440 },
   backup_keep: { label: 'Sauvegardes : nombre de sauvegardes automatiques conservées', fallback: 14, min: 1, max: 365 },
+  maxwell_quiz: { label: 'Maxwell : actif dans le Quizz (0 = non, 1 = oui)', fallback: 1, min: 0, max: 1 },
+  maxwell_shell: { label: 'Maxwell : actif dans le Shell (0 = non, 1 = oui)', fallback: 1, min: 0, max: 1 },
+  maxwell_idle_lines: { label: 'Maxwell : lignes sans progrès avant de proposer un conseil', fallback: 8, min: 2, max: 100 },
+  maxwell_repeat_max: { label: 'Maxwell : répétitions d\'une même réaction par exercice ou partie', fallback: 2, min: 1, max: 20 },
 } as const satisfies Record<string, Spec>;
 
 export type SettingKey = keyof typeof SETTING_SPECS;

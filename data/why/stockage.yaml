@@ -1,0 +1,937 @@
+# Explications « why » de Maxwell : stockage (254 mauvaises réponses de 85 QCM).
+# Appliquées une seule fois au démarrage de trainux-admin, sans écraser un why déjà rempli.
+# Format : voir src/core/maxwell/seed-why.ts.
+category: stockage
+questions:
+- text: Quelle commande installe le paquet htop ?
+  why:
+  - choice: sudo dnf get htop
+    fr: get n'est pas une sous-commande de dnf.
+    en: get is not a dnf subcommand.
+  - choice: sudo apt install htop
+    fr: apt est l'outil de Debian et Ubuntu, pas de Rocky.
+    en: apt is the Debian and Ubuntu tool, not Rocky's.
+  - choice: sudo htop --install
+    fr: Un programme ne s'installe pas lui-même avec --install.
+    en: A program does not install itself with --install.
+- text: Quelle commande supprime un paquet installé ?
+  why:
+  - choice: sudo dnf delete-all htop
+    fr: delete-all n'est pas une sous-commande de dnf.
+    en: delete-all is not a dnf subcommand.
+  - choice: sudo rm htop
+    fr: rm supprime un fichier, pas un paquet, et laisse la base RPM incohérente.
+    en: rm deletes a file, not a package, and leaves the RPM database inconsistent.
+  - choice: sudo dnf erase-now htop
+    fr: erase-now n'existe pas.
+    en: erase-now does not exist.
+- text: Quelle commande met à jour tous les paquets du système ?
+  why:
+  - choice: sudo dnf refresh
+    fr: refresh n'est pas une sous-commande de dnf.
+    en: refresh is not a dnf subcommand.
+  - choice: sudo dnf install all
+    fr: « install all » chercherait un paquet nommé all.
+    en: '"install all" would look for a package named all.'
+  - choice: sudo update
+    fr: update seul n'est pas une commande.
+    en: update alone is not a command.
+- text: Comment chercher un paquet dont le nom ou la description contient « editor » ?
+  why:
+  - choice: dnf find editor
+    fr: find n'est pas une sous-commande de dnf.
+    en: find is not a dnf subcommand.
+  - choice: dnf grep editor
+    fr: grep n'est pas une sous-commande de dnf.
+    en: grep is not a dnf subcommand.
+  - choice: dnf list --all editor
+    fr: dnf list cherche par nom de paquet, pas dans les descriptions.
+    en: dnf list searches by package name, not in descriptions.
+- text: Que montre « df -h » ?
+  why:
+  - choice: La taille de chaque fichier
+    fr: La taille des fichiers, c'est ls -l ou du.
+    en: File sizes are ls -l or du.
+  - choice: La mémoire vive
+    fr: La mémoire vive, c'est free.
+    en: RAM is free.
+  - choice: Les disques en panne
+    fr: L'état de santé des disques, c'est smartctl.
+    en: Disk health is smartctl.
+- text: Que fait « tar -czf sauvegarde.tar.gz dossier/ » ?
+  why:
+  - choice: Il extrait l'archive
+    fr: Extraire, c'est x, pas c.
+    en: Extracting is x, not c.
+  - choice: Il supprime le dossier
+    fr: tar ne supprime pas la source.
+    en: tar does not delete the source.
+  - choice: Il vérifie l'archive
+    fr: Vérifier, c'est t (lister) ou --compare.
+    en: Checking is t (list) or --compare.
+- text: Comment extraire l'archive sauvegarde.tar.gz ?
+  why:
+  - choice: tar -czf sauvegarde.tar.gz
+    fr: c crée une archive, il n'extrait pas.
+    en: c creates an archive, it does not extract.
+  - choice: untar sauvegarde.tar.gz
+    fr: untar n'existe pas.
+    en: untar does not exist.
+  - choice: tar -d sauvegarde.tar.gz
+    fr: -d compare l'archive au disque.
+    en: -d compares the archive with the disk.
+- text: Que fait « gzip rapport.txt » ?
+  why:
+  - choice: Il crée une archive zip
+    fr: gzip produit un .gz, pas un zip.
+    en: gzip produces a .gz, not a zip.
+  - choice: Il chiffre le fichier
+    fr: gzip compresse, il ne chiffre pas.
+    en: gzip compresses, it does not encrypt.
+  - choice: Il copie le fichier
+    fr: gzip remplace le fichier, il ne le copie pas.
+    en: gzip replaces the file, it does not copy it.
+- text: Que désigne /dev/sda ?
+  why:
+  - choice: Une partition de sauvegarde
+    fr: 'Une partition porte un numéro : sda1, sda2…'
+    en: 'A partition has a number: sda1, sda2…'
+  - choice: Un dossier de données
+    fr: /dev contient des périphériques, pas des dossiers de données.
+    en: /dev holds devices, not data directories.
+  - choice: La mémoire vive
+    fr: La mémoire vive n'est pas un disque dans /dev.
+    en: RAM is not a disk in /dev.
+- text: Que fait « mount /dev/sdb1 /mnt » ?
+  why:
+  - choice: Il formate la partition
+    fr: Formater, c'est mkfs.
+    en: Formatting is mkfs.
+  - choice: Il copie /mnt sur la partition
+    fr: mount ne copie rien.
+    en: mount copies nothing.
+  - choice: Il crée la partition
+    fr: Créer une partition, c'est fdisk ou parted.
+    en: Creating a partition is fdisk or parted.
+- text: À quoi sert la partition ou le fichier d'échange (swap) ?
+  why:
+  - choice: À stocker les sauvegardes
+    fr: Les sauvegardes vont ailleurs.
+    en: Backups go elsewhere.
+  - choice: À échanger des fichiers entre utilisateurs
+    fr: « swap » veut dire échange avec la mémoire, pas entre utilisateurs.
+    en: '"swap" means swapping with memory, not between users.'
+  - choice: À démarrer la machine
+    fr: Le démarrage utilise /boot, pas le swap.
+    en: Booting uses /boot, not swap.
+- text: Quelle commande liste tous les paquets installés ?
+  why:
+  - choice: dnf show all
+    fr: show all n'existe pas.
+    en: show all does not exist.
+  - choice: ls /packages
+    fr: /packages n'existe pas.
+    en: /packages does not exist.
+  - choice: dnf installed --all
+    fr: 'L''ordre est inversé : dnf list installed.'
+    en: 'The order is reversed: dnf list installed.'
+- text: Quelle extension porte un paquet logiciel pour Rocky Linux ?
+  why:
+  - choice: .deb
+    fr: .deb est le format de Debian et Ubuntu.
+    en: .deb is the Debian and Ubuntu format.
+  - choice: .exe
+    fr: .exe est un programme Windows.
+    en: .exe is a Windows program.
+  - choice: .msi
+    fr: .msi est un installateur Windows.
+    en: .msi is a Windows installer.
+- text: Qu'est-ce qu'un dépôt (repository) de paquets ?
+  why:
+  - choice: Un dossier de sauvegarde
+    fr: Un dépôt ne sert pas aux sauvegardes.
+    en: A repository is not for backups.
+  - choice: La corbeille du système
+    fr: Ce n'est pas une corbeille.
+    en: It is not a trash can.
+  - choice: Un disque externe
+    fr: Un dépôt est généralement en ligne, pas sur un disque externe.
+    en: A repository is usually online, not on an external disk.
+- text: Où monte-t-on habituellement un disque à titre temporaire ?
+  why:
+  - choice: /etc
+    fr: /etc contient la configuration.
+    en: /etc holds configuration.
+  - choice: /bin
+    fr: /bin contient des commandes.
+    en: /bin holds commands.
+  - choice: /proc
+    fr: /proc est virtuel, généré par le noyau.
+    en: /proc is virtual, generated by the kernel.
+- text: Quel fichier liste les systèmes de fichiers montés au démarrage ?
+  why:
+  - choice: /etc/mtab.conf
+    fr: mtab.conf n'existe pas ; /etc/mtab montre ce qui est monté maintenant.
+    en: mtab.conf does not exist; /etc/mtab shows what is mounted now.
+  - choice: /boot/disks
+    fr: /boot/disks n'existe pas.
+    en: /boot/disks does not exist.
+  - choice: /etc/mounts.d
+    fr: /etc/mounts.d n'existe pas.
+    en: /etc/mounts.d does not exist.
+- text: Pourquoi utiliser UUID=… plutôt que /dev/sdb1 dans fstab ?
+  why:
+  - choice: C'est plus rapide
+    fr: La vitesse est la même.
+    en: The speed is the same.
+  - choice: C'est obligatoire avec XFS
+    fr: XFS accepte aussi les noms /dev.
+    en: XFS accepts /dev names too.
+  - choice: Cela chiffre le disque
+    fr: L'UUID ne chiffre rien.
+    en: The UUID encrypts nothing.
+- text: Après avoir modifié fstab, comment vérifier sans redémarrer ?
+  why:
+  - choice: fstab --check
+    fr: fstab n'est pas une commande.
+    en: fstab is not a command.
+  - choice: reboot -t
+    fr: reboot redémarre, justement ce qu'on veut éviter.
+    en: reboot restarts, exactly what we want to avoid.
+  - choice: systemctl fstab
+    fr: systemctl n'a pas de verbe fstab.
+    en: systemctl has no fstab verb.
+- text: Quel est le système de fichiers par défaut de Rocky Linux ?
+  why:
+  - choice: ext4
+    fr: ext4 est disponible, mais ce n'est pas le choix par défaut.
+    en: ext4 is available, but it is not the default.
+  - choice: Btrfs
+    fr: Btrfs n'est pas fourni par le noyau de Rocky.
+    en: Btrfs is not shipped by Rocky's kernel.
+  - choice: NTFS
+    fr: NTFS est le système de Windows.
+    en: NTFS is the Windows file system.
+- text: Quelle commande crée un système de fichiers XFS sur /dev/sdb1 ?
+  why:
+  - choice: format xfs /dev/sdb1
+    fr: format est une commande Windows.
+    en: format is a Windows command.
+  - choice: xfs --create /dev/sdb1
+    fr: xfs --create n'existe pas.
+    en: xfs --create does not exist.
+  - choice: mount -t xfs /dev/sdb1
+    fr: mount monte un système existant, il n'en crée pas.
+    en: mount mounts an existing file system, it does not create one.
+- text: Quels outils créent ou modifient des partitions ? (2 réponses)
+  why:
+  - choice: mkfs
+    fr: mkfs formate, il ne partitionne pas.
+    en: mkfs formats, it does not partition.
+  - choice: mount
+    fr: mount monte, il ne partitionne pas.
+    en: mount mounts, it does not partition.
+- text: Quel avantage GPT a-t-il sur MBR ?
+  why:
+  - choice: Il est plus ancien et plus compatible
+    fr: C'est MBR le plus ancien.
+    en: MBR is the older one.
+  - choice: Il chiffre le disque
+    fr: GPT ne chiffre rien.
+    en: GPT encrypts nothing.
+  - choice: Il accélère les lectures
+    fr: GPT n'accélère pas les lectures.
+    en: GPT does not speed up reads.
+- text: Quelle commande dit à quel paquet appartient /usr/bin/ssh ?
+  why:
+  - choice: rpm -qa ssh
+    fr: -qa liste tous les paquets ; il faut -qf pour un fichier.
+    en: -qa lists all packages; -qf is needed for a file.
+  - choice: dnf owner ssh
+    fr: owner n'est pas une sous-commande de dnf.
+    en: owner is not a dnf subcommand.
+  - choice: which -p ssh
+    fr: which n'a pas d'option -p et ne connaît pas les paquets.
+    en: which has no -p option and knows nothing of packages.
+- text: Une commande manque. Comment trouver le paquet qui la fournit ?
+  why:
+  - choice: rpm -qf dig
+    fr: rpm -qf ne marche que pour un fichier déjà installé.
+    en: rpm -qf only works for an installed file.
+  - choice: dnf search --file dig
+    fr: search n'a pas d'option --file.
+    en: search has no --file option.
+  - choice: which dig
+    fr: which ne trouve que les commandes installées.
+    en: which only finds installed commands.
+- text: À quoi sert « dnf history » ?
+  why:
+  - choice: Voir l'historique des commandes
+    fr: L'historique des commandes, c'est history.
+    en: Command history is history.
+  - choice: Voir les versions d'un paquet
+    fr: Les versions disponibles, c'est dnf list --showduplicates.
+    en: Available versions are dnf list --showduplicates.
+  - choice: Effacer le cache
+    fr: Effacer le cache, c'est dnf clean all.
+    en: Clearing the cache is dnf clean all.
+- text: Où sont décrits les dépôts de dnf ?
+  why:
+  - choice: /etc/dnf/repos/
+    fr: /etc/dnf/repos/ n'existe pas.
+    en: /etc/dnf/repos/ does not exist.
+  - choice: /var/lib/dnf/
+    fr: /var/lib/dnf garde l'état de dnf, pas les dépôts.
+    en: /var/lib/dnf keeps dnf's state, not the repositories.
+  - choice: /usr/share/repos/
+    fr: /usr/share/repos/ n'existe pas.
+    en: /usr/share/repos/ does not exist.
+- text: Qu'est-ce qu'EPEL ?
+  why:
+  - choice: Un format de paquet
+    fr: EPEL est un dépôt de paquets RPM, pas un format.
+    en: EPEL is a repository of RPM packages, not a format.
+  - choice: Un pare-feu
+    fr: Ce n'est pas un pare-feu.
+    en: It is not a firewall.
+  - choice: Un outil de sauvegarde
+    fr: Ce n'est pas un outil de sauvegarde.
+    en: It is not a backup tool.
+- text: Que fait « tar -tf archive.tar.gz » ?
+  why:
+  - choice: Il teste la compression
+    fr: t veut dire « table des matières », pas « test ».
+    en: t means "table of contents", not "test".
+  - choice: Il extrait dans /tmp
+    fr: tar -t n'extrait rien.
+    en: tar -t extracts nothing.
+  - choice: Il ajoute des fichiers
+    fr: Ajouter des fichiers, c'est -r.
+    en: Adding files is -r.
+- text: Quelle option de tar utilise la compression xz ?
+  why:
+  - choice: -z
+    fr: -z, c'est gzip.
+    en: -z is gzip.
+  - choice: -j
+    fr: -j, c'est bzip2.
+    en: -j is bzip2.
+  - choice: -x
+    fr: -x, c'est extraire.
+    en: -x is extract.
+- text: Que fait « dnf info nginx » ?
+  why:
+  - choice: Il installe nginx
+    fr: Installer, c'est dnf install.
+    en: Installing is dnf install.
+  - choice: Il affiche la configuration
+    fr: La configuration de nginx est dans /etc/nginx.
+    en: nginx's configuration is in /etc/nginx.
+  - choice: Il affiche l'état du service
+    fr: L'état du service, c'est systemctl status.
+    en: The service state is systemctl status.
+- text: Que fait « dnf clean all » ?
+  why:
+  - choice: Il supprime tous les paquets
+    fr: Les paquets installés restent en place.
+    en: Installed packages stay in place.
+  - choice: Il nettoie /tmp
+    fr: /tmp n'est pas concerné.
+    en: /tmp is not involved.
+  - choice: Il supprime l'historique
+    fr: L'historique de dnf reste.
+    en: dnf's history stays.
+- text: Que fait « rpm -qa | grep kernel » ?
+  why:
+  - choice: Il met à jour le noyau
+    fr: rpm -qa ne met rien à jour.
+    en: rpm -qa updates nothing.
+  - choice: Il supprime les vieux noyaux
+    fr: Il ne supprime rien.
+    en: It deletes nothing.
+  - choice: Il vérifie le noyau
+    fr: Vérifier les fichiers d'un paquet, c'est rpm -V.
+    en: Checking a package's files is rpm -V.
+- text: Que fait « du -sh /var/log » ?
+  why:
+  - choice: Il supprime les vieux journaux
+    fr: du ne supprime rien.
+    en: du deletes nothing.
+  - choice: Il affiche l'espace libre
+    fr: L'espace libre, c'est df.
+    en: Free space is df.
+  - choice: Il trie les journaux
+    fr: du ne trie rien.
+    en: du sorts nothing.
+- text: Dans LVM, dans quel ordre crée-t-on les éléments ?
+  why:
+  - choice: LV, VG, PV
+    fr: C'est l'ordre inverse.
+    en: That is the reverse order.
+  - choice: VG, PV, LV
+    fr: Le groupe se crée à partir des volumes physiques, qui viennent donc d'abord.
+    en: The group is built from physical volumes, which come first.
+  - choice: PV, LV, VG
+    fr: Un volume logique se crée dans un groupe, qui doit exister avant.
+    en: A logical volume is created inside a group, which must exist first.
+- text: Que font vgs et lvs ?
+  why:
+  - choice: Ils créent des volumes
+    fr: Créer, c'est vgcreate et lvcreate.
+    en: Creating is vgcreate and lvcreate.
+  - choice: Ils vérifient les disques
+    fr: Vérifier les disques, c'est smartctl ou fsck.
+    en: Checking disks is smartctl or fsck.
+  - choice: Ils montent les volumes
+    fr: Monter, c'est mount.
+    en: Mounting is mount.
+- text: Que fait « lvextend -r -L +10G /dev/vg0/data » ?
+  why:
+  - choice: Il crée un volume de 10 Go
+    fr: lvextend agrandit un volume existant, il n'en crée pas.
+    en: lvextend grows an existing volume, it does not create one.
+  - choice: Il réduit le volume
+    fr: Le + indique un agrandissement.
+    en: The + means growing.
+  - choice: Il réserve 10 Go
+    fr: 'Rien n''est réservé : l''espace est attribué tout de suite.'
+    en: 'Nothing is reserved: the space is allocated right away.'
+- text: Quelle commande agrandit un XFS monté après extension du volume ?
+  why:
+  - choice: resize2fs
+    fr: resize2fs est pour ext4.
+    en: resize2fs is for ext4.
+  - choice: xfs_resize
+    fr: xfs_resize n'existe pas.
+    en: xfs_resize does not exist.
+  - choice: mkfs.xfs -g
+    fr: mkfs.xfs recréerait le système de fichiers, en effaçant tout.
+    en: mkfs.xfs would recreate the file system, wiping everything.
+- text: Peut-on réduire un système de fichiers XFS ?
+  why:
+  - choice: Oui, avec xfs_growfs -s
+    fr: xfs_growfs ne sait qu'agrandir.
+    en: xfs_growfs can only grow.
+  - choice: Oui, à chaud
+    fr: XFS ne se réduit pas, même à chaud.
+    en: XFS cannot be shrunk, even live.
+  - choice: Oui, mais démonté
+    fr: Même démonté, XFS ne se réduit pas.
+    en: Even unmounted, XFS cannot be shrunk.
+- text: Que fait l'option nofail dans fstab ?
+  why:
+  - choice: Le disque ne tombe jamais en panne
+    fr: nofail ne protège pas d'une panne.
+    en: nofail does not protect against failure.
+  - choice: Les erreurs d'écriture sont ignorées
+    fr: Les erreurs d'écriture ne sont pas ignorées.
+    en: Write errors are not ignored.
+  - choice: Le disque est monté en lecture seule
+    fr: La lecture seule, c'est ro.
+    en: Read-only is ro.
+- text: Une erreur dans fstab empêche le démarrage. Où arrive-t-on ?
+  why:
+  - choice: Sur l'écran de connexion normal
+    fr: Le démarrage s'arrête avant l'écran de connexion.
+    en: Boot stops before the login screen.
+  - choice: Dans le BIOS
+    fr: 'Le BIOS n''est pas concerné : c''est systemd qui bloque.'
+    en: 'The BIOS is not involved: systemd is what blocks.'
+  - choice: Nulle part, la machine s'éteint
+    fr: La machine reste allumée, en mode secours.
+    en: The machine stays on, in emergency mode.
+- text: Que montre findmnt ?
+  why:
+  - choice: Les fichiers perdus
+    fr: Les fichiers perdus se cherchent dans lost+found ou avec fsck.
+    en: Lost files are found in lost+found or with fsck.
+  - choice: Les disques non montés
+    fr: Les disques non montés se voient avec lsblk.
+    en: Unmounted disks show with lsblk.
+  - choice: Les points de montage de fstab seulement
+    fr: findmnt montre ce qui est monté maintenant, pas seulement fstab.
+    en: findmnt shows what is mounted now, not only fstab.
+- text: Que fait « mount -o remount,ro /data » ?
+  why:
+  - choice: Il démonte /data
+    fr: remount ne démonte pas.
+    en: remount does not unmount.
+  - choice: Il vérifie /data
+    fr: Vérifier, c'est fsck ou xfs_repair -n.
+    en: Checking is fsck or xfs_repair -n.
+  - choice: Il remonte /data ailleurs
+    fr: Le point de montage reste le même.
+    en: The mount point stays the same.
+- text: Effet de l'option noexec sur un montage ?
+  why:
+  - choice: Les fichiers sont cachés
+    fr: noexec ne cache rien.
+    en: noexec hides nothing.
+  - choice: Les fichiers sont chiffrés
+    fr: noexec ne chiffre rien.
+    en: noexec encrypts nothing.
+  - choice: Le montage est en lecture seule
+    fr: L'écriture reste possible ; la lecture seule, c'est ro.
+    en: Writing stays possible; read-only is ro.
+- text: Que fait « dd if=image.iso of=/dev/sdc bs=4M status=progress » ?
+  why:
+  - choice: Il copie sdc dans image.iso
+    fr: 'C''est l''inverse : if est la source, of la cible.'
+    en: 'It is the reverse: if is the source, of the target.'
+  - choice: Il vérifie l'image
+    fr: dd écrit, il ne vérifie pas.
+    en: dd writes, it does not check.
+  - choice: Il monte l'image
+    fr: Monter une image, c'est mount -o loop.
+    en: Mounting an image is mount -o loop.
+- text: Quel fichier montre l'état des grappes RAID logicielles ?
+  why:
+  - choice: /etc/raid.conf
+    fr: /etc/raid.conf n'existe pas ; la configuration est dans /etc/mdadm.conf.
+    en: /etc/raid.conf does not exist; configuration is in /etc/mdadm.conf.
+  - choice: /var/log/raid
+    fr: /var/log/raid n'existe pas.
+    en: /var/log/raid does not exist.
+  - choice: /dev/raidstat
+    fr: /dev/raidstat n'existe pas.
+    en: /dev/raidstat does not exist.
+- text: Quel niveau de RAID copie les mêmes données sur deux disques ?
+  why:
+  - choice: RAID 0
+    fr: 'RAID 0 répartit les données sans copie : aucune redondance.'
+    en: 'RAID 0 spreads data without copies: no redundancy.'
+  - choice: RAID 5
+    fr: RAID 5 répartit une parité, il ne copie pas.
+    en: RAID 5 spreads parity, it does not mirror.
+  - choice: RAID 6
+    fr: RAID 6 utilise deux parités, sur au moins 4 disques.
+    en: RAID 6 uses two parities, on at least 4 disks.
+- text: Que fait « rpm -V paquet » ?
+  why:
+  - choice: Il affiche la version
+    fr: La version s'affiche avec rpm -q.
+    en: The version shows with rpm -q.
+  - choice: Il vérifie la signature du dépôt
+    fr: La signature d'un fichier .rpm se vérifie avec rpm -K.
+    en: A .rpm file's signature is checked with rpm -K.
+  - choice: Il met à jour le paquet
+    fr: rpm -V ne met rien à jour.
+    en: rpm -V updates nothing.
+- text: À quoi sert « gpgcheck=1 » dans un fichier .repo ?
+  why:
+  - choice: À chiffrer les téléchargements
+    fr: gpgcheck vérifie, il ne chiffre pas.
+    en: gpgcheck verifies, it does not encrypt.
+  - choice: À vérifier le mot de passe du dépôt
+    fr: Un dépôt n'a pas de mot de passe ici.
+    en: A repository has no password here.
+  - choice: À compresser les paquets
+    fr: gpgcheck ne compresse rien.
+    en: gpgcheck compresses nothing.
+- text: Que fait « dnf downgrade paquet » ?
+  why:
+  - choice: Il supprime le paquet
+    fr: Supprimer, c'est dnf remove.
+    en: Removing is dnf remove.
+  - choice: Il bloque les mises à jour
+    fr: Bloquer, c'est versionlock.
+    en: Locking is versionlock.
+  - choice: Il réduit sa taille
+    fr: Le paquet n'est pas réduit, il change de version.
+    en: The package is not shrunk, it changes version.
+- text: Après une mise à jour, que signale un fichier « .rpmnew » ?
+  why:
+  - choice: Un paquet corrompu
+    fr: Le paquet n'est pas corrompu.
+    en: The package is not corrupted.
+  - choice: Un paquet à installer
+    fr: 'Il n''y a rien à installer : c''est un fichier de configuration.'
+    en: 'There is nothing to install: it is a configuration file.'
+  - choice: Une sauvegarde automatique
+    fr: Ta configuration est gardée telle quelle ; .rpmsave serait la sauvegarde.
+    en: Your configuration is kept as is; .rpmsave would be the backup.
+- text: Quelle commande vérifie un système de fichiers ext4 démonté ?
+  why:
+  - choice: xfs_repair
+    fr: xfs_repair est pour XFS.
+    en: xfs_repair is for XFS.
+  - choice: mkfs.ext4
+    fr: mkfs.ext4 effacerait tout.
+    en: mkfs.ext4 would wipe everything.
+  - choice: tune2fs -c
+    fr: tune2fs -c règle la fréquence des vérifications, il ne vérifie pas.
+    en: tune2fs -c sets how often checks run, it does not check.
+- text: Comment faire un instantané LVM de /dev/vg0/data ?
+  why:
+  - choice: lvsnapshot /dev/vg0/data
+    fr: lvsnapshot n'existe pas.
+    en: lvsnapshot does not exist.
+  - choice: vgcreate -s data
+    fr: vgcreate crée un groupe, pas un instantané.
+    en: vgcreate creates a group, not a snapshot.
+  - choice: cp -a /dev/vg0/data /dev/vg0/snap
+    fr: cp ne copie pas un volume logique de cette façon.
+    en: cp does not copy a logical volume that way.
+- text: Comment revenir à l'état d'un instantané LVM ?
+  why:
+  - choice: lvrestore data_snap
+    fr: lvrestore n'existe pas.
+    en: lvrestore does not exist.
+  - choice: lvremove data
+    fr: lvremove supprimerait le volume.
+    en: lvremove would delete the volume.
+  - choice: vgmerge data_snap
+    fr: vgmerge fusionne des groupes, pas un instantané.
+    en: vgmerge merges groups, not a snapshot.
+- text: À quoi sert pvmove ?
+  why:
+  - choice: Renommer un volume
+    fr: Renommer, c'est lvrename.
+    en: Renaming is lvrename.
+  - choice: Changer de groupe de volumes
+    fr: Changer de groupe, c'est vgsplit ou vgmerge.
+    en: Changing group is vgsplit or vgmerge.
+  - choice: Monter un volume
+    fr: Monter, c'est mount.
+    en: Mounting is mount.
+- text: Qu'est-ce que le provisionnement fin (thin provisioning) LVM ?
+  why:
+  - choice: Des volumes compressés
+    fr: Le provisionnement fin ne compresse rien.
+    en: Thin provisioning compresses nothing.
+  - choice: Des volumes en lecture seule
+    fr: Les volumes restent modifiables.
+    en: The volumes stay writable.
+  - choice: Des volumes chiffrés
+    fr: Le chiffrement, c'est LUKS.
+    en: Encryption is LUKS.
+- text: Que fait « dnf versionlock add kernel » (greffon versionlock) ?
+  why:
+  - choice: Il chiffre le noyau
+    fr: versionlock ne chiffre rien.
+    en: versionlock encrypts nothing.
+  - choice: Il supprime les vieux noyaux
+    fr: Supprimer les vieux noyaux, c'est dnf remove --oldinstallonly.
+    en: Removing old kernels is dnf remove --oldinstallonly.
+  - choice: Il force la dernière version
+    fr: 'C''est l''inverse : il empêche de passer à une autre version.'
+    en: 'It is the opposite: it prevents moving to another version.'
+- text: Que dit « dnf needs-restarting -r » ?
+  why:
+  - choice: Quels paquets sont à mettre à jour
+    fr: Les paquets à mettre à jour, c'est dnf check-update.
+    en: Packages to update are dnf check-update.
+  - choice: Si dnf doit redémarrer
+    fr: dnf n'est pas un service à redémarrer.
+    en: dnf is not a service to restart.
+  - choice: Quand a eu lieu le dernier redémarrage
+    fr: Le dernier redémarrage se lit avec uptime ou last reboot.
+    en: The last reboot is read with uptime or last reboot.
+- text: Quel paquet applique les mises à jour automatiquement avec un timer ?
+  why:
+  - choice: yum-cron
+    fr: yum-cron était l'outil de RHEL 7.
+    en: yum-cron was the RHEL 7 tool.
+  - choice: unattended-upgrades
+    fr: unattended-upgrades est l'outil de Debian.
+    en: unattended-upgrades is the Debian tool.
+  - choice: autoupdate
+    fr: autoupdate n'existe pas.
+    en: autoupdate does not exist.
+- text: Que fait « dnf install --downloadonly --downloaddir=/tmp/p nginx » ?
+  why:
+  - choice: Il installe nginx dans /tmp/p
+    fr: --downloadonly n'installe rien.
+    en: --downloadonly installs nothing.
+  - choice: Il crée un dépôt
+    fr: Créer un dépôt, c'est createrepo.
+    en: Creating a repository is createrepo.
+  - choice: Il vérifie la signature
+    fr: Vérifier une signature, c'est rpm -K.
+    en: Checking a signature is rpm -K.
+- text: Comment importer la clé de signature d'un dépôt ?
+  why:
+  - choice: gpg --trust dépôt
+    fr: La clé doit aller dans la base RPM, pas seulement dans GPG.
+    en: The key must go into the RPM database, not only into GPG.
+  - choice: dnf key add
+    fr: dnf key n'existe pas.
+    en: dnf key does not exist.
+  - choice: rpm -K --add
+    fr: rpm -K vérifie un paquet, il n'importe pas de clé.
+    en: rpm -K checks a package, it imports no key.
+- text: Pourquoi « rpm -e --nodeps paquet » est-il risqué ?
+  why:
+  - choice: Il efface aussi les données
+    fr: -e retire les fichiers du paquet, pas les données des utilisateurs.
+    en: -e removes the package's files, not users' data.
+  - choice: Il désinstalle tous les paquets
+    fr: Seul le paquet nommé est retiré.
+    en: Only the named package is removed.
+  - choice: Il désactive les signatures
+    fr: --nodeps ne touche pas aux signatures.
+    en: --nodeps does not touch signatures.
+- text: Qu'exécute un paquet RPM pendant son installation, en plus de copier ses fichiers ?
+  why:
+  - choice: Rien d'autre
+    fr: Un paquet peut lancer ses propres scripts.
+    en: A package can run its own scripts.
+  - choice: Une analyse antivirus
+    fr: RPM n'analyse pas les virus.
+    en: RPM does not scan for viruses.
+  - choice: Un redémarrage
+    fr: Aucun redémarrage n'est déclenché.
+    en: No reboot is triggered.
+- text: La base RPM est corrompue. Quelle commande la reconstruit ?
+  why:
+  - choice: dnf repair
+    fr: dnf repair n'existe pas.
+    en: dnf repair does not exist.
+  - choice: rpm --fixdb
+    fr: --fixdb n'existe pas.
+    en: --fixdb does not exist.
+  - choice: dnf clean db
+    fr: dnf clean vide le cache de dnf, pas la base RPM.
+    en: dnf clean empties dnf's cache, not the RPM database.
+- text: Que montre « iostat -x 2 » ?
+  why:
+  - choice: Les fichiers ouverts
+    fr: Les fichiers ouverts se voient avec lsof.
+    en: Open files show with lsof.
+  - choice: La température des disques
+    fr: La température se lit avec smartctl.
+    en: Temperature is read with smartctl.
+  - choice: L'espace libre
+    fr: L'espace libre, c'est df.
+    en: Free space is df.
+- text: Quelle commande publie les partages NFS listés dans /etc/exports ?
+  why:
+  - choice: nfs --publish
+    fr: nfs --publish n'existe pas.
+    en: nfs --publish does not exist.
+  - choice: mount -t nfs
+    fr: mount -t nfs monte un partage côté client.
+    en: mount -t nfs mounts a share on the client side.
+  - choice: showmount -a
+    fr: showmount -a liste les clients connectés.
+    en: showmount -a lists connected clients.
+- text: Pourquoi utiliser LUKS sur un disque ?
+  why:
+  - choice: Pour le rendre plus rapide
+    fr: LUKS ralentit plutôt un peu.
+    en: LUKS rather slows things a little.
+  - choice: Pour le partager en réseau
+    fr: Partager en réseau, c'est NFS ou Samba.
+    en: Network sharing is NFS or Samba.
+  - choice: Pour le dupliquer
+    fr: Dupliquer, c'est RAID ou une sauvegarde.
+    en: Duplicating is RAID or a backup.
+- text: Que fait l'option de montage noatime ?
+  why:
+  - choice: Elle désactive l'horloge
+    fr: L'horloge n'est pas concernée.
+    en: The clock is not involved.
+  - choice: Elle empêche l'écriture
+    fr: L'écriture reste possible.
+    en: Writing stays possible.
+  - choice: Elle supprime les dates
+    fr: Les autres dates restent.
+    en: The other dates stay.
+- text: Que désigne /dev/dm-0 ?
+  why:
+  - choice: Le premier disque
+    fr: Le premier disque, c'est sda, vda ou nvme0n1.
+    en: The first disk is sda, vda or nvme0n1.
+  - choice: Un disque en mémoire
+    fr: Un disque en mémoire serait /dev/ram0 ou zram0.
+    en: A RAM disk would be /dev/ram0 or zram0.
+  - choice: Le disque de démarrage
+    fr: Le disque de démarrage n'a pas de nom spécial.
+    en: The boot disk has no special name.
+- text: Rôle de « fstrim -av » sur un SSD ?
+  why:
+  - choice: Défragmenter
+    fr: Un SSD ne se défragmente pas.
+    en: An SSD is not defragmented.
+  - choice: Effacer le SSD
+    fr: fstrim n'efface pas les données en place.
+    en: fstrim does not erase data in use.
+  - choice: Tester le SSD
+    fr: Tester un SSD, c'est smartctl.
+    en: Testing an SSD is smartctl.
+- text: Effet de « tune2fs -m 1 /dev/sdb1 » (ext4) ?
+  why:
+  - choice: Taille limitée à 1 Go
+    fr: -m règle la réserve, pas la taille.
+    en: -m sets the reserve, not the size.
+  - choice: Une vérification par mois
+    fr: La fréquence des vérifications, c'est -c.
+    en: Check frequency is -c.
+  - choice: Un seul inode
+    fr: Le nombre d'inodes se fixe à la création.
+    en: The number of inodes is set at creation.
+- text: Pourquoi aligner les partitions sur 1 Mio ?
+  why:
+  - choice: Gagner de la place
+    fr: L'alignement ne fait pas gagner de place.
+    en: Alignment saves no space.
+  - choice: Imposé par XFS
+    fr: 'XFS ne l''impose pas : c''est une question de performance.'
+    en: 'XFS does not require it: it is a matter of performance.'
+  - choice: Pour le chiffrement
+    fr: Le chiffrement n'est pas concerné.
+    en: Encryption is not involved.
+- text: Que fait overlayfs ?
+  why:
+  - choice: Chiffre un dossier
+    fr: overlayfs ne chiffre rien.
+    en: overlayfs encrypts nothing.
+  - choice: Duplique un disque
+    fr: Il ne duplique pas de disque.
+    en: It duplicates no disk.
+  - choice: Compresse des fichiers
+    fr: Il ne compresse rien.
+    en: It compresses nothing.
+- text: Pourquoi « tar --selinux --xattrs » pour sauvegarder /var/www ?
+  why:
+  - choice: Chiffrer l'archive
+    fr: Ces options ne chiffrent pas.
+    en: These options do not encrypt.
+  - choice: Accélérer la copie
+    fr: Elles n'accélèrent rien.
+    en: They speed up nothing.
+  - choice: Exclure les fichiers système
+    fr: Elles n'excluent aucun fichier.
+    en: They exclude no file.
+- text: Risque de « rsync -a --delete src/ dst/ » ?
+  why:
+  - choice: Effacer src
+    fr: src n'est jamais modifié.
+    en: src is never modified.
+  - choice: Chiffrer dst
+    fr: rsync ne chiffre pas dst.
+    en: rsync does not encrypt dst.
+  - choice: Aucun
+    fr: 'Le risque est réel : des fichiers de dst disparaissent.'
+    en: 'The risk is real: files in dst disappear.'
+- text: Avec les quotas XFS, où les active-t-on ?
+  why:
+  - choice: Avec quotaon seulement
+    fr: 'Sur XFS, quotaon ne suffit pas : il faut l''option de montage.'
+    en: 'On XFS, quotaon is not enough: the mount option is needed.'
+  - choice: Dans /etc/quota.conf
+    fr: /etc/quota.conf n'existe pas.
+    en: /etc/quota.conf does not exist.
+  - choice: Avec mkfs.xfs -q
+    fr: mkfs.xfs n'a pas d'option -q pour les quotas.
+    en: mkfs.xfs has no -q option for quotas.
+- text: Que fait systemd-automount (x-systemd.automount) ?
+  why:
+  - choice: Monte tous les disques USB
+    fr: Les clés USB des postes sont gérées par udisks.
+    en: Desktop USB keys are handled by udisks.
+  - choice: Remonte après une panne
+    fr: Il ne remonte rien après une panne.
+    en: It remounts nothing after a failure.
+  - choice: Monte en lecture seule
+    fr: La lecture seule, c'est ro.
+    en: Read-only is ro.
+- text: Que fait xfs_repair -L ?
+  why:
+  - choice: Liste les erreurs
+    fr: Lister sans réparer, c'est -n.
+    en: Listing without repairing is -n.
+  - choice: Répare sans risque
+    fr: -L n'est justement pas sans risque.
+    en: -L is precisely not risk-free.
+  - choice: Agrandit le journal
+    fr: Agrandir le journal se règle à la création.
+    en: Growing the log is set at creation.
+- text: Comment ajouter une phrase de passe à un volume LUKS ?
+  why:
+  - choice: cryptsetup passwd /dev/sdb1
+    fr: passwd n'est pas une action de cryptsetup.
+    en: passwd is not a cryptsetup action.
+  - choice: luks --add /dev/sdb1
+    fr: luks n'est pas une commande.
+    en: luks is not a command.
+  - choice: cryptsetup open --new
+    fr: open --new n'existe pas.
+    en: open --new does not exist.
+- text: Pourquoi sauvegarder l'en-tête LUKS (luksHeaderBackup) ?
+  why:
+  - choice: Pour accélérer l'ouverture
+    fr: La sauvegarde n'accélère rien.
+    en: The backup speeds up nothing.
+  - choice: Pour changer d'algorithme
+    fr: Changer d'algorithme, c'est cryptsetup reencrypt.
+    en: Changing algorithm is cryptsetup reencrypt.
+  - choice: Inutile
+    fr: Elle est au contraire indispensable.
+    en: It is on the contrary essential.
+- text: Sur un RAID 1, comment remplacer sdb1 en panne ?
+  why:
+  - choice: mkfs sur md0
+    fr: mkfs sur md0 effacerait tout le RAID.
+    en: mkfs on md0 would wipe the whole RAID.
+  - choice: Recréer le RAID
+    fr: Recréer le RAID est inutile et risqué.
+    en: Recreating the RAID is useless and risky.
+  - choice: Redémarrer suffit
+    fr: Redémarrer ne remplace pas un disque.
+    en: Rebooting does not replace a disk.
+- text: Pourquoi un RAID ne remplace-t-il pas une sauvegarde ?
+  why:
+  - choice: Il est trop lent
+    fr: La vitesse n'est pas en cause.
+    en: Speed is not the issue.
+  - choice: Il ne protège pas d'une panne de disque
+    fr: Il protège justement d'une panne de disque, mais pas du reste.
+    en: It does protect against a disk failure, but not the rest.
+  - choice: Il est en lecture seule
+    fr: Un RAID est modifiable.
+    en: A RAID is writable.
+- text: Pourquoi « df » montre-t-il de la place utilisée que « du » ne trouve pas ?
+  why:
+  - choice: du est buggé
+    fr: du n'est pas buggé.
+    en: du is not buggy.
+  - choice: Le swap compte dans df
+    fr: Le swap n'est pas compté par df.
+    en: Swap is not counted by df.
+  - choice: Les quotas
+    fr: Les quotas ne changent pas ce que montrent df et du.
+    en: Quotas do not change what df and du show.
+- text: Que fait « dnf module » sur Rocky 9 ?
+  why:
+  - choice: Charge un module noyau
+    fr: Charger un module noyau, c'est modprobe.
+    en: Loading a kernel module is modprobe.
+  - choice: Crée un dépôt
+    fr: Créer un dépôt, c'est createrepo.
+    en: Creating a repository is createrepo.
+  - choice: Installe Python
+    fr: Python s'installe comme un paquet ordinaire.
+    en: Python installs like an ordinary package.
+- text: Que fait « rpm -K paquet.rpm » ?
+  why:
+  - choice: Installe sans clé
+    fr: -K n'installe rien.
+    en: -K installs nothing.
+  - choice: Supprime la clé
+    fr: -K ne supprime aucune clé.
+    en: -K removes no key.
+  - choice: Liste les fichiers
+    fr: Lister les fichiers, c'est rpm -qpl.
+    en: Listing files is rpm -qpl.
+- text: 'Swap sur un fichier XFS : quelle condition ?'
+  why:
+  - choice: Taille multiple de 1 Go
+    fr: Aucune taille n'est imposée.
+    en: No size is required.
+  - choice: Fichier dans /tmp
+    fr: '/tmp n''est pas le bon endroit : il peut être vidé.'
+    en: '/tmp is not the right place: it may be emptied.'
+  - choice: Fichier chiffré
+    fr: Le fichier n'a pas à être chiffré.
+    en: The file need not be encrypted.

@@ -3,3 +3,18 @@
   <a class="mode-box mode-quizz" href="/quiz"><strong>./trainux/quizz</strong></a>
   <a class="mode-box mode-shell" href="/live"><strong>./trainux/shell</strong></a>
 </nav>
+<% if (it.intro && it.intro.length > 0) { %>
+<aside class="maxwell-intro" id="maxwell-intro" aria-label="Maxwell">
+  <img class="maxwell-face" src="/static/maxwell.svg?v=<%= it.v %>" alt="<%= it.t('maxwell.alt') %>" width="72" height="72">
+  <div class="maxwell-intro-bubbles">
+<% for (const text of it.intro) { %>
+    <p class="maxwell-bubble"><%= text %></p>
+<% } %>
+    <form method="post" action="/maxwell/intro" id="maxwell-intro-form">
+      <input type="hidden" name="_csrf" value="<%= it.csrf %>">
+      <button type="submit" class="small"><%= it.t('maxwell.intro.close') %></button>
+    </form>
+  </div>
+</aside>
+<script src="/static/maxwell.js?v=<%= it.v %>" defer></script>
+<% } %>

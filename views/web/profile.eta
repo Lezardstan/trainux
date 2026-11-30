@@ -18,7 +18,7 @@
 <% if (it.avatarError) { %>
 <p role="alert"><%= it.t(it.avatarError) %></p>
 <% } %>
-<div class="tiles tiles-3">
+<div class="tiles tiles-4">
   <form method="post" action="/profile/prefs" class="tile">
     <input type="hidden" name="_csrf" value="<%= it.csrf %>">
     <label for="profile-locale" class="tile-title mono"><%= it.t('profile.locale.file') %></label>
@@ -32,6 +32,15 @@
     <span class="tile-title mono"><%= it.t('profile.shadow') %></span>
     <div class="tile-center"><a class="button small" href="/password"><%= it.t('profile.password') %></a></div>
   </div>
+  <form method="post" action="/maxwell/prefs" class="tile">
+    <input type="hidden" name="_csrf" value="<%= it.csrf %>">
+    <input type="hidden" name="reactions" value="<%= it.session.maxwell ? '0' : '1' %>">
+    <input type="hidden" name="back" value="/profile">
+    <span class="tile-title mono"><%= it.t('maxwell.prefs.file') %></span>
+    <span class="tile-text"><%= it.t(it.session.maxwell ? 'maxwell.prefs.on' : 'maxwell.prefs.off') %></span>
+    <span class="tile-note"><%= it.t('maxwell.prefs.note') %></span>
+    <button type="submit" class="small"><%= it.t(it.session.maxwell ? 'maxwell.prefs.turn_off' : 'maxwell.prefs.turn_on') %></button>
+  </form>
   <div class="tile">
     <span class="tile-title mono"><%= it.t('profile.face') %></span>
     <form method="post" action="/profile/avatar" enctype="multipart/form-data" class="photo-form">

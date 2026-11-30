@@ -9,12 +9,12 @@ import { setupChoices } from './setup-data.js';
 import type { Db } from '../core/db.js';
 import {
   abandonLive,
+  adviceStatus,
   checkLabel,
   currentChecks,
   currentExercise,
   dropExercise,
   finishedExercise,
-  hintsLeft,
   isLiveState,
   MAX_LINE_LENGTH,
   nextExercise,
@@ -33,9 +33,14 @@ import { RateLimiter } from '../core/ratelimit.js';
 import { reloadSessionData, saveSessionData } from '../core/sessions.js';
 import { getSettings } from '../core/settings.js';
 import type { Views } from '../core/views.js';
+import { shellAdviceText } from '../core/maxwell/advice.js';
+import { gameSummary, maxwellOn } from '../core/maxwell/game.js';
+import { memoryOf } from '../core/maxwell/types.js';
+import { wantsReactions, widget } from './maxwell-routes.js';
 
 type Form = Record<string, unknown>;
 const ID = /^[1-9][0-9]{0,8}$/;
+const COUNT = /^[0-9]{1,2}$/;
 
 function text(form: Form, name: string): string {
   const value = form[name];
@@ -92,13 +97,24 @@ export function registerLiveRoutes(app: FastifyInstance, db: Db, views: Views): 
 
   const keyOf = (request: FastifyRequest, state: LiveState): string => terminalKey(request.session?.idHash ?? '', state);
 
-  const checklist = (exercise: StoredExercise, passed: readonly boolean[], request: FastifyRequest) =>
-    exercise.checks.map((check, index) => ({
-      label:
+  /** Libellés des objectifs, tels que le joueur les voit (jamais le détail des conditions). */
+  const labels = (exercise: StoredExercise, request: FastifyRequest): string[] =>
+    exercise.checks.map(
+      (check, index) =>
         checkLabel(check, locale(request)) ??
         (exercise.checks.length === 1 ? views.t(request, 'live.check.single') : views.t(request, 'live.check', { n: index + 1 })),
-      ok: passed[index] === true,
-    }));
+    );
+
+  const checklist = (exercise: StoredExercise, passed: readonly boolean[], request: FastifyRequest) =>
+    labels(exercise, request).map((label, index) => ({ label, ok: passed[index] === true }));
+
+  /** Textes des conseils déjà donnés pour l'exercice en cours. */
+  const adviceTexts = (state: LiveState, exercise: StoredExercise, request: FastifyRequest): string[] => {
+    const names = labels(exercise, request);
+    return memoryOf(state).advice.map((item) =>
+      shellAdviceText(item, exercise, names, locale(request), (key, vars) => views.t(request, key, vars)),
+    );
+  };
 
   // --- Réglages et début de partie ---
 
@@ -178,6 +194,7 @@ export function registerLiveRoutes(app: FastifyInstance, db: Db, views: Views): 
         exerciseTitle: exercise === null ? views.t(request, 'live.removed') : english ? exercise.title.en : exercise.title.fr,
         seconds: Math.round((result?.durationMs ?? 0) / 1000),
         unlocked: achievementNames(db, result?.unlocked ?? [], locale(request)),
+        mx: widget(getSettings(db), 'live', memoryOf(state)),
       });
     }
 
@@ -196,6 +213,9 @@ export function registerLiveRoutes(app: FastifyInstance, db: Db, views: Views): 
     }
     save(request, state);
     const { terminal, fresh } = access;
+    const settings = getSettings(db);
+    const passed = currentChecks(exercise, terminal);
+    const status = adviceStatus(state, exercise, passed);
     return views.send(reply, 'web/live-play', {
       titleKey: 'live.title',
       csrf: csrf(request),
@@ -207,9 +227,10 @@ export function registerLiveRoutes(app: FastifyInstance, db: Db, views: Views): 
       level: english ? state.levelNameEn : state.levelName,
       exerciseTitle: english ? exercise.title.en : exercise.title.fr,
       statement: english ? exercise.statement.en : exercise.statement.fr,
-      hints: exercise.hints.slice(0, state.hintsUsed).map((hint) => (english ? hint.en : hint.fr)),
-      hintsLeft: hintsLeft(state, exercise),
-      checks: checklist(exercise, currentChecks(exercise, terminal), request),
+      advice: adviceTexts(state, exercise, request),
+      adv: { ...status, used: state.hintsUsed, penalty: settings.score_hint_penalty_percent, maxwell: maxwellOn(settings, 'shell') },
+      mx: widget(settings, 'live', memoryOf(state)),
+      checks: checklist(exercise, passed, request),
       // Terminal recréé alors que des commandes avaient déjà été tapées : on le dit.
       reset: fresh && state.commands > 0,
       transcript: terminal.transcript,
@@ -241,7 +262,10 @@ export function registerLiveRoutes(app: FastifyInstance, db: Db, views: Views): 
       return fail('live.stale', 409, true);
     }
     const reset = access.fresh && state.commands > 0;
-    const outcome = runLine(db, settings, state, exercise, access.terminal, text((request.body ?? {}) as Form, 'line'), nowMs);
+    const outcome = runLine(db, settings, state, exercise, access.terminal, text((request.body ?? {}) as Form, 'line'), nowMs, {
+      locale: locale(request),
+      reactions: maxwellOn(settings, 'shell') && wantsReactions(db, request),
+    });
     save(request, state);
     // Exercice réussi : son terminal ne sert plus.
     if (outcome.solved) store.close(keyOf(request, state));
@@ -258,6 +282,8 @@ export function registerLiveRoutes(app: FastifyInstance, db: Db, views: Views): 
       points: outcome.points,
       score: state.score,
       unlocked: achievementNames(db, outcome.unlocked, locale(request)),
+      maxwell: outcome.maxwell === null ? null : { kind: outcome.maxwell.kind, tone: outcome.maxwell.tone, text: outcome.maxwell.text },
+      advice: { left: outcome.advice.left, more: outcome.advice.more, used: state.hintsUsed },
     });
   });
 
@@ -274,8 +300,31 @@ export function registerLiveRoutes(app: FastifyInstance, db: Db, views: Views): 
     });
   };
 
-  action('/live/hint', (state, exercise) => {
-    useHint(state, exercise);
+  // Conseil de Maxwell (adresse inchangée). « n » : nombre de conseils affichés par la page ;
+  // une demande répétée ou périmée ne compte pas. Les objectifs sont lus dans le terminal.
+  app.post('/live/hint', (request, reply) => {
+    if (!guard(request, reply)) return reply;
+    const state = getState(request);
+    if (state === null) return reply.redirect('/live', 303);
+    const nowMs = Date.now();
+    const exercise = currentExercise(db, state, nowMs);
+    const body = (request.body ?? {}) as Form;
+    let advice: string | null = null;
+    let passed: boolean[] = [];
+    if (exercise !== null) {
+      const access = openTerminal(store, keyOf(request, state), exercise, locale(request), terminalLimits(getSettings(db)), nowMs);
+      passed = access === null ? [] : currentChecks(exercise, access.terminal);
+      if (COUNT.test(text(body, 'n')) && useHint(state, exercise, passed, Number(text(body, 'n')))) {
+        advice = adviceTexts(state, exercise, request).at(-1) ?? null;
+        if (advice !== null) memoryOf(state).last = { kind: 'advice', tone: 'pedagogic', text: advice };
+      }
+    }
+    save(request, state);
+    if (wantsJson(request)) {
+      const status = exercise === null ? null : adviceStatus(state, exercise, passed);
+      return reply.send({ ok: advice !== null, advice, used: state.hintsUsed, left: status?.left ?? 0, more: status?.more ?? false });
+    }
+    return reply.redirect('/live/play', 303);
   });
 
   // Recommencer : le terminal revient à l'état de départ. Les commandes déjà tapées restent comptées.
@@ -330,8 +379,13 @@ export function registerLiveRoutes(app: FastifyInstance, db: Db, views: Views): 
       };
     });
     const levelUp = state.levelBefore !== null && state.levelAfter !== null && state.levelAfter > state.levelBefore;
+    const settings = getSettings(db);
+    const summary = gameSummary(db, settings, 'shell', state, locale(request), maxwellOn(settings, 'shell') && wantsReactions(db, request));
+    save(request, state);
     return views.send(reply, 'web/live-result', {
       titleKey: 'result.title',
+      csrf: csrf(request),
+      mx: summary === null ? null : widget(settings, 'live', memoryOf(state), summary),
       rows,
       score: state.score,
       done: state.results.length,

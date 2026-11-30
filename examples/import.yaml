@@ -8,6 +8,8 @@
 #   - Un niveau inconnu est créé s'il est décrit en entier dans "levels".
 #   - Une question déjà présente (même catégorie, niveau, type et énoncé français) est mise à jour.
 #   - Plusieurs documents peuvent se suivre dans un même fichier, séparés par une ligne "---".
+#   - QCM : chaque réponse peut avoir un "why" (facultatif, texte brut) : ce que Maxwell explique
+#     quand le joueur la coche à tort.
 
 category:
   slug: conteneurs
@@ -30,7 +32,7 @@ questions:
       en: Which command lists running containers with Podman?
     choices:
       - { text: "podman ps", correct: true }
-      - { text: "podman images" }
+      - { text: "podman images", why: { fr: "podman images liste les images, pas les conteneurs.", en: "podman images lists images, not containers." } }
       - { text: "podman run" }
       - { text: "podman list" }
     hints:

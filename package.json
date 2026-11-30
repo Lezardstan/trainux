@@ -1,6 +1,6 @@
 {
   "name": "trainux",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "private": true,
   "description": "Site d'entrainement Linux : quizz et terminal simule",
   "type": "module",

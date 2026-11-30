@@ -57,12 +57,16 @@ Utiliser `127.0.0.1` dans le navigateur, pas `localhost`. Depuis un autre poste 
 - [x] Test live F : 37 exercices de plus (`data/exercices/`, 75 au total)
 - [x] Refonte de la navigation (connexion, accueil, pages de jeu, console à menu latéral) ; « Test live » devient « Shell »
 - [x] Version 0.2.0 : niveaux renommés et verrouillés par points, réglages façon terminal, succès en grille, profil en encarts avec photo
+- [x] Version 0.3.0 : Maxwell, l'assistant : conseils à la place des indices, réactions écrites à l'avance (Shell, Quizz, bilan, succès en approche, présentation), champ `why` des QCM, préférences du joueur, page Maxwell de la console (migration 008)
+- [x] Maxwell, contenu : explication `why` de chaque mauvaise réponse des 596 QCM de départ (`data/why/`, 1 781 textes FR/EN)
 
 Format des fichiers de questions : voir `examples/import.yaml`. Format des fichiers de succès : voir `examples/succes.yaml`. Format des fichiers d'exercices : voir `data/exercices.yaml` (chargé une seule fois au premier démarrage de la console).
 
 Textes de l'interface : `locales/fr.json` et `locales/en.json` (mêmes clés dans les deux ; un test le vérifie). Mise en forme : `public/base.css`, `public/site.css`, `public/admin.css`.
 
 Habillage du site : le logo est `public/logo.png` (pour le changer, remplacer ce fichier par un PNG de 512 Kio au plus, puis relancer les services) ; le fond animé est `public/life.js`, ses règles de style sont dans `public/site.css`.
+
+Maxwell (`src/core/maxwell/`) : aucune IA, aucun appel réseau. Les réactions sont des lignes de la table `maxwell_reactions` (règle + paramètres + texte FR/EN), réglables dans la console (page Maxwell) ; format d'import : voir `examples/maxwell.yaml`. Les explications `why` des questions de départ sont dans `data/why/` (un fichier par catégorie) : chaque fichier est appliqué une seule fois au démarrage de trainux-admin, sans écraser un `why` déjà rempli ni toucher une question modifiée. Les textes sont du texte brut, seuls les trous déclarés par la règle (`{cmd}`, `{suggestion}`…) sont remplacés. Le personnage est `public/maxwell.svg` (maquette, à remplacer par le dessin définitif, même nom). Ajouter une règle : créer un fichier dans `src/core/maxwell/rules/` (modèle : `typo.ts`), l'ajouter à `src/core/maxwell/registry.ts`, ajouter au moins un texte (migration ou import), et écrire son test. Une règle ne reçoit que l'événement et l'état public de la partie, jamais la solution ni les conditions.
 
 Ajouter un type de règle de succès : créer un fichier dans `src/core/achievements/rules/` (modèle : `streak.ts`), l'ajouter à la liste de `src/core/achievements/registry.ts`, et écrire son test.
 

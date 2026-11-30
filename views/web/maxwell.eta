@@ -1,0 +1,25 @@
+<% /* Maxwell en bas à droite de la boîte de jeu, avec sa bulle. Texte toujours échappé. */ %>
+<% if (it.mx && it.mx.on) { %>
+<aside class="maxwell" id="maxwell" data-mode="<%= it.mx.mode %>" data-prefix="<%= it.t('maxwell.terminal', { text: '{text}' }) %>">
+  <div class="maxwell-bubble<%= it.mx.bubble && it.mx.bubble.tone === 'humour' ? ' humour' : '' %>" id="maxwell-bubble" role="status"<%~ it.mx.bubble ? '' : ' hidden' %>>
+    <form method="post" action="/maxwell/dismiss" class="maxwell-close" id="maxwell-close">
+      <input type="hidden" name="_csrf" value="<%= it.csrf %>">
+      <input type="hidden" name="mode" value="<%= it.mx.mode %>">
+      <button type="submit" class="maxwell-x" aria-label="<%= it.t('maxwell.close') %>" title="<%= it.t('maxwell.close') %>">×</button>
+    </form>
+    <p class="maxwell-text" id="maxwell-text"><%= it.mx.bubble ? it.mx.bubble.text : '' %></p>
+<% if (!it.mx.muted) { %>
+    <form method="post" action="/maxwell/mute" class="maxwell-mute" id="maxwell-mute">
+      <input type="hidden" name="_csrf" value="<%= it.csrf %>">
+      <input type="hidden" name="mode" value="<%= it.mx.mode %>">
+      <button type="submit" class="link"><%= it.t('maxwell.mute') %></button>
+    </form>
+<% } %>
+  </div>
+<% if (it.mx.muted) { %>
+  <p class="maxwell-quiet note"><%= it.t('maxwell.muted') %></p>
+<% } %>
+  <img class="maxwell-face" src="/static/maxwell.svg?v=<%= it.v %>" alt="<%= it.t('maxwell.alt') %>" width="72" height="72">
+</aside>
+<script src="/static/maxwell.js?v=<%= it.v %>" defer></script>
+<% } %>

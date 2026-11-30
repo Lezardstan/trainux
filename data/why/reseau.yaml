@@ -1,0 +1,937 @@
+# Explications « why » de Maxwell : reseau (254 mauvaises réponses de 85 QCM).
+# Appliquées une seule fois au démarrage de trainux-admin, sans écraser un why déjà rempli.
+# Format : voir src/core/maxwell/seed-why.ts.
+category: reseau
+questions:
+- text: À quoi sert une adresse IP ?
+  why:
+  - choice: À chiffrer les échanges
+    fr: Le chiffrement, c'est le rôle de TLS ou de SSH, pas de l'adresse.
+    en: Encryption is the job of TLS or SSH, not of the address.
+  - choice: À nommer un fichier
+    fr: Un fichier a un nom et un chemin, pas d'adresse IP.
+    en: A file has a name and a path, not an IP address.
+  - choice: À protéger un mot de passe
+    fr: Une adresse IP ne protège rien.
+    en: An IP address protects nothing.
+- text: Quelle commande affiche les adresses IP de la machine sur Rocky Linux ?
+  why:
+  - choice: ipconfig
+    fr: ipconfig est la commande de Windows.
+    en: ipconfig is the Windows command.
+  - choice: netstat -ip
+    fr: netstat -i liste les interfaces, sans détail d'adresses ; ip le remplace.
+    en: netstat -i lists interfaces, without address details; ip replaces it.
+  - choice: show ip
+    fr: show ip est une commande de routeur Cisco, pas de Linux.
+    en: show ip is a Cisco router command, not a Linux one.
+- text: Que désigne l'adresse 127.0.0.1 ?
+  why:
+  - choice: Le routeur
+    fr: Le routeur a une adresse du réseau local, comme 192.168.1.1.
+    en: The router has a local network address, such as 192.168.1.1.
+  - choice: Le serveur DNS
+    fr: Le DNS est un serveur à part, listé dans /etc/resolv.conf.
+    en: DNS is a separate server, listed in /etc/resolv.conf.
+  - choice: Une adresse publique
+    fr: '127.0.0.1 ne sort jamais de la machine : elle n''est pas publique.'
+    en: '127.0.0.1 never leaves the machine: it is not public.'
+- text: À quoi sert le DNS ?
+  why:
+  - choice: À attribuer les adresses IP
+    fr: Attribuer les adresses, c'est le rôle de DHCP.
+    en: Assigning addresses is DHCP's job.
+  - choice: À chiffrer le trafic
+    fr: Chiffrer, c'est TLS.
+    en: Encrypting is TLS.
+  - choice: À stocker les sites web
+    fr: Les sites sont stockés sur des serveurs web, le DNS ne donne que leur adresse.
+    en: Sites are stored on web servers; DNS only gives their address.
+- text: Qu'est-ce que la passerelle par défaut ?
+  why:
+  - choice: Le premier ordinateur du réseau
+    fr: L'ordre des machines ne joue aucun rôle.
+    en: The order of machines plays no role.
+  - choice: Le serveur de fichiers
+    fr: Un serveur de fichiers ne route pas le trafic.
+    en: A file server does not route traffic.
+  - choice: Le câble réseau
+    fr: Le câble transporte les données, il ne décide pas de leur chemin.
+    en: The cable carries data, it does not choose its path.
+- text: Quel est le port par défaut du service SSH ?
+  why:
+  - choice: '21'
+    fr: 21 est le port de FTP.
+    en: 21 is the FTP port.
+  - choice: '80'
+    fr: 80 est le port de HTTP.
+    en: 80 is the HTTP port.
+  - choice: '443'
+    fr: 443 est le port de HTTPS.
+    en: 443 is the HTTPS port.
+- text: Quel est le port par défaut de HTTPS ?
+  why:
+  - choice: '80'
+    fr: 80, c'est HTTP, sans chiffrement.
+    en: 80 is HTTP, without encryption.
+  - choice: '8080'
+    fr: 8080 est un port alternatif souvent utilisé pour des essais.
+    en: 8080 is an alternative port often used for testing.
+  - choice: '22'
+    fr: 22 est le port de SSH.
+    en: 22 is the SSH port.
+- text: Que fait la commande hostname ?
+  why:
+  - choice: Elle affiche l'adresse du routeur
+    fr: L'adresse du routeur se lit avec ip route.
+    en: The router's address is read with ip route.
+  - choice: Elle liste les machines du réseau
+    fr: Lister les machines du réseau demande un outil comme nmap.
+    en: Listing the network's machines needs a tool such as nmap.
+  - choice: Elle affiche le nom de l'utilisateur
+    fr: Le nom de l'utilisateur, c'est whoami.
+    en: The user's name is whoami.
+- text: Laquelle de ces adresses est une adresse privée (réseau local) ?
+  why:
+  - choice: 8.8.8.8
+    fr: 8.8.8.8 est un serveur DNS public de Google.
+    en: 8.8.8.8 is a public Google DNS server.
+  - choice: 1.1.1.1
+    fr: 1.1.1.1 est un serveur DNS public de Cloudflare.
+    en: 1.1.1.1 is a public Cloudflare DNS server.
+  - choice: 93.184.216.34
+    fr: 'Cette adresse n''est dans aucune plage privée : elle est publique.'
+    en: 'This address is in no private range: it is public.'
+- text: Quel masque correspond à la notation /24 ?
+  why:
+  - choice: 255.255.0.0
+    fr: 255.255.0.0 correspond à /16.
+    en: 255.255.0.0 is /16.
+  - choice: 255.0.0.0
+    fr: 255.0.0.0 correspond à /8.
+    en: 255.0.0.0 is /8.
+  - choice: 255.255.255.255
+    fr: 255.255.255.255 correspond à /32, une seule adresse.
+    en: 255.255.255.255 is /32, a single address.
+- text: Quel fichier associe localement des noms à des adresses IP, sans passer par le DNS ?
+  why:
+  - choice: /etc/hostname
+    fr: /etc/hostname contient seulement le nom de cette machine.
+    en: /etc/hostname only holds this machine's name.
+  - choice: /etc/dns
+    fr: /etc/dns n'existe pas.
+    en: /etc/dns does not exist.
+  - choice: /etc/networks.conf
+    fr: /etc/networks.conf n'existe pas.
+    en: /etc/networks.conf does not exist.
+- text: Combien de bits compte une adresse IPv4 ?
+  why:
+  - choice: '64'
+    fr: 64 bits, c'est la moitié d'une adresse IPv6.
+    en: 64 bits is half an IPv6 address.
+  - choice: '128'
+    fr: 128 bits, c'est une adresse IPv6.
+    en: 128 bits is an IPv6 address.
+  - choice: '16'
+    fr: 16 bits, c'est la taille d'un numéro de port.
+    en: 16 bits is the size of a port number.
+- text: Laquelle de ces adresses est une adresse IPv6 ?
+  why:
+  - choice: 192.168.0.1
+    fr: 'Quatre nombres séparés par des points : c''est de l''IPv4.'
+    en: 'Four numbers separated by dots: that is IPv4.'
+  - choice: 255.255.255.0
+    fr: C'est un masque de réseau IPv4.
+    en: It is an IPv4 netmask.
+  - choice: 10.0.0.256
+    fr: '256 dépasse 255 : ce n''est pas une adresse valide.'
+    en: '256 exceeds 255: it is not a valid address.'
+- text: À quoi sert la commande curl ?
+  why:
+  - choice: À couper une connexion
+    fr: Couper une connexion se fait côté serveur ou avec ss -K.
+    en: Cutting a connection is done on the server or with ss -K.
+  - choice: À changer d'adresse IP
+    fr: L'adresse IP se règle avec nmcli ou ip.
+    en: The IP address is set with nmcli or ip.
+  - choice: À lister les ports ouverts
+    fr: Les ports ouverts se voient avec ss.
+    en: Open ports show with ss.
+- text: Sous Linux, comment arrêter un ping lancé sans option ?
+  why:
+  - choice: Il s'arrête seul après 4 envois
+    fr: 'Ce comportement est celui de Windows : sous Linux, ping continue.'
+    en: 'That is the Windows behaviour: on Linux, ping keeps going.'
+  - choice: En fermant le pare-feu
+    fr: Le pare-feu ne sert pas à arrêter une commande.
+    en: The firewall is not a way to stop a command.
+  - choice: Avec la touche Entrée
+    fr: Entrée ajoute seulement une ligne vide.
+    en: Enter only adds a blank line.
+- text: Que désignent des noms comme « eth0 » ou « enp1s0 » ?
+  why:
+  - choice: Des disques
+    fr: Les disques s'appellent sda, vda ou nvme0n1.
+    en: Disks are called sda, vda or nvme0n1.
+  - choice: Des comptes
+    fr: Les comptes ont des noms choisis, pas ce format.
+    en: Accounts have chosen names, not this format.
+  - choice: Des services
+    fr: Les services se terminent par .service.
+    en: Services end in .service.
+- text: Qu'est-ce qu'une adresse MAC ?
+  why:
+  - choice: L'adresse d'un ordinateur Apple
+    fr: MAC vient de « Media Access Control », rien à voir avec Apple.
+    en: MAC comes from "Media Access Control", nothing to do with Apple.
+  - choice: Une adresse IP fixe
+    fr: L'adresse MAC est matérielle, l'adresse IP logique.
+    en: The MAC address is physical, the IP address logical.
+  - choice: Un mot de passe Wi-Fi
+    fr: Le mot de passe Wi-Fi est une clé, pas une adresse.
+    en: The Wi-Fi password is a key, not an address.
+- text: Que montre « ip route » ?
+  why:
+  - choice: Le chemin vers un site web
+    fr: Le chemin vers un site se suit avec tracepath.
+    en: The path to a site is followed with tracepath.
+  - choice: Les ports ouverts
+    fr: Les ports ouverts se voient avec ss.
+    en: Open ports show with ss.
+  - choice: Les adresses MAC voisines
+    fr: Les voisins MAC se voient avec ip neigh.
+    en: MAC neighbours show with ip neigh.
+- text: Que montre « ss -tln » ?
+  why:
+  - choice: Les connexions SSH
+    fr: ss liste toutes les connexions, pas seulement SSH.
+    en: ss lists every connection, not only SSH.
+  - choice: Les sites visités
+    fr: ss ne garde aucun historique de navigation.
+    en: ss keeps no browsing history.
+  - choice: La vitesse des interfaces
+    fr: La vitesse des interfaces se voit avec ethtool.
+    en: Interface speed shows with ethtool.
+- text: Quel fichier indique les serveurs DNS utilisés par la machine ?
+  why:
+  - choice: /etc/hosts
+    fr: /etc/hosts associe des noms à des adresses, il ne désigne pas de serveur DNS.
+    en: /etc/hosts maps names to addresses, it does not name a DNS server.
+  - choice: /etc/dns.conf
+    fr: /etc/dns.conf n'existe pas.
+    en: /etc/dns.conf does not exist.
+  - choice: /etc/hostname
+    fr: /etc/hostname contient le nom de la machine.
+    en: /etc/hostname holds the machine's name.
+- text: Quel outil en ligne de commande gère le réseau sur Rocky Linux ?
+  why:
+  - choice: netconf
+    fr: netconf est un protocole de configuration d'équipements, pas l'outil de Rocky.
+    en: netconf is a device configuration protocol, not Rocky's tool.
+  - choice: ifup-all
+    fr: ifup-all n'existe pas.
+    en: ifup-all does not exist.
+  - choice: netplan
+    fr: netplan est propre à Ubuntu.
+    en: netplan is specific to Ubuntu.
+- text: Quelle est la principale différence entre TCP et UDP ?
+  why:
+  - choice: UDP est chiffré, TCP non
+    fr: 'Ni TCP ni UDP ne chiffrent : c''est le rôle de TLS.'
+    en: 'Neither TCP nor UDP encrypt: that is TLS''s job.'
+  - choice: TCP est réservé au web
+    fr: 'TCP sert à bien d''autres choses : SSH, courriel, bases de données…'
+    en: 'TCP serves many other things: SSH, mail, databases…'
+  - choice: Aucune différence
+    fr: 'Ils diffèrent bien : connexion et garantie de livraison.'
+    en: 'They do differ: connection and delivery guarantee.'
+- text: Quel port utilise le DNS ?
+  why:
+  - choice: '25'
+    fr: 25 est le port de SMTP (courriel).
+    en: 25 is the SMTP (mail) port.
+  - choice: '67'
+    fr: 67 est le port de DHCP.
+    en: 67 is the DHCP port.
+  - choice: '123'
+    fr: 123 est le port de NTP (heure).
+    en: 123 is the NTP (time) port.
+- text: À quoi sert DHCP ?
+  why:
+  - choice: À traduire les noms en adresses
+    fr: Traduire les noms, c'est le DNS.
+    en: Translating names is DNS.
+  - choice: À chiffrer le Wi-Fi
+    fr: Le chiffrement du Wi-Fi, c'est WPA.
+    en: Wi-Fi encryption is WPA.
+  - choice: À filtrer les connexions
+    fr: Filtrer, c'est le pare-feu.
+    en: Filtering is the firewall.
+- text: Que montre « firewall-cmd --list-all » ?
+  why:
+  - choice: Tous les paquets bloqués
+    fr: Les paquets bloqués se voient dans les journaux, pas avec --list-all.
+    en: Blocked packets show in the logs, not with --list-all.
+  - choice: Les connexions en cours
+    fr: Les connexions en cours se voient avec ss.
+    en: Current connections show with ss.
+  - choice: Les zones DNS
+    fr: Les zones de firewalld n'ont rien à voir avec le DNS.
+    en: firewalld zones have nothing to do with DNS.
+- text: Vous lancez « firewall-cmd --permanent --add-service=http ». Que faut-il ensuite ?
+  why:
+  - choice: Redémarrer la machine
+    fr: Un rechargement du pare-feu suffit, sans redémarrer.
+    en: Reloading the firewall is enough, no reboot needed.
+  - choice: Rien, c'est déjà actif
+    fr: --permanent enregistre la règle sans l'activer.
+    en: --permanent saves the rule without activating it.
+  - choice: systemctl restart httpd
+    fr: Le pare-feu ne dépend pas du serveur web.
+    en: The firewall does not depend on the web server.
+- text: Combien d'adresses utilisables pour des machines dans un réseau /24 ?
+  why:
+  - choice: '256'
+    fr: Il faut retirer l'adresse du réseau et celle de diffusion.
+    en: You must remove the network and broadcast addresses.
+  - choice: '255'
+    fr: Il y a deux adresses réservées, pas une.
+    en: There are two reserved addresses, not one.
+  - choice: '24'
+    fr: 24 est le nombre de bits du réseau, pas un nombre d'adresses.
+    en: 24 is the number of network bits, not a number of addresses.
+- text: Que montre tracepath (ou traceroute) ?
+  why:
+  - choice: Le contenu d'une page
+    fr: Le contenu d'une page s'obtient avec curl.
+    en: A page's content is obtained with curl.
+  - choice: La vitesse de téléchargement
+    fr: La vitesse se mesure avec des outils comme iperf3.
+    en: Speed is measured with tools such as iperf3.
+  - choice: Les ports ouverts
+    fr: Les ports ouverts se voient avec ss ou nmap.
+    en: Open ports show with ss or nmap.
+- text: Que fait ssh-keygen ?
+  why:
+  - choice: Il génère un mot de passe
+    fr: ssh-keygen crée des clés, pas des mots de passe.
+    en: ssh-keygen creates keys, not passwords.
+  - choice: Il ouvre une connexion
+    fr: La connexion, c'est ssh.
+    en: Connecting is ssh.
+  - choice: Il installe le serveur SSH
+    fr: Le serveur s'installe avec dnf install openssh-server.
+    en: The server is installed with dnf install openssh-server.
+- text: Que fait « ssh-copy-id alice@serveur » ?
+  why:
+  - choice: Il copie votre clé privée sur le serveur
+    fr: La clé privée ne quitte jamais ton poste.
+    en: The private key never leaves your machine.
+  - choice: Il copie votre dossier personnel
+    fr: Copier des dossiers, c'est scp ou rsync.
+    en: Copying directories is scp or rsync.
+  - choice: Il crée le compte alice
+    fr: Le compte doit déjà exister sur le serveur.
+    en: The account must already exist on the server.
+- text: Laquelle de vos clés SSH ne doit jamais quitter votre poste ?
+  why:
+  - choice: La clé publique
+    fr: 'La clé publique se distribue librement : c''est son rôle.'
+    en: 'The public key is shared freely: that is its purpose.'
+  - choice: Les deux
+    fr: La clé publique peut et doit être copiée sur les serveurs.
+    en: The public key can and must be copied to servers.
+  - choice: Aucune
+    fr: La clé privée doit rester secrète.
+    en: The private key must stay secret.
+- text: Dans la sortie de ss, que signifie « 0.0.0.0:22 » ?
+  why:
+  - choice: Le port 22 est fermé
+    fr: Un port fermé n'apparaît pas dans la liste des ports en écoute.
+    en: A closed port does not appear in the listening list.
+  - choice: Aucune adresse n'est configurée
+    fr: 0.0.0.0 ici veut dire « toutes les adresses », pas « aucune ».
+    en: 0.0.0.0 here means "every address", not "none".
+  - choice: Le service n'accepte que localhost
+    fr: Seulement localhost s'écrirait 127.0.0.1:22.
+    en: Localhost only would be written 127.0.0.1:22.
+- text: Comment changer durablement le nom de la machine ?
+  why:
+  - choice: hostname srv01
+    fr: hostname seul ne tient que jusqu'au redémarrage.
+    en: hostname alone only lasts until reboot.
+  - choice: echo srv01
+    fr: echo affiche le texte, sans rien changer.
+    en: echo prints the text, without changing anything.
+  - choice: nmcli rename srv01
+    fr: nmcli n'a pas de commande rename pour le nom de la machine.
+    en: nmcli has no rename command for the machine name.
+- text: Quelles commandes téléchargent un fichier dans le dossier courant ? (2 réponses)
+  why:
+  - choice: curl https://exemple.fr/f.iso
+    fr: Sans -O, curl affiche le contenu à l'écran.
+    en: Without -O, curl prints the content on screen.
+  - choice: ping https://exemple.fr/f.iso
+    fr: ping teste la joignabilité, il ne télécharge rien.
+    en: ping tests reachability, it downloads nothing.
+- text: Combien d'adresses contient un réseau /26 ?
+  why:
+  - choice: '26'
+    fr: 26 est le nombre de bits du réseau, pas le nombre d'adresses.
+    en: 26 is the number of network bits, not the number of addresses.
+  - choice: 128 (126 utilisables)
+    fr: 128 adresses, c'est un /25.
+    en: 128 addresses is a /25.
+  - choice: 32 (30 utilisables)
+    fr: 32 adresses, c'est un /27.
+    en: 32 addresses is a /27.
+- text: Quelle est l'adresse du réseau de 192.168.1.130/25 ?
+  why:
+  - choice: 192.168.1.0
+    fr: 192.168.1.0 est le réseau de la première moitié (0 à 127).
+    en: 192.168.1.0 is the network of the first half (0 to 127).
+  - choice: 192.168.1.130
+    fr: .130 est l'adresse de la machine, pas du réseau.
+    en: .130 is the machine's address, not the network's.
+  - choice: 192.168.1.255
+    fr: .255 est l'adresse de diffusion.
+    en: .255 is the broadcast address.
+- text: À quoi sert le NAT sur une box ou un routeur ?
+  why:
+  - choice: À chiffrer le trafic
+    fr: Le NAT ne chiffre rien.
+    en: NAT encrypts nothing.
+  - choice: À attribuer les noms DNS
+    fr: Les noms DNS se gèrent sur des serveurs DNS.
+    en: DNS names are managed on DNS servers.
+  - choice: À accélérer le Wi-Fi
+    fr: Le NAT n'accélère pas le Wi-Fi.
+    en: NAT does not speed up Wi-Fi.
+- text: Dans firewalld, qu'est-ce qu'une zone ?
+  why:
+  - choice: Une plage d'adresses DNS
+    fr: Les zones de firewalld ne sont pas des zones DNS.
+    en: firewalld zones are not DNS zones.
+  - choice: Un VLAN
+    fr: Un VLAN sépare des réseaux, une zone regroupe des règles.
+    en: A VLAN separates networks, a zone groups rules.
+  - choice: Un fichier journal
+    fr: Une zone n'est pas un journal.
+    en: A zone is not a log.
+- text: Dans « ss -tlnp », que fait l'option p (avec sudo) ?
+  why:
+  - choice: Elle affiche les paquets
+    fr: Les paquets se capturent avec tcpdump.
+    en: Packets are captured with tcpdump.
+  - choice: Elle affiche les ports en pourcentage
+    fr: ss n'affiche pas de pourcentages.
+    en: ss shows no percentages.
+  - choice: Elle n'affiche que les ports privés
+    fr: p ne filtre pas, il ajoute une colonne.
+    en: p does not filter, it adds a column.
+- text: 'Avec « hosts: files dns » dans /etc/nsswitch.conf, que se passe-t-il ?'
+  why:
+  - choice: Le DNS est consulté avant /etc/hosts
+    fr: '« files » vient en premier : /etc/hosts passe avant.'
+    en: '"files" comes first: /etc/hosts goes before.'
+  - choice: Seul le DNS est utilisé
+    fr: Les deux sources sont utilisées.
+    en: Both sources are used.
+  - choice: Les noms sont désactivés
+    fr: La résolution reste active.
+    en: Resolution stays active.
+- text: Que fait « dig +short exemple.fr » ?
+  why:
+  - choice: Il fait une requête plus rapide
+    fr: +short change l'affichage, pas la vitesse.
+    en: +short changes the display, not the speed.
+  - choice: Il raccourcit le nom
+    fr: Le nom demandé ne change pas.
+    en: The requested name does not change.
+  - choice: Il ignore le cache
+    fr: Le cache n'est pas concerné.
+    en: The cache is not involved.
+- text: Quel type d'enregistrement DNS désigne le serveur de messagerie d'un domaine ?
+  why:
+  - choice: A
+    fr: A donne une adresse IPv4.
+    en: A gives an IPv4 address.
+  - choice: CNAME
+    fr: CNAME est un alias.
+    en: CNAME is an alias.
+  - choice: TXT
+    fr: TXT contient du texte libre (SPF, vérifications).
+    en: TXT holds free text (SPF, verifications).
+- text: À quoi sert un enregistrement PTR ?
+  why:
+  - choice: À désigner un alias
+    fr: Un alias, c'est CNAME.
+    en: An alias is CNAME.
+  - choice: À donner la priorité d'un serveur
+    fr: La priorité figure dans MX ou SRV.
+    en: Priority appears in MX or SRV.
+  - choice: À rediriger un site web
+    fr: La redirection web se fait côté serveur HTTP.
+    en: Web redirection is done on the HTTP server.
+- text: Que fait « ssh -L 8080:localhost:80 serveur » ?
+  why:
+  - choice: Il ouvre le port 8080 sur le serveur
+    fr: -L ouvre le port sur ta machine ; -R ouvrirait un port sur le serveur.
+    en: -L opens the port on your machine; -R would open one on the server.
+  - choice: Il limite SSH au port 8080
+    fr: SSH garde son port habituel.
+    en: SSH keeps its usual port.
+  - choice: Il redirige le trafic web du serveur vers vous
+    fr: Le trafic va de toi vers le serveur, pas l'inverse.
+    en: Traffic goes from you to the server, not the other way.
+- text: À quoi sert ~/.ssh/known_hosts ?
+  why:
+  - choice: À lister les comptes autorisés
+    fr: Les comptes autorisés sont dans authorized_keys.
+    en: Authorised accounts are in authorized_keys.
+  - choice: À stocker vos clés privées
+    fr: Les clés privées sont dans id_ed25519, par exemple.
+    en: Private keys are in id_ed25519, for example.
+  - choice: À enregistrer les mots de passe
+    fr: SSH n'enregistre jamais de mot de passe.
+    en: SSH never stores a password.
+- text: Que signale l'avertissement SSH « REMOTE HOST IDENTIFICATION HAS CHANGED » ?
+  why:
+  - choice: Le mot de passe a expiré
+    fr: Un mot de passe expiré donne un autre message.
+    en: An expired password gives another message.
+  - choice: Le nom du serveur a changé
+    fr: 'Le nom est le même : c''est la clé qui a changé.'
+    en: 'The name is the same: the key has changed.'
+  - choice: Le pare-feu a bloqué la connexion
+    fr: Un blocage du pare-feu donne un délai dépassé ou un refus.
+    en: A firewall block gives a timeout or a refusal.
+- text: Avec nmcli, quel réglage donne une adresse fixe à une connexion ?
+  why:
+  - choice: ipv4.method auto
+    fr: auto, c'est DHCP.
+    en: auto is DHCP.
+  - choice: ipv4.static yes
+    fr: ipv4.static n'existe pas.
+    en: ipv4.static does not exist.
+  - choice: ipv4.dhcp off
+    fr: ipv4.dhcp n'existe pas.
+    en: ipv4.dhcp does not exist.
+- text: Que fait « ip link set eth0 down » ?
+  why:
+  - choice: Il baisse sa vitesse
+    fr: La vitesse se règle avec ethtool.
+    en: Speed is set with ethtool.
+  - choice: Il supprime sa configuration
+    fr: La configuration reste en place.
+    en: The configuration stays in place.
+  - choice: Il la met en dernier dans les routes
+    fr: down ne touche pas à l'ordre des routes.
+    en: down does not touch route order.
+- text: Que représente la MTU d'une interface (souvent 1500) ?
+  why:
+  - choice: Le débit maximal en Mbit/s
+    fr: Le débit se mesure en bit/s, la MTU en octets.
+    en: Throughput is in bit/s, the MTU in bytes.
+  - choice: Le nombre de connexions
+    fr: La MTU ne compte pas les connexions.
+    en: The MTU does not count connections.
+  - choice: Le délai maximal
+    fr: La MTU n'est pas un délai.
+    en: The MTU is not a delay.
+- text: À quoi sert ARP, et quelle commande affiche sa table ?
+  why:
+  - choice: Traduire les noms ; ip dns
+    fr: Traduire les noms, c'est le DNS ; ip dns n'existe pas.
+    en: Translating names is DNS; ip dns does not exist.
+  - choice: Router les paquets ; ip route
+    fr: Router, c'est le rôle d'IP et de ip route, pas d'ARP.
+    en: Routing is the job of IP and ip route, not ARP.
+  - choice: Chiffrer le réseau ; ip crypt
+    fr: ARP ne chiffre rien ; ip crypt n'existe pas.
+    en: ARP encrypts nothing; ip crypt does not exist.
+- text: Que montre « chronyc sources » ?
+  why:
+  - choice: Les sources de paquets
+    fr: Les paquets logiciels viennent de dnf.
+    en: Software packages come from dnf.
+  - choice: L'origine des connexions
+    fr: L'origine des connexions se voit avec ss.
+    en: Connection origins show with ss.
+  - choice: Les journaux de chronyd
+    fr: Les journaux se lisent avec journalctl -u chronyd.
+    en: Logs are read with journalctl -u chronyd.
+- text: Comment n'autoriser le port 5432 qu'à la machine 192.168.1.30 avec firewalld ?
+  why:
+  - choice: --add-port=5432/tcp
+    fr: --add-port ouvre le port à tout le monde.
+    en: --add-port opens the port to everyone.
+  - choice: En changeant le port de PostgreSQL
+    fr: Changer de port ne restreint pas l'accès.
+    en: Changing the port does not restrict access.
+  - choice: Avec /etc/hosts.allow
+    fr: hosts.allow (TCP wrappers) n'est plus pris en charge sur Rocky.
+    en: hosts.allow (TCP wrappers) is no longer supported on Rocky.
+- text: Une règle ajoutée avec --permanent ne fonctionne pas. Cause probable ?
+  why:
+  - choice: Le service firewalld doit être réinstallé
+    fr: Réinstaller est inutile.
+    en: Reinstalling is unnecessary.
+  - choice: --permanent ne marche qu'après un redémarrage de la machine
+    fr: Un rechargement suffit, pas besoin de redémarrer.
+    en: A reload is enough, no reboot needed.
+  - choice: Les règles sont limitées à 10
+    fr: Il n'y a pas de limite de 10 règles.
+    en: There is no limit of 10 rules.
+- text: Que fait « tcpdump -i eth0 port 53 » ?
+  why:
+  - choice: Il bloque le port 53
+    fr: tcpdump observe, il ne bloque rien.
+    en: tcpdump watches, it blocks nothing.
+  - choice: Il vide le cache DNS
+    fr: Il ne touche pas au cache DNS.
+    en: It does not touch the DNS cache.
+  - choice: Il ouvre le port 53
+    fr: Il n'ouvre aucun port.
+    en: It opens no port.
+- text: Que fait « curl -I https://exemple.fr » ?
+  why:
+  - choice: Il affiche l'adresse IP du site
+    fr: L'adresse IP s'obtient avec dig ou host.
+    en: The IP address is obtained with dig or host.
+  - choice: Il ignore les erreurs
+    fr: Ignorer les erreurs n'est pas le rôle de -I.
+    en: Ignoring errors is not -I's job.
+  - choice: Il installe le certificat
+    fr: curl n'installe aucun certificat.
+    en: curl installs no certificate.
+- text: Que fait l'option -k de curl ?
+  why:
+  - choice: Elle garde la connexion ouverte
+    fr: Garder la connexion ouverte, c'est --keepalive.
+    en: Keeping the connection open is --keepalive.
+  - choice: Elle affiche la clé privée
+    fr: curl n'affiche jamais de clé privée.
+    en: curl never shows a private key.
+  - choice: Elle chiffre la requête
+    fr: HTTPS chiffre déjà ; -k affaiblit seulement la vérification.
+    en: HTTPS already encrypts; -k only weakens verification.
+- text: À quoi sert « openssl s_client -connect exemple.fr:443 » ?
+  why:
+  - choice: À créer un certificat
+    fr: Créer un certificat, c'est openssl req ou x509.
+    en: Creating a certificate is openssl req or x509.
+  - choice: À chiffrer un fichier
+    fr: Chiffrer un fichier, c'est openssl enc.
+    en: Encrypting a file is openssl enc.
+  - choice: À ouvrir un tunnel SSH
+    fr: Un tunnel SSH se fait avec ssh.
+    en: An SSH tunnel is made with ssh.
+- text: Comment se connecter à « interne » en passant par la machine « bastion » ?
+  why:
+  - choice: ssh bastion interne
+    fr: Le deuxième mot serait lancé comme commande sur bastion.
+    en: The second word would be run as a command on bastion.
+  - choice: ssh -B bastion interne
+    fr: -B n'est pas l'option de rebond.
+    en: -B is not the jump option.
+  - choice: ssh interne@bastion
+    fr: Ici, interne serait pris pour un nom de compte.
+    en: Here, interne would be taken as an account name.
+- text: Derrière un reverse proxy, d'où une application tire-t-elle l'adresse réelle du visiteur ?
+  why:
+  - choice: De l'adresse source de la connexion
+    fr: L'adresse source est celle du proxy.
+    en: The source address is the proxy's.
+  - choice: De l'en-tête Host
+    fr: Host contient le nom du site demandé.
+    en: Host holds the requested site's name.
+  - choice: Du cookie de session
+    fr: Le cookie identifie la session, pas l'adresse.
+    en: The cookie identifies the session, not the address.
+- text: Qu'est-ce que l'agrégation de liens (bonding ou teaming) ?
+  why:
+  - choice: Un tunnel chiffré
+    fr: Un tunnel chiffré, c'est un VPN.
+    en: An encrypted tunnel is a VPN.
+  - choice: Un réseau virtuel
+    fr: Un réseau virtuel, c'est un VLAN.
+    en: A virtual network is a VLAN.
+  - choice: Un pare-feu matériel
+    fr: L'agrégation n'est pas un pare-feu.
+    en: Bonding is not a firewall.
+- text: À quoi sert un VLAN ?
+  why:
+  - choice: À accélérer le réseau
+    fr: Un VLAN n'accélère pas le réseau.
+    en: A VLAN does not speed up the network.
+  - choice: À chiffrer le Wi-Fi
+    fr: Le chiffrement du Wi-Fi, c'est WPA.
+    en: Wi-Fi encryption is WPA.
+  - choice: À remplacer le DNS
+    fr: Un VLAN ne traduit pas de noms.
+    en: A VLAN translates no names.
+- text: Que contient /etc/services ?
+  why:
+  - choice: La liste des services systemd
+    fr: Les services systemd se listent avec systemctl list-units.
+    en: systemd services are listed with systemctl list-units.
+  - choice: Les services autorisés dans le pare-feu
+    fr: Les services du pare-feu sont dans firewalld.
+    en: Firewall services are in firewalld.
+  - choice: Les services démarrés
+    fr: Les services démarrés se voient avec systemctl.
+    en: Started services show with systemctl.
+- text: Que signifie l'état TIME-WAIT d'une connexion TCP ?
+  why:
+  - choice: Connexion en attente d'authentification
+    fr: L'authentification vient après l'ouverture de la connexion.
+    en: Authentication comes after the connection opens.
+  - choice: Connexion trop lente
+    fr: TIME-WAIT ne mesure pas la vitesse.
+    en: TIME-WAIT does not measure speed.
+  - choice: Connexion bloquée par le pare-feu
+    fr: Le pare-feu ne crée pas cet état.
+    en: The firewall does not create this state.
+- text: « ping 1.1.1.1 » fonctionne mais « ping exemple.fr » répond « Name or service not known ». Que vérifier ?
+  why:
+  - choice: La passerelle par défaut
+    fr: La passerelle marche, puisque 1.1.1.1 répond.
+    en: The gateway works, since 1.1.1.1 answers.
+  - choice: Le câble réseau
+    fr: Le câble marche, puisque 1.1.1.1 répond.
+    en: The cable works, since 1.1.1.1 answers.
+  - choice: Le pare-feu local
+    fr: Le pare-feu laisse passer, puisque 1.1.1.1 répond.
+    en: The firewall lets traffic through, since 1.1.1.1 answers.
+- text: Que fait « nc -zv serveur 22 » ?
+  why:
+  - choice: Il ouvre une session SSH
+    fr: -z teste sans ouvrir de session.
+    en: -z tests without opening a session.
+  - choice: Il ferme le port 22
+    fr: nc ne ferme pas le port.
+    en: nc does not close the port.
+  - choice: Il chiffre le port 22
+    fr: nc ne chiffre rien.
+    en: nc encrypts nothing.
+- text: Quel préfixe IPv6 désigne une adresse de lien local ?
+  why:
+  - choice: 2001::/16
+    fr: 2001::/16 fait partie des adresses globales.
+    en: 2001::/16 belongs to global addresses.
+  - choice: ::1/128
+    fr: ::1 est le bouclage (localhost).
+    en: ::1 is the loopback (localhost).
+  - choice: ff00::/8
+    fr: ff00::/8, c'est la multidiffusion.
+    en: ff00::/8 is multicast.
+- text: Que fait « hostname -I » ?
+  why:
+  - choice: Il affiche le nom complet
+    fr: Le nom complet, c'est hostname -f.
+    en: The full name is hostname -f.
+  - choice: Il change le nom
+    fr: -I n'écrit rien.
+    en: -I writes nothing.
+  - choice: Il affiche l'adresse publique
+    fr: L'adresse publique derrière un NAT n'est pas visible ainsi.
+    en: The public address behind NAT is not visible this way.
+- text: Une session SSH se coupe après quelques minutes d'inactivité. Quel réglage client aide ?
+  why:
+  - choice: PermitRootLogin
+    fr: PermitRootLogin est un réglage du serveur sur root.
+    en: PermitRootLogin is a server setting about root.
+  - choice: MaxSessions
+    fr: MaxSessions limite les sessions par connexion.
+    en: MaxSessions limits sessions per connection.
+  - choice: PubkeyAuthentication
+    fr: PubkeyAuthentication active les clés, sans effet sur l'inactivité.
+    en: PubkeyAuthentication enables keys, with no effect on idleness.
+- text: Ordre des paquets d'ouverture d'une connexion TCP ?
+  why:
+  - choice: ACK, SYN, FIN
+    fr: ACK ne vient jamais en premier, et FIN sert à fermer.
+    en: ACK never comes first, and FIN is for closing.
+  - choice: SYN, ACK, FIN
+    fr: FIN ferme la connexion, il ne sert pas à l'ouvrir.
+    en: FIN closes the connection, it does not open it.
+  - choice: HELLO, OK, START
+    fr: Ces messages n'existent pas dans TCP.
+    en: These messages do not exist in TCP.
+- text: Une connexion reçoit RST aussitôt. Signification la plus probable ?
+  why:
+  - choice: Le pare-feu ignore les paquets
+    fr: Un pare-feu qui ignore les paquets ne répond rien.
+    en: A firewall that drops packets answers nothing.
+  - choice: Le serveur est éteint
+    fr: Une machine éteinte ne répond pas du tout.
+    en: A machine that is off does not answer at all.
+  - choice: DNS en panne
+    fr: Le DNS intervient avant la connexion.
+    en: DNS comes before the connection.
+- text: Une connexion attend puis expire sans réponse. Cause probable ?
+  why:
+  - choice: Le port est fermé
+    fr: Un port fermé répond tout de suite par RST.
+    en: A closed port answers right away with RST.
+  - choice: Le service a planté
+    fr: 'Un service planté laisse souvent le port fermé : refus immédiat.'
+    en: 'A crashed service usually leaves the port closed: immediate refusal.'
+  - choice: Mot de passe faux
+    fr: Un mauvais mot de passe vient après une connexion réussie.
+    en: A wrong password comes after a successful connection.
+- text: Effet de net.ipv4.ip_forward=1 ?
+  why:
+  - choice: Elle transfère ses courriels
+    fr: ip_forward ne concerne pas le courriel.
+    en: ip_forward is not about mail.
+  - choice: Elle accélère le réseau
+    fr: Il n'accélère rien.
+    en: It speeds up nothing.
+  - choice: Elle désactive IPv6
+    fr: Il ne touche pas à IPv6.
+    en: It does not touch IPv6.
+- text: Que fait le filtre rp_filter du noyau ?
+  why:
+  - choice: Filtre les ports
+    fr: Filtrer les ports, c'est le pare-feu.
+    en: Filtering ports is the firewall's job.
+  - choice: Bloque les pings
+    fr: Bloquer le ping, c'est icmp_echo_ignore_all ou le pare-feu.
+    en: Blocking ping is icmp_echo_ignore_all or the firewall.
+  - choice: Chiffre le routage
+    fr: rp_filter ne chiffre rien.
+    en: rp_filter encrypts nothing.
+- text: Sur Rocky Linux, quel moteur utilise firewalld ?
+  why:
+  - choice: iptables-legacy
+    fr: iptables-legacy est l'ancien moteur.
+    en: iptables-legacy is the old engine.
+  - choice: ipfw
+    fr: ipfw est le pare-feu de FreeBSD.
+    en: ipfw is FreeBSD's firewall.
+  - choice: pf
+    fr: pf est le pare-feu d'OpenBSD.
+    en: pf is OpenBSD's firewall.
+- text: À quoi sert conntrack dans le pare-feu ?
+  why:
+  - choice: Compter les utilisateurs
+    fr: conntrack suit des connexions, pas des utilisateurs.
+    en: conntrack tracks connections, not users.
+  - choice: Mesurer le débit
+    fr: Il ne mesure pas le débit.
+    en: It does not measure throughput.
+  - choice: Détecter les virus
+    fr: Il ne détecte pas de virus.
+    en: It detects no virus.
+- text: Que teste « ping -M do -s 1472 hôte » ?
+  why:
+  - choice: 1472 envois
+    fr: -s fixe une taille, pas un nombre d'envois.
+    en: -s sets a size, not a number of sends.
+  - choice: Le débit en Mo
+    fr: ping ne mesure pas le débit.
+    en: ping does not measure throughput.
+  - choice: Le délai DNS
+    fr: Le DNS n'est pas en jeu.
+    en: DNS is not involved.
+- text: À quoi sert le TTL d'un paquet IP ?
+  why:
+  - choice: Fixer sa durée en cache DNS
+    fr: La durée en cache DNS est le TTL d'un enregistrement, autre chose.
+    en: DNS cache time is a record's TTL, something else.
+  - choice: Chiffrer le paquet
+    fr: Le TTL ne chiffre rien.
+    en: The TTL encrypts nothing.
+  - choice: Donner sa priorité
+    fr: La priorité se règle dans le champ DSCP.
+    en: Priority is set in the DSCP field.
+- text: À quoi sert SNI dans TLS ?
+  why:
+  - choice: Chiffrer le DNS
+    fr: Chiffrer le DNS, c'est DoT ou DoH.
+    en: Encrypting DNS is DoT or DoH.
+  - choice: Signer les paquets
+    fr: SNI ne signe rien.
+    en: SNI signs nothing.
+  - choice: Compresser les données
+    fr: SNI ne compresse rien.
+    en: SNI compresses nothing.
+- text: À quoi sert ALPN dans TLS ?
+  why:
+  - choice: Choisir l'adresse IP
+    fr: L'adresse IP est choisie avant TLS.
+    en: The IP address is chosen before TLS.
+  - choice: Vérifier le certificat
+    fr: Vérifier le certificat est une autre étape.
+    en: Verifying the certificate is another step.
+  - choice: Limiter le débit
+    fr: ALPN ne limite pas le débit.
+    en: ALPN does not limit throughput.
+- text: Que règle le TTL d'un enregistrement DNS ?
+  why:
+  - choice: Son nombre de serveurs
+    fr: Le nombre de serveurs dépend des enregistrements NS.
+    en: The number of servers depends on NS records.
+  - choice: Sa priorité
+    fr: La priorité figure dans MX ou SRV.
+    en: Priority appears in MX or SRV.
+  - choice: Sa date d'expiration
+    fr: Un enregistrement n'a pas de date d'expiration propre.
+    en: A record has no expiry date of its own.
+- text: Que garantit DNSSEC ?
+  why:
+  - choice: La confidentialité des requêtes
+    fr: 'DNSSEC ne chiffre pas : les réponses restent lisibles.'
+    en: 'DNSSEC does not encrypt: answers stay readable.'
+  - choice: La rapidité
+    fr: DNSSEC ajoute des vérifications, il ne rend pas plus rapide.
+    en: DNSSEC adds checks, it does not make things faster.
+  - choice: L'anonymat
+    fr: DNSSEC n'apporte aucun anonymat.
+    en: DNSSEC brings no anonymity.
+- text: Risque du transfert d'agent SSH (ssh -A) ?
+  why:
+  - choice: Votre clé privée est copiée
+    fr: 'La clé n''est pas copiée : c''est l''agent qui est prêté.'
+    en: 'The key is not copied: the agent is lent.'
+  - choice: Le mot de passe circule en clair
+    fr: Aucun mot de passe ne circule.
+    en: No password travels.
+  - choice: Aucun
+    fr: Le risque est réel sur un serveur compromis.
+    en: The risk is real on a compromised server.
+- text: Où se règle la plage des ports sources éphémères ?
+  why:
+  - choice: /etc/services
+    fr: /etc/services associe des noms à des ports, il ne règle rien.
+    en: /etc/services maps names to ports, it sets nothing.
+  - choice: firewalld
+    fr: firewalld filtre, il ne choisit pas les ports sources.
+    en: firewalld filters, it does not choose source ports.
+  - choice: net.ipv4.tcp_ports
+    fr: net.ipv4.tcp_ports n'existe pas.
+    en: net.ipv4.tcp_ports does not exist.
+- text: Qu'est-ce que l'empoisonnement ARP ?
+  why:
+  - choice: Saturation du DNS
+    fr: Saturer le DNS, c'est un déni de service.
+    en: Flooding DNS is a denial of service.
+  - choice: Vol de mot de passe Wi-Fi
+    fr: Le vol de mot de passe Wi-Fi est une autre attaque.
+    en: Stealing the Wi-Fi password is another attack.
+  - choice: Attaque par force brute SSH
+    fr: La force brute SSH vise les mots de passe, pas ARP.
+    en: SSH brute force targets passwords, not ARP.
+- text: Que veut dire « Temporary failure in name resolution » ?
+  why:
+  - choice: Le nom n'existe pas
+    fr: Un nom inexistant donne « Name or service not known ».
+    en: A non-existent name gives "Name or service not known".
+  - choice: Le port est fermé
+    fr: Un port fermé donne « Connection refused ».
+    en: A closed port gives "Connection refused".
+  - choice: Le certificat a expiré
+    fr: Un certificat expiré donne une erreur TLS.
+    en: An expired certificate gives a TLS error.

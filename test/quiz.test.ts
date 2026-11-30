@@ -509,16 +509,26 @@ test('site : indices demandés, affichés un par un et limités', async () => {
   const { client, csrf } = await asGuest(app);
   await client.post('/quiz', setup(csrf));
   let page = (await client.get('/quiz/play')).body;
-  assert.match(page, /<form method="post" action="\/quiz\/hint" class="hint-corner">/);
-  assert.match(page, /<button type="submit" class="hint" title="3 indice\(s\) restant\(s\), chaque indice réduit les points">Indice<\/button>/);
+  assert.match(page, /<form method="post" action="\/quiz\/hint" class="hint-corner" id="hint-form">/);
+  assert.match(page, /<button type="submit" class="hint" id="hint-button" title="3 conseil\(s\) restant\(s\)\. Chaque conseil retire 25 % des points de la question\."[^>]*>Demander à Maxwell \(3\)<\/button>/);
   // Menu « Options » : arrêter la partie.
   assert.match(page, /<details class="badge game-menu">[\s\S]*action="\/quiz\/abandon"[\s\S]*Arrêter la partie[\s\S]*<\/details>/);
-  await Promise.all(Array.from({ length: 8 }, () => client.post('/quiz/hint', { _csrf: csrf })));
+  const q = questionId(page);
+  // Sans le nombre de conseils déjà vus, ou pour une autre question : rien n'est donné.
+  await client.post('/quiz/hint', { _csrf: csrf });
+  await client.post('/quiz/hint', { _csrf: csrf, n: '0', q: '999999' });
+  assert.ok(!(await client.get('/quiz/play')).body.includes('indice A'));
+  // Huit demandes identiques envoyées en même temps : un seul conseil, compté une fois.
+  await Promise.all(Array.from({ length: 8 }, () => client.post('/quiz/hint', { _csrf: csrf, n: '0', q })));
+  page = (await client.get('/quiz/play')).body;
+  assert.ok(page.includes('indice A') && !page.includes('indice B'));
+  assert.match(page, /Demander à Maxwell \(2\)/);
+  for (const n of ['1', '2', '3']) await client.post('/quiz/hint', { _csrf: csrf, n, q });
   page = (await client.get('/quiz/play')).body;
   assert.ok(page.includes('indice A') && page.includes('indice C') && !page.includes('indice D'));
-  assert.ok(!page.includes('action="/quiz/hint"'), 'plus d’indice disponible : bouton retiré');
-  await client.post('/quiz/answer', { _csrf: csrf, q: questionId(page), answer: 'r1' });
-  assert.match((await client.get('/quiz/play')).body, /Points gagnés : <strong>3<\/strong> \(indices utilisés : 3\)/);
+  assert.ok(!page.includes('action="/quiz/hint"'), 'plus de conseil disponible : bouton retiré');
+  await client.post('/quiz/answer', { _csrf: csrf, q, answer: 'r1' });
+  assert.match((await client.get('/quiz/play')).body, /Points gagnés : <strong>3<\/strong> \(conseils utilisés : 3\)/);
   await app.close();
 });
 
@@ -626,8 +636,9 @@ test('site : le texte des questions est échappé', async () => {
   const app = buildWebApp(config, db);
   const { client, csrf } = await asGuest(app);
   await client.post('/quiz', setup(csrf, { count: '1' }));
-  await client.post('/quiz/hint', { _csrf: csrf });
+  await client.post('/quiz/hint', { _csrf: csrf, n: '0', q: questionId((await client.get('/quiz/play')).body) });
   const page = (await client.get('/quiz/play')).body;
+  assert.match(page, /<li>&lt;script&gt;alert\(1\)&lt;\/script&gt; cat &lt; a &gt; b<\/li>/, 'conseil (indice écrit) échappé');
   await client.post('/quiz/answer', { _csrf: csrf, q: questionId(page) });
   const feedback = (await client.get('/quiz/play')).body;
   await client.post('/quiz/next', { _csrf: csrf });

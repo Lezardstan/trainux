@@ -13,6 +13,7 @@ import { isLocale } from '../core/i18n.js';
 import { rankOf } from '../core/profile.js';
 import { createViews, LANG_COOKIE } from '../core/views.js';
 import { registerLiveRoutes } from './live-routes.js';
+import { introFor, registerMaxwellRoutes, wantsReactions } from './maxwell-routes.js';
 import { registerProfileRoutes } from './profile-routes.js';
 import { registerQuizRoutes } from './quiz-routes.js';
 
@@ -38,6 +39,7 @@ export function buildWebApp(config: Config, db: Db, overrides: AppOverrides = {}
       const stats = levelOf.get(request.user.id) as { level: number } | undefined;
       return { level: stats?.level ?? 1, rank: rankOf(db, request.user.id), avatar: avatarVersion(db, request.user.id) };
     },
+    maxwell: (request) => (request.user !== null || request.session?.kind === 'guest' ? wantsReactions(db, request) : null),
   });
 
   const ping = db.prepare('SELECT 1 AS ok');
@@ -51,7 +53,14 @@ export function buildWebApp(config: Config, db: Db, overrides: AppOverrides = {}
   // Racine : la page de connexion pour un visiteur ; le choix du mode pour un compte ou un invité.
   app.get('/', (request, reply) => {
     if (request.user === null && request.session?.kind !== 'guest') return reply.redirect('/login', 303);
-    return views.send(reply, 'web/home', { titleKey: 'nav.home', quote: { text: 'quote.home.text', author: 'quote.home.author' }, plainMain: true });
+    return views.send(reply, 'web/home', {
+      titleKey: 'nav.home',
+      quote: { text: 'quote.home.text', author: 'quote.home.author' },
+      plainMain: true,
+      csrf: request.session?.data.csrf ?? '',
+      // Première visite : présentation de Maxwell, jusqu'à ce qu'elle soit refermée.
+      intro: introFor(db, request, views.locale(request)),
+    });
   });
 
   // Sélecteur de langue pour les visiteurs et les invités : un simple cookie de préférence.
@@ -78,6 +87,7 @@ export function buildWebApp(config: Config, db: Db, overrides: AppOverrides = {}
   registerQuizRoutes(app, db, views);
   registerLiveRoutes(app, db, views);
   registerProfileRoutes(app, db, views);
+  registerMaxwellRoutes(app, db);
   registerStatic(app);
 
   // Couleurs des niveaux (réglables dans la console) : petite feuille de style générée.

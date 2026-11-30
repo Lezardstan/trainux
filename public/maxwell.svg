@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 96" width="96" height="96" role="img" aria-label="Maxwell">
+  <!-- Maxwell, le petit daemon de Trainux : maquette, à remplacer par le dessin définitif. -->
+  <path d="M70 74c10 2 16-2 18-9l-4 1 3-6-7 3" fill="none" stroke="#5a0000" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M28 30 20 8l17 15z" fill="#5a0000"/>
+  <path d="M68 30 76 8 59 23z" fill="#5a0000"/>
+  <rect x="16" y="22" width="64" height="58" rx="26" fill="#8c0000"/>
+  <rect x="25" y="33" width="46" height="30" rx="9" fill="#1b1b1b"/>
+  <path d="M32 43l6 4-6 4" fill="none" stroke="#7fd37f" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+  <rect x="42" y="49" width="9" height="3" rx="1.5" fill="#7fd37f"/>
+  <circle cx="61" cy="45" r="4" fill="#7fd37f"/>
+  <path d="M38 71q10 6 20 0" fill="none" stroke="#ffd7d7" stroke-width="3" stroke-linecap="round"/>
+  <rect x="27" y="78" width="12" height="8" rx="4" fill="#5a0000"/>
+  <rect x="57" y="78" width="12" height="8" rx="4" fill="#5a0000"/>
+</svg>

@@ -8,6 +8,7 @@
 
 import { parseAllDocuments, stringify } from 'yaml';
 import { now, type Db } from './db.js';
+import { HTML_PATTERN } from './maxwell/engine.js';
 
 export const SLUG_PATTERN = '^[a-z0-9][a-z0-9+_-]{0,39}$';
 const SLUG = new RegExp(SLUG_PATTERN);
@@ -33,6 +34,8 @@ export interface Bilingual {
 export interface ChoiceInput {
   text: Bilingual;
   correct: boolean;
+  /** Explication propre à cette réponse quand elle est cochée à tort (Maxwell), facultative. */
+  why?: Bilingual | null;
 }
 
 export interface QuestionInput {
@@ -234,11 +237,22 @@ export function validateQuestion(raw: unknown, path: string, errors: Errors): Qu
           errors.push(`${choicePath} : { text, correct } attendu`);
           return;
         }
-        checkKeys(choice, ['text', 'correct'], choicePath, errors);
+        checkKeys(choice, ['text', 'correct', 'why'], choicePath, errors);
         const choiceText = readBilingual(choice['text'], `${choicePath}.text`, LIMITS.text, errors);
         const correct = choice['correct'] === undefined ? false : choice['correct'];
+        let why: Bilingual | null = null;
+        if (choice['why'] !== undefined && choice['why'] !== '') {
+          const whyErrors = errors.length;
+          why = readBilingual(choice['why'], `${choicePath}.why`, LIMITS.text, errors);
+          // Texte affiché par Maxwell : texte brut seulement.
+          if (why !== null && (HTML_PATTERN.test(why.fr) || HTML_PATTERN.test(why.en))) {
+            errors.push(`${choicePath}.why : HTML refusé (texte brut seulement)`);
+            why = null;
+          }
+          if (errors.length > whyErrors) why = null;
+        }
         if (typeof correct !== 'boolean') errors.push(`${choicePath}.correct : true ou false attendu`);
-        else if (choiceText !== null) choices.push({ text: choiceText, correct });
+        else if (choiceText !== null) choices.push(why === null ? { text: choiceText, correct } : { text: choiceText, correct, why });
       });
       if (choices.length === list.length) {
         const good = choices.filter((choice) => choice.correct).length;
@@ -349,10 +363,10 @@ function writeQuestionParts(db: Db, questionId: number, question: QuestionInput)
   db.prepare('DELETE FROM free_answers WHERE question_id = ?').run(questionId);
   db.prepare('DELETE FROM hints WHERE question_id = ?').run(questionId);
   const addChoice = db.prepare(
-    'INSERT INTO choices (question_id, position, text_fr, text_en, is_correct) VALUES (?, ?, ?, ?, ?)',
+    'INSERT INTO choices (question_id, position, text_fr, text_en, is_correct, why_fr, why_en) VALUES (?, ?, ?, ?, ?, ?, ?)',
   );
   question.choices.forEach((choice, index) =>
-    addChoice.run(questionId, index + 1, choice.text.fr, choice.text.en, choice.correct ? 1 : 0),
+    addChoice.run(questionId, index + 1, choice.text.fr, choice.text.en, choice.correct ? 1 : 0, choice.why?.fr ?? '', choice.why?.en ?? ''),
   );
   if (question.answer !== null) {
     db.prepare('INSERT INTO free_answers (question_id, answer) VALUES (?, ?)').run(questionId, question.answer);
@@ -565,8 +579,8 @@ interface QuestionRow {
 
 function loadQuestion(db: Db, row: QuestionRow): QuestionInput {
   const choices = db
-    .prepare('SELECT text_fr, text_en, is_correct FROM choices WHERE question_id = ? ORDER BY position')
-    .all(row.id) as Array<{ text_fr: string; text_en: string; is_correct: number }>;
+    .prepare('SELECT text_fr, text_en, is_correct, why_fr, why_en FROM choices WHERE question_id = ? ORDER BY position')
+    .all(row.id) as Array<{ text_fr: string; text_en: string; is_correct: number; why_fr: string; why_en: string }>;
   const answer = db.prepare('SELECT answer FROM free_answers WHERE question_id = ?').get(row.id) as
     | { answer: string }
     | undefined;
@@ -578,7 +592,11 @@ function loadQuestion(db: Db, row: QuestionRow): QuestionInput {
     type: row.type,
     text: { fr: row.text_fr, en: row.text_en },
     explanation: { fr: row.explanation_fr, en: row.explanation_en },
-    choices: choices.map((c) => ({ text: { fr: c.text_fr, en: c.text_en }, correct: c.is_correct === 1 })),
+    choices: choices.map((c) => ({
+      text: { fr: c.text_fr, en: c.text_en },
+      correct: c.is_correct === 1,
+      ...(c.why_fr === '' ? {} : { why: { fr: c.why_fr, en: c.why_en === '' ? c.why_fr : c.why_en } }),
+    })),
     answer: answer?.answer ?? null,
     hints: hints.map((h) => ({ fr: h.text_fr, en: h.text_en })),
     enabled: row.enabled === 1,
@@ -599,9 +617,11 @@ function compact(text: Bilingual): Bilingual | string {
 function toExport(question: QuestionInput): Record<string, unknown> {
   const out: Record<string, unknown> = { level: question.level, type: question.type, text: compact(question.text) };
   if (question.type === 'qcm') {
-    out['choices'] = question.choices.map((c) =>
-      c.correct ? { text: compact(c.text), correct: true } : { text: compact(c.text) },
-    );
+    out['choices'] = question.choices.map((c) => ({
+      text: compact(c.text),
+      ...(c.correct ? { correct: true } : {}),
+      ...(c.why ? { why: compact(c.why) } : {}),
+    }));
   } else {
     out['answer'] = question.answer;
   }

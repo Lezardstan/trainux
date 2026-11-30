@@ -101,7 +101,7 @@ test('visiteur : sélecteur de langue par cookie', async () => {
 
   const english = await app.inject({ method: 'GET', url: '/login', headers: { cookie: 'trainux-lang=en' } });
   assert.match(english.body, /<html lang="en">/);
-  assert.match(english.body, /<h1>Trainux 0\.2\.0 \(tty1\)<\/h1>/);
+  assert.match(english.body, /<h1>Trainux 0\.3\.0 \(tty1\)<\/h1>/);
   assert.match(english.body, /# progress is not saved/);
   assert.match(english.body, /<a class="button small" href="\/lang\/fr">LANG=fr<\/a> <a class="button small current" href="\/lang\/en">LANG=en<\/a>/);
   assert.ok(!english.body.includes('progression'));
@@ -206,7 +206,7 @@ test('compte : langue du profil, prioritaire sur le cookie', async () => {
   assert.match(english, /<h1 class="mono">\/home\/alice<\/h1>/);
   assert.match(english, /<span class="tile-label">Games<\/span><strong class="tile-value">0<\/strong>/);
   assert.match(english, /Next level at 100 points/);
-  for (const [url, expected] of [['/achievements', /0 of 31 unlocked/], ['/leaderboard', /Your rank: unranked \(no points yet\)/], ['/password', /Rule: at least 12 characters\./], ['/quiz', /Up to 3 hint\(s\)/]] as const) {
+  for (const [url, expected] of [['/achievements', /0 of 31 unlocked/], ['/leaderboard', /Your rank: unranked \(no points yet\)/], ['/password', /Rule: at least 12 characters\./], ['/quiz', /Up to 3 tip\(s\)/]] as const) {
     assert.match((await client.get(url)).body, expected, url);
   }
   const weak = await client.post('/password', { _csrf: csrf, current: USER_PASSWORD, next: 'short', confirm: 'short' });
@@ -486,7 +486,8 @@ test('menus : boutons des modes seulement pendant un mode, menu latéral sur la 
   // Menu latéral par rubriques ; import et export rangés avec le Quizz et le Shell.
   const sidebar = /<nav class="sidebar"[^>]*>([\s\S]*?)<\/nav>/.exec(home)?.[1] as string;
   assert.deepEqual([...sidebar.matchAll(/<h2>([^<]+)<\/h2>/g)].map((m) => m[1]), ['Quizz', 'Shell', 'Commun', 'Serveur']);
-  assert.equal((sidebar.match(/<a /g) ?? []).length, 13);
+  assert.equal((sidebar.match(/<a /g) ?? []).length, 14);
+  assert.match(sidebar, /<li><a href="\/achievements">Succès<\/a><\/li>\s*<li><a href="\/maxwell">Maxwell<\/a><\/li>/);
   assert.match(sidebar, /<h2>Quizz<\/h2>\s*<ul>\s*<li><a href="\/content">Questions<\/a><\/li>\s*<li><a href="\/content\/import">Import et export<\/a><\/li>/);
   assert.match(sidebar, /<h2>Shell<\/h2>\s*<ul>\s*<li><a href="\/exercises">Exercices<\/a><\/li>\s*<li><a href="\/exercises\/import">Import et export<\/a><\/li>/);
   assert.match(sidebar, /<a href="\/" class="current" aria-current="page">Accueil<\/a>/);
@@ -511,7 +512,7 @@ test('bandeau : liens selon la situation, déconnexion toujours disponible', asy
   const login = (await visitor.get('/login')).body;
   assert.ok(!login.includes('class="menu-box"') && !login.includes('action="/logout"') && !login.includes('href="/profile"'));
   assert.equal((login.match(/<main /g) ?? []).length, 1);
-  assert.match(login, /<main class="card narrow">\s*<div class="tty">\s*<div class="box-head">\s*<h1>Trainux 0\.2\.0 \(tty1\)<\/h1>/);
+  assert.match(login, /<main class="card narrow">\s*<div class="tty">\s*<div class="box-head">\s*<h1>Trainux 0\.3\.0 \(tty1\)<\/h1>/);
   assert.ok(login.indexOf('action="/login"') < login.indexOf('action="/guest"'), 'connexion invité sous la connexion');
 
   const guest = new Client(app);
