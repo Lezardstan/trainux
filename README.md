@@ -52,9 +52,7 @@ npm run build          # compilation TypeScript vers dist/
 
 export TRAINUX_ENV=development
 export TRAINUX_DB_PATH="$PWD/dev.db"
-export TRAINUX_PUBLIC_ORIGIN=http://127.0.0.1:3000
-export TRAINUX_ADMIN_ORIGINS=http://127.0.0.1:3001
-export TRAINUX_ADMIN_ALLOWED_CIDRS=127.0.0.1/32
+export TRAINUX_BIND_HOST=127.0.0.1    # facultatif : n'écouter que sur cette machine
 export TRAINUX_ADMIN_USER=root1
 export TRAINUX_ADMIN_PASSWORD='Un-Mot-De-Passe-Provisoire-1!'
 
@@ -66,8 +64,7 @@ Au premier démarrage, la console applique les migrations, crée le compte admin
 les variables (mot de passe à changer à la première connexion) et charge les questions, les
 exercices et les explications de départ.
 
-Utiliser `127.0.0.1` dans le navigateur, pas `localhost`. Depuis un autre poste :
-`ssh -L 3000:127.0.0.1:3000 -L 3001:127.0.0.1:3001 utilisateur@serveur`.
+Depuis un autre poste : `ssh -L 3000:127.0.0.1:3000 -L 3001:127.0.0.1:3001 utilisateur@serveur`.
 
 ## Compiler
 
@@ -106,9 +103,16 @@ Si un module doit être compilé : `sudo dnf install gcc-c++ make python3`, puis
 ## Installer en production
 
 ```
-sudo dnf install ./rpm/trainux-*.rpm
-sudo trainux-setup init <ip-de-la-machine> <ip-du-reverse-proxy>
+sudo dnf install ./rpm/trainux-*.rpm      # crée aussi le certificat de la console
+sudo trainux-setup init                   # pare-feu et filtrage : réseaux locaux détectés
 ```
+
+**Seul le premier compte admin doit être renseigné** (dans `/etc/trainux/trainux.env`). Aucun
+nom de domaine ni aucune adresse IP n'est à déclarer : les services écoutent sur toutes les
+adresses, la console n'accepte que les réseaux privés, le site se sait en https grâce à
+l'en-tête `X-Forwarded-Proto` du reverse proxy et accepte les formulaires venant de l'adresse
+par laquelle la page a été ouverte. Les réglages réseau ne servent qu'à resserrer, par exemple
+`trainux-setup init --proxy <ip-du-reverse-proxy>`.
 
 La suite (premier compte admin, démarrage, reverse proxy, vérifications, mises à jour,
 sauvegardes) est décrite pas à pas dans [`packaging/INSTALL.md`](packaging/INSTALL.md). Toute la

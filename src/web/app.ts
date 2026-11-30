@@ -5,7 +5,7 @@ import { registerAuthRoutes } from '../core/auth-routes.js';
 import type { Config } from '../core/config.js';
 import type { Db } from '../core/db.js';
 import { createBaseApp } from '../core/http.js';
-import { registerSecurity, type RateSetting } from '../core/security.js';
+import { isOwnOrigin, isSecure, registerSecurity, type RateSetting } from '../core/security.js';
 import { avatarVersion } from '../core/avatars.js';
 import { levelsCss } from '../core/levels.js';
 import { registerStatic } from '../core/static.js';
@@ -24,7 +24,7 @@ export interface AppOverrides {
 }
 
 export function buildWebApp(config: Config, db: Db, overrides: AppOverrides = {}): FastifyInstance {
-  const app = createBaseApp({ config, bodyLimit: 64 * 1024, logger: overrides.logger, secure: config.webSecure });
+  const app = createBaseApp({ config, bodyLimit: 64 * 1024, logger: overrides.logger, secure: (request) => isSecure(config, 'web', request) });
   const security = registerSecurity(app, {
     config,
     db,
@@ -68,13 +68,14 @@ export function buildWebApp(config: Config, db: Db, overrides: AppOverrides = {}
   app.get<{ Params: { code: string } }>('/lang/:code', (request, reply) => {
     if (!isLocale(request.params.code)) return reply.code(404).send({ error: 'Page introuvable' });
     const attributes = [`${LANG_COOKIE}=${request.params.code}`, 'Path=/', 'HttpOnly', 'SameSite=Lax', 'Max-Age=31536000'];
-    if (config.env === 'production' && config.webSecure) attributes.push('Secure');
+    if (isSecure(config, 'web', request)) attributes.push('Secure');
     // Retour à la page d'où l'on vient, seulement si elle appartient au site.
     let target = '/';
     try {
       const referer = new URL(request.headers.referer ?? '');
       // Un chemin commençant par « // » serait lu par le navigateur comme une autre adresse.
-      if (referer.origin === config.publicOrigin && !referer.pathname.startsWith('//')) {
+      const own = config.publicOrigin === null ? null : new Set([config.publicOrigin]);
+      if (isOwnOrigin(referer.origin, own, request) && !referer.pathname.startsWith('//')) {
         target = referer.pathname;
       }
     } catch {

@@ -35,7 +35,7 @@ export function buildAdminApp(config: Config, db: Db, overrides: AppOverrides = 
       throw new Error(`certificat de la console illisible (${(err as NodeJS.ErrnoException).code ?? 'erreur'}) : vérifier TRAINUX_ADMIN_TLS_CERT et TRAINUX_ADMIN_TLS_KEY`);
     }
   }
-  const app = createBaseApp({ config, bodyLimit: 64 * 1024, logger: overrides.logger, secure: config.adminSecure, https });
+  const app = createBaseApp({ config, bodyLimit: 64 * 1024, logger: overrides.logger, secure: () => config.env === 'production' && config.adminSecure, https });
 
   // Deuxième barrière après firewalld : toute adresse hors du réseau local autorisé est
   // refusée avant le moindre traitement.

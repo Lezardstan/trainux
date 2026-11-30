@@ -13,14 +13,15 @@ import { loadConfig } from '../src/core/config.js';
 import { buildWebApp } from '../src/web/app.js';
 import { addUser, ADMIN_PASSWORD, extractCsrf, freshDb } from './helpers.js';
 
-const VM = '192.168.1.50';
-const PROXY = '192.168.1.250';
-const base = { TRAINUX_DB_PATH: '/var/lib/trainux/trainux.db', TRAINUX_BIND_HOST: '0.0.0.0', TRAINUX_TRUSTED_PROXIES: PROXY };
+const VM = '10.0.0.5';
+const PROXY = '10.0.0.2';
+const SITE = 'trainux.example.org';
+const base = { TRAINUX_DB_PATH: '/var/lib/trainux/trainux.db', TRAINUX_TRUSTED_PROXIES: PROXY, TRAINUX_ADMIN_ALLOWED_CIDRS: '10.0.0.0/24' };
 
 test('console en https par adresse IP : cookie __Host- et Secure, HSTS', async () => {
   const config = { ...loadConfig({ ...base, TRAINUX_ADMIN_ORIGINS: `https://${VM}:3001` }), adminTls: null };
   const app = buildAdminApp(config, freshDb(), { logger: false });
-  const res = await app.inject({ method: 'GET', url: '/login', remoteAddress: '192.168.1.42' });
+  const res = await app.inject({ method: 'GET', url: '/login', remoteAddress: '10.0.0.42' });
   assert.equal(res.statusCode, 200);
   assert.match(String(res.headers['set-cookie']), /^__Host-trainux-admin=[^;]+; Path=\/; HttpOnly; SameSite=Strict; Max-Age=\d+; Secure$/);
   assert.match(String(res.headers['strict-transport-security']), /max-age=31536000/);
@@ -32,7 +33,7 @@ test('console en http par adresse IP : cookie sans Secure (sinon le navigateur l
   await addUser(db, 'root1', 'admin');
   const config = loadConfig({ ...base, TRAINUX_ADMIN_ORIGINS: `http://${VM}:3001` });
   const app = buildAdminApp(config, db, { logger: false });
-  const page = await app.inject({ method: 'GET', url: '/login', remoteAddress: '192.168.1.42' });
+  const page = await app.inject({ method: 'GET', url: '/login', remoteAddress: '10.0.0.42' });
   const cookie = String(page.headers['set-cookie']);
   assert.match(cookie, /^trainux-admin=[^;]+; Path=\/; HttpOnly; SameSite=Strict; Max-Age=\d+$/);
   assert.equal(page.headers['strict-transport-security'], undefined);
@@ -41,11 +42,11 @@ test('console en http par adresse IP : cookie sans Secure (sinon le navigateur l
     app.inject({
       method: 'POST',
       url: '/login',
-      remoteAddress: '192.168.1.42',
+      remoteAddress: '10.0.0.42',
       headers: { 'content-type': 'application/x-www-form-urlencoded', cookie: cookie.split(';')[0] as string, origin },
       payload: new URLSearchParams({ _csrf: extractCsrf(page.body), username: 'root1', password: ADMIN_PASSWORD }).toString(),
     });
-  assert.equal((await login('http://192.168.1.99:3001')).statusCode, 403);
+  assert.equal((await login('http://10.0.0.99:3001')).statusCode, 403);
   assert.equal((await login(`http://${VM}:3001`)).statusCode, 303);
   await app.close();
 });
@@ -55,14 +56,14 @@ test('X-Forwarded-For : cru seulement quand il vient du reverse proxy déclaré'
   const app = buildAdminApp(config, freshDb(), { logger: false });
   const status = async (remoteAddress: string, forwarded?: string) =>
     (await app.inject({ method: 'GET', url: '/login', remoteAddress, headers: forwarded === undefined ? {} : { 'x-forwarded-for': forwarded } })).statusCode;
-  assert.equal(await status('192.168.1.42'), 200); // poste du réseau local, en direct
-  assert.equal(await status('192.168.1.42', '8.8.8.8'), 200); // en-tête ignoré : l'adresse réelle compte
+  assert.equal(await status('10.0.0.42'), 200); // poste du réseau local, en direct
+  assert.equal(await status('10.0.0.42', '8.8.8.8'), 200); // en-tête ignoré : l'adresse réelle compte
   assert.equal(await status('8.8.8.8'), 403);
-  assert.equal(await status('8.8.8.8', '192.168.1.42'), 403); // usurpation ignorée
-  assert.equal(await status('127.0.0.1', '192.168.1.42'), 403); // un proxy local n'est plus cru s'il n'est pas déclaré
-  assert.equal(await status(PROXY, '192.168.1.42'), 200); // relayé par le reverse proxy pour un poste local
+  assert.equal(await status('8.8.8.8', '10.0.0.42'), 403); // usurpation ignorée
+  assert.equal(await status('127.0.0.1', '10.0.0.42'), 403); // un proxy local n'est plus cru s'il n'est pas déclaré
+  assert.equal(await status(PROXY, '10.0.0.42'), 200); // relayé par le reverse proxy pour un poste local
   assert.equal(await status(PROXY, '8.8.8.8'), 403); // relayé pour un client d'Internet
-  assert.equal(await status(PROXY, '192.168.1.42, 8.8.8.8'), 403); // seule la dernière adresse, vue par le proxy, compte
+  assert.equal(await status(PROXY, '10.0.0.42, 8.8.8.8'), 403); // seule la dernière adresse, vue par le proxy, compte
   await app.close();
 
   // Site public : la limitation de débit suit le vrai client, pas le reverse proxy.
@@ -75,23 +76,79 @@ test('X-Forwarded-For : cru seulement quand il vient du reverse proxy déclaré'
   await web.close();
 });
 
-test('site derrière le reverse proxy : cookie Secure et HSTS, formulaires acceptés pour le nom de domaine seulement', async () => {
-  const web = buildWebApp(loadConfig(base), freshDb(), { logger: false });
-  const page = await web.inject({ method: 'GET', url: '/login', remoteAddress: PROXY, headers: { 'x-forwarded-for': '203.0.113.7' } });
+/** Page de connexion puis envoi d'un formulaire, comme le ferait un navigateur derrière le proxy. */
+async function viaProxy(web: ReturnType<typeof buildWebApp>, headers: Record<string, string>) {
+  const page = await web.inject({ method: 'GET', url: '/login', remoteAddress: PROXY, headers: { 'x-forwarded-for': '203.0.113.7', ...headers } });
   const cookie = String(page.headers['set-cookie']);
-  assert.match(cookie, /^__Host-trainux=.*; Secure$/);
-  assert.match(String(page.headers['strict-transport-security']), /max-age=/);
-  const guest = (origin: string) =>
+  const post = (origin: string) =>
     web.inject({
       method: 'POST',
       url: '/guest',
       remoteAddress: PROXY,
-      headers: { 'content-type': 'application/x-www-form-urlencoded', cookie: cookie.split(';')[0] as string, origin },
+      headers: { ...headers, 'content-type': 'application/x-www-form-urlencoded', cookie: cookie.split(';')[0] as string, origin },
       payload: new URLSearchParams({ _csrf: extractCsrf(page.body) }).toString(),
     });
-  assert.equal((await guest(`http://${VM}:3000`)).statusCode, 403); // accès direct par l'adresse IP : refusé
-  assert.equal((await guest('https://trainux.glld.zip')).statusCode, 303);
+  return { page, cookie, post };
+}
+
+test('site derrière le reverse proxy, sans aucune adresse configurée : https et origine déduits de la requête', async () => {
+  const web = buildWebApp(loadConfig(base), freshDb(), { logger: false });
+  // Le proxy annonce https (X-Forwarded-Proto) et transmet le nom demandé (Host).
+  const secure = await viaProxy(web, { host: SITE, 'x-forwarded-proto': 'https' });
+  assert.match(secure.cookie, /^__Host-trainux=.*; Secure$/);
+  assert.match(String(secure.page.headers['strict-transport-security']), /max-age=/);
+  assert.equal((await secure.post(`https://${SITE}`)).statusCode, 303);
+  assert.equal((await secure.post('https://autre.example.net')).statusCode, 403, 'autre site : refusé');
+  assert.equal((await secure.post(`https://${SITE}:8443`)).statusCode, 403, 'autre port : refusé');
+  // Accès direct en http par l'adresse IP : pas de cookie Secure (le navigateur le refuserait).
+  const direct = await viaProxy(web, { host: `${VM}:3000` });
+  assert.match(direct.cookie, /^trainux=[^;]+; Path=\/; HttpOnly; SameSite=Strict; Max-Age=\d+$/);
+  assert.equal(direct.page.headers['strict-transport-security'], undefined);
+  assert.equal((await direct.post(`http://${VM}:3000`)).statusCode, 303);
+  assert.equal((await direct.post(`https://${SITE}`)).statusCode, 403);
   await web.close();
+});
+
+test('X-Forwarded-Proto ou X-Forwarded-Host envoyés par un client d\'Internet : ignorés', async () => {
+  const web = buildWebApp(loadConfig({ TRAINUX_DB_PATH: '/var/lib/trainux/trainux.db' }), freshDb(), { logger: false });
+  const page = await web.inject({ method: 'GET', url: '/login', remoteAddress: '203.0.113.7', headers: { host: SITE, 'x-forwarded-proto': 'https', 'x-forwarded-host': 'piege.example.net' } });
+  assert.match(String(page.headers['set-cookie']), /^trainux=/, 'pas crue : la connexion est en http');
+  // Par défaut, un proxy d'un réseau privé est cru ; une adresse publique ne l'est pas.
+  const via = await web.inject({ method: 'GET', url: '/login', remoteAddress: '192.168.50.3', headers: { host: SITE, 'x-forwarded-proto': 'https' } });
+  assert.match(String(via.headers['set-cookie']), /^__Host-trainux=/);
+  await web.close();
+});
+
+test('adresse publique imposée (TRAINUX_PUBLIC_ORIGIN) : seule acceptée', async () => {
+  const web = buildWebApp(loadConfig({ ...base, TRAINUX_PUBLIC_ORIGIN: `https://${SITE}` }), freshDb(), { logger: false });
+  const pinned = await viaProxy(web, { host: `${VM}:3000` });
+  assert.match(pinned.cookie, /^__Host-trainux=.*; Secure$/, 'https imposé, même sans X-Forwarded-Proto');
+  assert.equal((await pinned.post(`http://${VM}:3000`)).statusCode, 403);
+  assert.equal((await pinned.post(`https://${SITE}`)).statusCode, 303);
+  await web.close();
+});
+
+test('console sans adresse configurée : formulaires acceptés depuis l\'adresse utilisée, réseaux privés par défaut', async () => {
+  const db = freshDb();
+  await addUser(db, 'root1', 'admin');
+  const config = loadConfig({ TRAINUX_DB_PATH: '/var/lib/trainux/trainux.db' });
+  const app = buildAdminApp(config, db, { logger: false });
+  for (const [ip, expected] of [['10.1.2.3', 200], ['172.20.0.9', 200], ['192.168.7.7', 200], ['127.0.0.1', 200], ['203.0.113.7', 403], ['172.32.0.1', 403]] as const) {
+    assert.equal((await app.inject({ method: 'GET', url: '/login', remoteAddress: ip })).statusCode, expected, ip);
+  }
+  const page = await app.inject({ method: 'GET', url: '/login', remoteAddress: '10.1.2.3', headers: { host: `${VM}:3001` } });
+  const cookie = String(page.headers['set-cookie']).split(';')[0] as string;
+  const login = (origin: string) =>
+    app.inject({
+      method: 'POST',
+      url: '/login',
+      remoteAddress: '10.1.2.3',
+      headers: { host: `${VM}:3001`, 'content-type': 'application/x-www-form-urlencoded', cookie, origin },
+      payload: new URLSearchParams({ _csrf: extractCsrf(page.body), username: 'root1', password: ADMIN_PASSWORD }).toString(),
+    });
+  assert.equal((await login('http://10.0.0.99:3001')).statusCode, 403);
+  assert.equal((await login(`http://${VM}:3001`)).statusCode, 303);
+  await app.close();
 });
 
 test('console en HTTPS servie par le service lui-même', async (t) => {

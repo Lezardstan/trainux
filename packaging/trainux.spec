@@ -15,7 +15,7 @@ Version:        %{?trainux_version}%{!?trainux_version:0.1.0}
 Release:        %{?trainux_release}%{!?trainux_release:1}%{?dist}
 Summary:        Site d'entraînement Linux : quizz et terminal simulé
 License:        Proprietary
-URL:            https://trainux.glld.zip
+URL:            https://github.com/Lezardstan/trainux
 Source0:        %{name}-%{version}.tar.gz
 ExclusiveArch:  x86_64 aarch64
 
@@ -56,8 +56,10 @@ exit 0
 if command -v restorecon >/dev/null 2>&1; then
   restorecon -R /opt/trainux /etc/trainux /var/lib/trainux >/dev/null 2>&1 || :
 fi
+# Certificat auto-signé de la console, pour le nom et les adresses de la machine, s'il manque.
+/usr/sbin/trainux-setup cert --if-missing >/dev/null 2>&1 || :
 if [ "$1" -eq 1 ]; then
-  echo "Trainux installé. Étape suivante : trainux-setup init <ip-de-cette-machine> <ip-du-reverse-proxy>"
+  echo "Trainux installé. Étape suivante : trainux-setup init (pare-feu et filtrage réseau)"
   echo "Notice : /usr/share/doc/trainux/INSTALL.md"
 fi
 

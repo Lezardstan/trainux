@@ -10,6 +10,8 @@ const config = loadConfig({
   TRAINUX_ENV: 'test',
   TRAINUX_DB_PATH: ':memory:',
   TRAINUX_PUBLIC_ORIGIN: 'http://localhost:3000',
+  // Plage resserrée : ces tests portent sur le filtrage par plage, pas sur sa valeur par défaut.
+  TRAINUX_ADMIN_ALLOWED_CIDRS: '192.168.1.0/24',
 });
 
 function db() {

@@ -1,6 +1,8 @@
 #!/bin/bash
-# Réglage de Trainux sur cette machine : adresses, certificat de la console, pare-feu.
-# Ne télécharge rien et n'exécute que des commandes du système (openssl, firewall-cmd, systemctl).
+# Réglage de Trainux sur cette machine : certificat de la console, filtrage réseau, pare-feu.
+# Aucune adresse n'est à fournir : les réseaux locaux et les adresses de la machine sont
+# détectés. Les options ne servent qu'à resserrer.
+# Ne télécharge rien et n'exécute que des commandes du système (ip, openssl, firewall-cmd, systemctl).
 set -euo pipefail
 umask 027
 
@@ -13,17 +15,19 @@ TLS_DIR="$ETC/tls"
 usage() {
   cat <<'TXT'
 Utilisation :
-  trainux-setup init <ip-de-cette-machine> <ip-du-reverse-proxy> [réseau-local]
-      Règle tout d'un coup : fichier de configuration, certificat de la console,
-      filtrage réseau des services, pare-feu. Réseau local par défaut : 192.168.1.0/24.
-  trainux-setup cert <ip-de-cette-machine>
-      Recrée le certificat auto-signé de la console (valable 10 ans).
-  trainux-setup firewall <ip-du-reverse-proxy> <réseau-local>
-      Réapplique seulement les règles du pare-feu.
+  trainux-setup init [--proxy <ip>] [--lan <réseau>[,<réseau>…]]
+      Règle tout d'un coup : certificat de la console (s'il manque), filtrage réseau des
+      services, pare-feu. Sans option, le site et la console sont ouverts aux réseaux locaux
+      de la machine, détectés automatiquement.
+        --proxy <ip>  le site public n'accepte plus que ce reverse proxy (recommandé) ;
+        --lan <réseau>  réseaux autorisés, au lieu de ceux détectés (ex. 10.0.0.0/24).
+  trainux-setup cert [--if-missing]
+      Crée le certificat auto-signé de la console (valable 10 ans), pour le nom et les
+      adresses actuelles de la machine.
+  trainux-setup firewall [--proxy <ip>] [--lan <réseau>…]
+      Réapplique seulement le filtrage réseau et le pare-feu.
   trainux-setup show
-      Affiche les réglages en cours et l'empreinte du certificat.
-
-Exemple : trainux-setup init 192.168.1.50 192.168.1.250
+      Affiche les réglages en cours, les réseaux détectés et l'empreinte du certificat.
 TXT
 }
 
@@ -45,12 +49,39 @@ is_ipv4() {
   for part in "${BASH_REMATCH[@]:1}"; do [ "$((10#$part))" -le 255 ] || return 1; done
 }
 
-# Réseau local : adresse/préfixe, préfixe entre 16 et 32 (même garde-fou que l'application).
+# Réseau : adresse/préfixe. Préfixe d'au moins /16, ou /8 et /12 pour les grands réseaux
+# privés (même garde-fou que l'application).
 is_cidr() {
   local cidr="$1" address prefix
   [[ "$cidr" =~ ^([0-9.]+)/([0-9]{1,2})$ ]] || return 1
-  address="${BASH_REMATCH[1]}"; prefix="${BASH_REMATCH[2]}"
-  is_ipv4 "$address" && [ "$((10#$prefix))" -ge 16 ] && [ "$((10#$prefix))" -le 32 ]
+  address="${BASH_REMATCH[1]}"; prefix="$((10#${BASH_REMATCH[2]}))"
+  is_ipv4 "$address" && [ "$prefix" -le 32 ] || return 1
+  [ "$prefix" -ge 16 ] && return 0
+  case "$address" in 10.*) [ "$prefix" -ge 8 ] ;; 172.1[6-9].*|172.2[0-9].*|172.3[01].*) [ "$prefix" -ge 12 ] ;; *) return 1 ;; esac
+}
+
+# Adresse privée (RFC 1918) : seuls ces réseaux sont ouverts automatiquement.
+is_private() {
+  case "$1" in 10.*|192.168.*|172.1[6-9].*|172.2[0-9].*|172.3[01].*) return 0 ;; *) return 1 ;; esac
+}
+
+# Réseaux privés directement reliés à cette machine (ex. 192.168.0.0/24), un par ligne.
+# TRAINUX_LANS permet de les imposer (essais).
+detect_lans() {
+  if [ -n "${TRAINUX_LANS:-}" ]; then tr ',' '\n' <<<"$TRAINUX_LANS"; return 0; fi
+  command -v ip >/dev/null || return 0
+  # Les ponts virtuels (conteneurs, machines virtuelles) ne sont pas des réseaux locaux.
+  ip -o -4 route show scope link 2>/dev/null | awk '{for (i = 2; i < NF; i++) if ($i == "dev") print $1, $(i + 1)}' | while read -r net dev; do
+    case "$dev" in podman*|docker*|virbr*|cni*|veth*|br-*|lxc*|flannel*|tun*|wg*) continue ;; esac
+    case "$net" in */*) is_private "${net%/*}" && is_cidr "$net" && echo "$net" ;; esac
+  done | sort -u
+}
+
+# Adresses IPv4 de la machine (pour le certificat), un par ligne. TRAINUX_ADDRESSES pour les essais.
+detect_addresses() {
+  if [ -n "${TRAINUX_ADDRESSES:-}" ]; then tr ',' '\n' <<<"$TRAINUX_ADDRESSES"; return 0; fi
+  command -v ip >/dev/null || return 0
+  ip -o -4 addr show scope global 2>/dev/null | awk '{split($4, a, "/"); print a[1]}' | sort -u
 }
 
 read_key() {
@@ -73,14 +104,31 @@ set_key() {
   rm -f "$tmp"
 }
 
+# Retire la ligne « CLE=... » (la valeur par défaut de l'application s'applique alors).
+unset_key() {
+  local key="$1" tmp
+  grep -qE "^$key=" "$ENV_FILE" || return 0
+  tmp="$(mktemp "$ETC/.trainux.env.XXXXXX")"
+  awk -v key="$key" 'index($0, key "=") != 1' "$ENV_FILE" > "$tmp"
+  cat "$tmp" > "$ENV_FILE"
+  rm -f "$tmp"
+}
+
 make_cert() {
-  local ip="$1"
+  local san name address
   command -v openssl >/dev/null || die "openssl est absent : dnf install openssl"
   mkdir -p "$TLS_DIR"
-  # Clé elliptique P-256, certificat limité à cette adresse IP et à l'usage « serveur ».
+  # Noms et adresses de la machine, détectés : la console s'ouvre par l'un d'eux.
+  name="$(hostname -f 2>/dev/null || hostname)"
+  san="DNS:localhost,IP:127.0.0.1"
+  [[ "$name" =~ ^[A-Za-z0-9.-]{1,253}$ ]] && [ "$name" != "localhost" ] && san="DNS:$name,$san"
+  while read -r address; do
+    is_ipv4 "$address" && san="$san,IP:$address"
+  done < <(detect_addresses)
+  # Clé elliptique P-256, certificat limité à l'usage « serveur ».
   openssl req -x509 -newkey ec -pkeyopt ec_paramgen_curve:prime256v1 -nodes -days 3650 \
     -subj "/CN=trainux-admin" \
-    -addext "subjectAltName=IP:$ip" \
+    -addext "subjectAltName=$san" \
     -addext "basicConstraints=critical,CA:FALSE" \
     -addext "keyUsage=critical,digitalSignature" \
     -addext "extendedKeyUsage=serverAuth" \
@@ -88,7 +136,7 @@ make_cert() {
     || die "création du certificat impossible."
   chmod 0750 "$TLS_DIR"; chmod 0640 "$TLS_DIR/admin.key"; chmod 0644 "$TLS_DIR/admin.crt"
   if [ "$DRY_RUN" != "1" ]; then chown root:trainux "$TLS_DIR" "$TLS_DIR/admin.key" "$TLS_DIR/admin.crt"; fi
-  note "certificat de la console créé pour $ip (10 ans)"
+  note "certificat de la console créé (10 ans) pour : ${san//,/ }"
   fingerprint
 }
 
@@ -100,19 +148,19 @@ fingerprint() {
 
 # Filtrage par systemd, en plus du pare-feu : chaque service n'accepte que les adresses prévues.
 make_dropins() {
-  local vm="$1" proxy="$2" lan="$3"
+  local web_from="$1" lans="$2"
   mkdir -p "$UNIT_DIR/trainux-web.service.d" "$UNIT_DIR/trainux-admin.service.d"
-  printf '# Écrit par trainux-setup. Le site public ne parle qu'"'"'au reverse proxy.\n[Service]\nIPAddressDeny=any\nIPAddressAllow=localhost %s %s\n' "$vm" "$proxy" \
+  printf '# Écrit par trainux-setup.\n[Service]\nIPAddressDeny=any\nIPAddressAllow=localhost %s\n' "$web_from" \
     > "$UNIT_DIR/trainux-web.service.d/reseau.conf"
-  printf '# Écrit par trainux-setup. La console ne parle qu'"'"'au réseau local.\n[Service]\nIPAddressDeny=any\nIPAddressAllow=localhost %s %s\n' "$vm" "$lan" \
+  printf '# Écrit par trainux-setup. La console ne parle qu'"'"'au réseau local.\n[Service]\nIPAddressDeny=any\nIPAddressAllow=localhost %s\n' "$lans" \
     > "$UNIT_DIR/trainux-admin.service.d/reseau.conf"
   chmod 0644 "$UNIT_DIR/trainux-web.service.d/reseau.conf" "$UNIT_DIR/trainux-admin.service.d/reseau.conf"
   run systemctl daemon-reload
-  note "filtrage réseau des services : site ← $proxy ; console ← $lan"
+  note "filtrage réseau des services : site ← $web_from ; console ← $lans"
 }
 
 make_firewall() {
-  local proxy="$1" lan="$2" web admin rule port
+  local web_from="$1" lans="$2" web admin rule port source
   web="$(read_key TRAINUX_WEB_PORT 3000)"; admin="$(read_key TRAINUX_ADMIN_PORT 3001)"
   if [ "$DRY_RUN" != "1" ]; then
     command -v firewall-cmd >/dev/null || { note "firewalld absent : aucune règle posée (dnf install firewalld)"; return 0; }
@@ -128,15 +176,59 @@ make_firewall() {
       fi
     done
   fi
-  run firewall-cmd --permanent --add-rich-rule="rule family=\"ipv4\" source address=\"$proxy/32\" port port=\"$web\" protocol=\"tcp\" accept"
-  run firewall-cmd --permanent --add-rich-rule="rule family=\"ipv4\" source address=\"$lan\" port port=\"$admin\" protocol=\"tcp\" accept"
+  for source in $web_from; do
+    run firewall-cmd --permanent --add-rich-rule="rule family=\"ipv4\" source address=\"$source\" port port=\"$web\" protocol=\"tcp\" accept"
+  done
+  for source in $lans; do
+    run firewall-cmd --permanent --add-rich-rule="rule family=\"ipv4\" source address=\"$source\" port port=\"$admin\" protocol=\"tcp\" accept"
+  done
   run firewall-cmd --reload
-  note "pare-feu : port $web ouvert au reverse proxy ($proxy), port $admin au réseau local ($lan)"
+  note "pare-feu : port $web ouvert à $web_from ; port $admin à $lans"
+}
+
+# Lit les options --proxy et --lan ; remplit PROXY et LANS (réseaux séparés par des espaces).
+PROXY=""
+LANS=""
+parse_options() {
+  while [ $# -gt 0 ]; do
+    case "$1" in
+      --proxy)
+        [ $# -ge 2 ] || die "--proxy attend une adresse IPv4."
+        is_ipv4 "$2" || die "« $2 » n'est pas une adresse IPv4."
+        PROXY="$2"; shift 2 ;;
+      --lan)
+        [ $# -ge 2 ] || die "--lan attend un réseau (ex. 10.0.0.0/24)."
+        local item
+        for item in ${2//,/ }; do
+          is_cidr "$item" || die "« $item » n'est pas un réseau valide (ex. 192.168.0.0/24 ; préfixe d'au moins /16, ou réseau privé)."
+          LANS="$LANS $item"
+        done
+        shift 2 ;;
+      *) usage; exit 2 ;;
+    esac
+  done
+  if [ -z "$LANS" ]; then
+    LANS="$(detect_lans | tr '\n' ' ')"
+    [ -n "${LANS// /}" ] || die "aucun réseau local privé détecté : préciser --lan <réseau>."
+  fi
+  LANS="$(echo $LANS)"
+}
+
+apply_network() {
+  local web_from="${PROXY:-$LANS}"
+  # La console n'accepte que ces réseaux ; seul le proxy indiqué est cru pour X-Forwarded-*.
+  set_key TRAINUX_ADMIN_ALLOWED_CIDRS "${LANS// /,}"
+  if [ -n "$PROXY" ]; then set_key TRAINUX_TRUSTED_PROXIES "$PROXY"; else unset_key TRAINUX_TRUSTED_PROXIES; fi
+  note "configuration écrite dans $ENV_FILE"
+  make_dropins "$web_from" "$LANS"
+  make_firewall "$web_from" "$LANS"
 }
 
 show() {
   echo "Réglages ($ENV_FILE) :"
-  grep -E '^TRAINUX_(BIND_HOST|WEB_PORT|ADMIN_PORT|PUBLIC_ORIGIN|TRUSTED_PROXIES|ADMIN_ALLOWED_CIDRS|ADMIN_ORIGINS)=' "$ENV_FILE" | sed 's/^/  /'
+  grep -E '^TRAINUX_(BIND_HOST|WEB_PORT|ADMIN_PORT|PUBLIC_ORIGIN|TRUSTED_PROXIES|ADMIN_ALLOWED_CIDRS|ADMIN_ORIGINS)=' "$ENV_FILE" | sed 's/^/  /' || echo "  (valeurs par défaut)"
+  echo "Réseaux locaux détectés : $(detect_lans | tr '\n' ' ')"
+  echo "Adresses de la machine  : $(detect_addresses | tr '\n' ' ')"
   fingerprint
 }
 
@@ -144,39 +236,30 @@ show() {
 
 case "${1:-}" in
   init)
-    [ $# -ge 3 ] && [ $# -le 4 ] || { usage; exit 2; }
-    vm="$2"; proxy="$3"; lan="${4:-192.168.1.0/24}"
-    is_ipv4 "$vm" || die "« $vm » n'est pas une adresse IPv4."
-    is_ipv4 "$proxy" || die "« $proxy » n'est pas une adresse IPv4."
-    is_cidr "$lan" || die "« $lan » n'est pas un réseau valide (ex. 192.168.1.0/24, préfixe entre 16 et 32)."
-    [ "$vm" != "$proxy" ] || die "la machine et le reverse proxy ont la même adresse."
+    shift
+    parse_options "$@"
     need_root
     echo "Trainux : réglage de cette machine"
-    set_key TRAINUX_BIND_HOST "$vm"
-    set_key TRAINUX_TRUSTED_PROXIES "$proxy"
-    set_key TRAINUX_ADMIN_ALLOWED_CIDRS "$lan"
-    set_key TRAINUX_ADMIN_ORIGINS "https://$vm:$(read_key TRAINUX_ADMIN_PORT 3001)"
-    set_key TRAINUX_ADMIN_TLS_CERT "$TLS_DIR/admin.crt"
-    set_key TRAINUX_ADMIN_TLS_KEY "$TLS_DIR/admin.key"
-    note "configuration écrite dans $ENV_FILE"
-    make_cert "$vm"
-    make_dropins "$vm" "$proxy" "$lan"
-    make_firewall "$proxy" "$lan"
+    if [ -f "$TLS_DIR/admin.crt" ]; then note "certificat de la console déjà présent (trainux-setup cert pour le recréer)"; fingerprint; else make_cert; fi
+    apply_network
     echo "Terminé. Suite : voir « Premier démarrage » dans /usr/share/doc/trainux/INSTALL.md"
     ;;
   cert)
-    [ $# -eq 2 ] || { usage; exit 2; }
-    is_ipv4 "$2" || die "« $2 » n'est pas une adresse IPv4."
+    [ $# -le 2 ] || { usage; exit 2; }
+    if [ "${2:-}" = "--if-missing" ]; then
+      [ -f "$TLS_DIR/admin.crt" ] && exit 0
+    elif [ $# -eq 2 ]; then
+      usage; exit 2
+    fi
     need_root
-    make_cert "$2"
-    echo "Relancer la console : systemctl restart trainux-admin"
+    make_cert
+    echo "Relancer la console si elle tourne : systemctl restart trainux-admin"
     ;;
   firewall)
-    [ $# -eq 3 ] || { usage; exit 2; }
-    is_ipv4 "$2" || die "« $2 » n'est pas une adresse IPv4."
-    is_cidr "$3" || die "« $3 » n'est pas un réseau valide."
+    shift
+    parse_options "$@"
     need_root
-    make_firewall "$2" "$3"
+    apply_network
     ;;
   show)
     show

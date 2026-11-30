@@ -64,16 +64,36 @@ const SAFE_METHODS = new Set(['GET', 'HEAD', 'OPTIONS']);
 // Seules pages permises tant qu'un mot de passe provisoire n'a pas été changé.
 const PASSWORD_PATHS = new Set(['/password', '/logout', '/healthz', '/static/:name']);
 
-/** Vrai si le navigateur voit ce service en https : cookies Secure et préfixe __Host-. */
-export function isSecure(config: Config, scope: Scope): boolean {
-  return config.env === 'production' && (scope === 'admin' ? config.adminSecure : config.webSecure);
+/**
+ * Vrai si le navigateur voit ce service en https : cookies Secure et préfixe __Host-, HSTS.
+ * Site public sans adresse imposée : décidé pour chaque requête, d'après la connexion ou
+ * l'en-tête X-Forwarded-Proto d'un reverse proxy cru (TRAINUX_TRUSTED_PROXIES).
+ */
+export function isSecure(config: Config, scope: Scope, request: FastifyRequest): boolean {
+  if (config.env !== 'production') return false;
+  if (scope === 'admin') return config.adminSecure;
+  return config.webSecure ?? request.protocol === 'https';
 }
 
-export function cookieName(config: Config, scope: Scope): string {
+export function cookieName(scope: Scope, secure: boolean): string {
   const base = scope === 'admin' ? 'trainux-admin' : 'trainux';
   // Préfixe __Host- : le navigateur n'accepte le cookie que s'il est Secure, sans domaine,
   // avec Path=/. Un sous-domaine ne peut donc pas l'écraser.
-  return isSecure(config, scope) ? `__Host-${base}` : base;
+  return secure ? `__Host-${base}` : base;
+}
+
+/**
+ * Vrai si l'en-tête Origin désigne le service lui-même : une des adresses imposées, ou à
+ * défaut le même hôte (nom et port) que celui par lequel la requête est arrivée.
+ */
+export function isOwnOrigin(origin: string, allowed: ReadonlySet<string> | null, request: FastifyRequest): boolean {
+  if (allowed !== null) return allowed.has(origin);
+  try {
+    const url = new URL(origin);
+    return (url.protocol === 'https:' || url.protocol === 'http:') && url.host === request.host;
+  } catch {
+    return false;
+  }
 }
 
 /** Lit un cookie dans l'en-tête Cookie. Retourne null s'il est absent. */
@@ -95,16 +115,16 @@ function safeEqual(a: string, b: string): boolean {
 
 export function registerSecurity(app: FastifyInstance, options: SecurityOptions): Security {
   const { config, db, scope } = options;
-  const name = cookieName(config, scope);
-  const secure = isSecure(config, scope);
-  const allowedOrigins = new Set(scope === 'admin' ? config.adminOrigins : [config.publicOrigin]);
+  const imposed = scope === 'admin' ? config.adminOrigins : config.publicOrigin === null ? null : [config.publicOrigin];
+  const allowedOrigins = imposed === null ? null : new Set(imposed);
   const globalRate = options.globalRate ?? { limit: 240, windowMs: 60_000 };
   const loginRate = options.loginRate ?? { limit: 10, windowMs: 60_000 };
   const globalLimiter = new RateLimiter(globalRate.limit, globalRate.windowMs);
   const loginLimiter = new RateLimiter(loginRate.limit, loginRate.windowMs);
 
   const setCookie = (reply: FastifyReply, token: string, maxAge: number): void => {
-    const attributes = [`${name}=${token}`, 'Path=/', 'HttpOnly', 'SameSite=Strict', `Max-Age=${maxAge}`];
+    const secure = isSecure(config, scope, reply.request);
+    const attributes = [`${cookieName(scope, secure)}=${token}`, 'Path=/', 'HttpOnly', 'SameSite=Strict', `Max-Age=${maxAge}`];
     if (secure) attributes.push('Secure');
     reply.header('Set-Cookie', attributes.join('; '));
   };
@@ -133,7 +153,7 @@ export function registerSecurity(app: FastifyInstance, options: SecurityOptions)
     // si le navigateur certifie par ailleurs que la requête vient du site lui-même.
     const badOrigin =
       origin !== undefined &&
-      (origin === 'null' ? fetchSite !== 'same-origin' : !allowedOrigins.has(origin));
+      (origin === 'null' ? fetchSite !== 'same-origin' : !isOwnOrigin(origin, allowedOrigins, request));
     if (badFetchSite || badOrigin) {
       request.log.warn({ ip: request.ip, origin, fetchSite }, 'requête refusée : origine externe');
       return reply.code(403).send({ error: 'Accès refusé' });
@@ -142,7 +162,7 @@ export function registerSecurity(app: FastifyInstance, options: SecurityOptions)
 
   // 3. Chargement de la session et du compte.
   app.addHook('onRequest', async (request, reply) => {
-    const token = readCookie(request.headers.cookie, name);
+    const token = readCookie(request.headers.cookie, cookieName(scope, isSecure(config, scope, request)));
     if (token === null) return;
     const session = findSession(db, scope, token);
     if (session === null) {

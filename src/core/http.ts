@@ -1,6 +1,6 @@
 // Base commune aux deux serveurs (site public et console admin).
 
-import Fastify, { type FastifyInstance, type FastifyServerOptions } from 'fastify';
+import Fastify, { type FastifyInstance, type FastifyRequest, type FastifyServerOptions } from 'fastify';
 import type { Config } from './config.js';
 
 export interface BaseAppOptions {
@@ -9,8 +9,8 @@ export interface BaseAppOptions {
   readonly bodyLimit: number;
   /** Faux pour couper le journal (tests). */
   readonly logger?: boolean | undefined;
-  /** Vrai si le navigateur voit ce service en https (en-tête HSTS). */
-  readonly secure: boolean;
+  /** Vrai si le navigateur voit ce service en https pour cette requête (en-tête HSTS). */
+  readonly secure: (request: FastifyRequest) => boolean;
   /** Certificat et clé : le service sert lui-même le HTTPS (console admin). */
   readonly https?: { readonly cert: Buffer; readonly key: Buffer } | undefined;
 }
@@ -79,7 +79,7 @@ export function createBaseApp({ config, bodyLimit, logger, secure, https }: Base
 
   // En-têtes de sécurité posés dès l'arrivée de la requête : ils figurent donc aussi
   // sur les réponses d'erreur (403, 404, 429, 500).
-  app.addHook('onRequest', async (_request, reply) => {
+  app.addHook('onRequest', async (request, reply) => {
     reply.header('Content-Security-Policy', CSP);
     reply.header('X-Content-Type-Options', 'nosniff');
     reply.header('X-Frame-Options', 'DENY');
@@ -91,7 +91,7 @@ export function createBaseApp({ config, bodyLimit, logger, secure, https }: Base
     reply.header('Permissions-Policy', 'camera=(), geolocation=(), microphone=()');
     // Pages dynamiques : jamais gardées en cache par le navigateur ou un proxy.
     reply.header('Cache-Control', 'no-store');
-    if (secure && config.env === 'production') {
+    if (secure(request) && config.env === 'production') {
       reply.header('Strict-Transport-Security', 'max-age=31536000; includeSubDomains');
     }
   });
