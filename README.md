@@ -1,27 +1,55 @@
 # Trainux
 
-Site d'entraînement Linux : quizz et terminal simulé. Node.js 22, Fastify, SQLite.
+> [!WARNING]
+> **Projet entièrement vibecodé.** Tout le code, les tests, les textes et le contenu pédagogique
+> de Trainux ont été écrits par une IA (Claude, d'Anthropic) à partir de cahiers des charges
+> rédigés par l'auteur. Aucune ligne n'a été écrite à la main. Le projet est testé
+> automatiquement (près de 400 tests), mais il n'a pas fait l'objet d'un audit humain :
+> relisez-le avant de l'exposer sur Internet.
 
-Documents de référence : cahier des charges et architecture (projet Claude « IT Training »).
+Trainux est un site d'entraînement à l'administration Linux, en français et en anglais.
+On y apprend en jouant, avec deux modes :
 
-## Commandes
+- **Quizz** : 700 questions (QCM et réponses libres) réparties en 7 catégories et 5 niveaux,
+  avec chrono facultatif, séries et bonus.
+- **Shell** : 75 exercices à réaliser dans un terminal Linux simulé dans le navigateur
+  (fichiers, droits, comptes, services, réseau…). Aucune commande n'est exécutée sur une vraie
+  machine : le serveur simule le système de fichiers et environ 70 commandes.
+
+Autour des deux modes :
+
+- **Maxwell**, un petit daemon assistant : il donne des conseils à la demande (ils coûtent des
+  points) et réagit à ce que fait le joueur (faute de frappe, commande absente, geste dangereux,
+  bilan de fin de partie…). Uniquement des règles et des textes écrits à l'avance : aucune IA,
+  aucun appel réseau.
+- **Comptes** avec points, niveaux, classement, succès et photo de profil ; **mode invité**
+  sans inscription (rien n'est enregistré).
+- **Console d'administration** séparée : comptes, questions, exercices, niveaux, succès,
+  réactions de Maxwell, import et export YAML/JSON, paramètres, sauvegardes, journal.
+
+## Technique
+
+- Node.js 22, TypeScript, [Fastify](https://fastify.dev), SQLite (better-sqlite3), gabarits Eta.
+- Deux services : `trainux-web` (site public) et `trainux-admin` (console, réseau local seulement).
+- Pages rendues par le serveur, utilisables sans JavaScript ; politique CSP stricte (aucun script
+  ni style en ligne).
+- Sécurité : sessions côté serveur, jetons CSRF, mots de passe argon2id, limitation de débit,
+  verrouillage après échecs de connexion, simulateur sans exécution réelle et bornes sur tous
+  les calculs.
+- Déploiement visé : Rocky Linux 10, paquet RPM, systemd, SELinux, firewalld, derrière un
+  reverse proxy HTTPS.
+
+## Démarrage rapide (développement)
+
+Prérequis : Node.js 22 ou plus récent, npm. Si `npm ci` doit compiler un module natif :
+un compilateur C++, `make` et Python 3.
 
 ```
-npm ci             # installer les dépendances (versions figées)
-npm test           # compiler puis lancer les tests avec la couverture
-npm run audit      # vérifier les failles connues des dépendances
-npm run migrate    # appliquer les migrations de la base
-npm run start:web  # site public (127.0.0.1:3000)
-npm run start:admin  # console admin (127.0.0.1:3001)
-```
+git clone git@github.com:Lezardstan/trainux.git
+cd trainux
+npm ci                 # dépendances, versions exactes de package-lock.json
+npm run build          # compilation TypeScript vers dist/
 
-Configuration : variables d'environnement, décrites dans `packaging/trainux.env`.
-
-Installation sur Rocky Linux 10 (paquet RPM, systemd, pare-feu) : voir `packaging/INSTALL.md`.
-
-## Essai en local (sans paquet)
-
-```
 export TRAINUX_ENV=development
 export TRAINUX_DB_PATH="$PWD/dev.db"
 export TRAINUX_PUBLIC_ORIGIN=http://127.0.0.1:3000
@@ -29,45 +57,127 @@ export TRAINUX_ADMIN_ORIGINS=http://127.0.0.1:3001
 export TRAINUX_ADMIN_ALLOWED_CIDRS=127.0.0.1/32
 export TRAINUX_ADMIN_USER=root1
 export TRAINUX_ADMIN_PASSWORD='Un-Mot-De-Passe-Provisoire-1!'
-npm run build
-npm run start:admin    # console : http://127.0.0.1:3001
-npm run start:web      # site : http://127.0.0.1:3000 (autre terminal, mêmes variables)
+
+npm run start:admin    # console : http://127.0.0.1:3001 (crée la base, charge le contenu)
+npm run start:web      # site :    http://127.0.0.1:3000 (autre terminal, mêmes variables)
 ```
+
+Au premier démarrage, la console applique les migrations, crée le compte admin déclaré dans
+les variables (mot de passe à changer à la première connexion) et charge les questions, les
+exercices et les explications de départ.
 
 Utiliser `127.0.0.1` dans le navigateur, pas `localhost`. Depuis un autre poste :
 `ssh -L 3000:127.0.0.1:3000 -L 3001:127.0.0.1:3001 utilisateur@serveur`.
 
-## État
+## Compiler
 
-- [x] Étape 1 : squelette, configuration, base, migrations
-- [x] Étape 2 : sessions, connexion, CSRF, limitation de débit, en-têtes
-- [x] Étape 3 : console admin (premier admin, comptes, mot de passe, journal)
-- [x] Étape 4 : contenu (catégories, niveaux, questions, import/export)
-- [x] Étape 5 : moteur de quizz, score, niveaux
-- [x] Étape 6 : profil, classement, succès
-- [x] Étape 7 : traductions FR/EN, mise en forme
-- [x] Étape 8 : sauvegardes et restauration
-- [x] Test live A : moteur du faux shell (analyse de la ligne, système de fichiers simulé)
-- [x] Test live B : commandes du simulateur, expressions régulières bornées
-- [x] Test live C : exercices (état de départ, conditions de réussite, import/export, console)
-- [x] Test live D : page de jeu (terminal dans le navigateur)
-- [x] Test live E : succès liés aux commandes
-- [x] Étape 9 : paquet RPM, systemd, SELinux, firewalld (`packaging/`)
-- [x] Étape 10 : questions du quizz (`data/questions/`, 7 lots, 700 questions)
-- [x] Test live F : 37 exercices de plus (`data/exercices/`, 75 au total)
-- [x] Refonte de la navigation (connexion, accueil, pages de jeu, console à menu latéral) ; « Test live » devient « Shell »
-- [x] Version 0.2.0 : niveaux renommés et verrouillés par points, réglages façon terminal, succès en grille, profil en encarts avec photo
-- [x] Version 0.3.0 : Maxwell, l'assistant : conseils à la place des indices, réactions écrites à l'avance (Shell, Quizz, bilan, succès en approche, présentation), champ `why` des QCM, préférences du joueur, page Maxwell de la console (migration 008)
-- [x] Maxwell, contenu : explication `why` de chaque mauvaise réponse des 596 QCM de départ (`data/why/`, 1 781 textes FR/EN)
+### Le code
 
-Format des fichiers de questions : voir `examples/import.yaml`. Format des fichiers de succès : voir `examples/succes.yaml`. Format des fichiers d'exercices : voir `data/exercices.yaml` (chargé une seule fois au premier démarrage de la console).
+```
+npm ci
+npm run build          # TypeScript (src/, test/) vers dist/
+```
 
-Textes de l'interface : `locales/fr.json` et `locales/en.json` (mêmes clés dans les deux ; un test le vérifie). Mise en forme : `public/base.css`, `public/site.css`, `public/admin.css`.
+Le résultat est dans `dist/` ; il se lance avec `npm run start:web` et `npm run start:admin`
+(ou `node dist/src/web/main.js`, `node dist/src/admin/main.js`).
 
-Habillage du site : le logo est `public/logo.png` (pour le changer, remplacer ce fichier par un PNG de 512 Kio au plus, puis relancer les services) ; le fond animé est `public/life.js`, ses règles de style sont dans `public/site.css`.
+### Le paquet RPM (binaire d'installation)
 
-Maxwell (`src/core/maxwell/`) : aucune IA, aucun appel réseau. Les réactions sont des lignes de la table `maxwell_reactions` (règle + paramètres + texte FR/EN), réglables dans la console (page Maxwell) ; format d'import : voir `examples/maxwell.yaml`. Les explications `why` des questions de départ sont dans `data/why/` (un fichier par catégorie) : chaque fichier est appliqué une seule fois au démarrage de trainux-admin, sans écraser un `why` déjà rempli ni toucher une question modifiée. Les textes sont du texte brut, seuls les trous déclarés par la règle (`{cmd}`, `{suggestion}`…) sont remplacés. Le personnage est `public/maxwell.svg` (maquette, à remplacer par le dessin définitif, même nom). Ajouter une règle : créer un fichier dans `src/core/maxwell/rules/` (modèle : `typo.ts`), l'ajouter à `src/core/maxwell/registry.ts`, ajouter au moins un texte (migration ou import), et écrire son test. Une règle ne reçoit que l'événement et l'état public de la partie, jamais la solution ni les conditions.
+Le livrable de Trainux est un paquet RPM pour Rocky Linux 10. Il contient le code compilé,
+les dépendances de production, le contenu, les unités systemd (durcies) et l'outil
+`trainux-setup` ; les étiquettes SELinux par défaut sont posées à l'installation. Il se construit **sur la machine cible** (ou une machine identique), car le
+module SQLite est compilé pour sa version de Node :
 
-Ajouter un type de règle de succès : créer un fichier dans `src/core/achievements/rules/` (modèle : `streak.ts`), l'ajouter à la liste de `src/core/achievements/registry.ts`, et écrire son test.
+```
+sudo dnf install nodejs npm rpm-build openssl
+git clone git@github.com:Lezardstan/trainux.git
+cd trainux
+packaging/build-rpm.sh                 # avec les tests
+packaging/build-rpm.sh --skip-tests    # plus rapide
+```
 
-Simulateur de terminal (`src/shell/`) : aucune commande réelle n'est lancée. Ajouter une commande : écrire un objet `CommandDef` (modèle : `pwd` dans `commands/core.ts`), l'ajouter à la liste de sa famille puis vérifier qu'elle apparaît dans `commands/index.ts`, et écrire son test. Essai rapide après `npm run build` : `node -e "import('./dist/src/shell/commands/index.js').then(async ({COMMANDS}) => { const {Shell} = await import('./dist/src/shell/shell.js'); const {createBaseSystem} = await import('./dist/src/shell/vfs.js'); const s = new Shell(createBaseSystem(), COMMANDS); console.log(s.run(process.argv[1]).output); })" 'ls -l /etc | head -3'`.
+Le script travaille dans une copie temporaire (le clone n'est pas modifié) : il installe les
+dépendances (`npm ci`), compile, lance les tests et `npm audit`, retire les outils de
+développement, puis dépose le paquet dans `rpm/`, sous le nom
+`trainux-<version>-<date de construction>.<arch>.rpm`. La version vient de `package.json`.
+
+Si un module doit être compilé : `sudo dnf install gcc-c++ make python3`, puis relancer.
+
+## Installer en production
+
+```
+sudo dnf install ./rpm/trainux-*.rpm
+sudo trainux-setup init <ip-de-la-machine> <ip-du-reverse-proxy>
+```
+
+La suite (premier compte admin, démarrage, reverse proxy, vérifications, mises à jour,
+sauvegardes) est décrite pas à pas dans [`packaging/INSTALL.md`](packaging/INSTALL.md). Toute la
+configuration passe par des variables d'environnement, documentées dans
+[`packaging/trainux.env`](packaging/trainux.env).
+
+## Commandes utiles
+
+```
+npm test             # compile puis lance tous les tests, avec la couverture
+npm run audit        # failles connues des dépendances
+npm run migrate      # applique les migrations de la base (TRAINUX_DB_PATH)
+npm run start:web    # site public
+npm run start:admin  # console admin
+```
+
+## Organisation du dépôt
+
+```
+src/core/            moteur : configuration, base, sessions, quizz, Shell, succès, Maxwell
+src/core/maxwell/    l'assistant : règles, conseils, réactions
+src/shell/           simulateur de terminal : analyse des lignes, système de fichiers, commandes
+src/web/  src/admin/ routes du site et de la console
+views/               gabarits HTML (Eta)
+public/              CSS, scripts du navigateur, images (logo, Maxwell)
+locales/             textes de l'interface (fr.json, en.json : mêmes clés)
+migrations/          schéma SQLite, appliqué dans l'ordre (001 à 008)
+data/                contenu de départ : questions, exercices, explications « why »
+examples/            exemples de fichiers d'import (questions, succès, réactions de Maxwell)
+packaging/           paquet RPM, unités systemd, trainux-setup, guide d'installation
+test/                tests (node:test)
+```
+
+## Contenu et personnalisation
+
+- **Questions** : console (Quizz > Questions) ou import YAML/JSON, format dans
+  [`examples/import.yaml`](examples/import.yaml). Chaque réponse de QCM peut avoir une
+  explication `why`, que Maxwell donne quand elle est cochée à tort.
+- **Exercices du Shell** : console ou import, format dans `data/exercices.yaml`.
+- **Succès** : format dans [`examples/succes.yaml`](examples/succes.yaml).
+- **Réactions de Maxwell** : page Maxwell de la console, format dans
+  [`examples/maxwell.yaml`](examples/maxwell.yaml).
+- Le contenu de départ (`data/`) est chargé une seule fois ; ensuite, la console fait foi.
+- **Habillage** : logo `public/logo.png` (PNG de 512 Kio au plus), personnage
+  `public/maxwell.svg`, fond animé `public/life.js`, styles `public/*.css`. Relancer les
+  services après un changement.
+
+## Étendre le code
+
+- **Commande du simulateur** : écrire un objet `CommandDef` (modèle : `pwd` dans
+  `src/shell/commands/core.ts`), l'ajouter à la liste de sa famille, vérifier qu'elle apparaît
+  dans `commands/index.ts`, écrire son test. Essai rapide après `npm run build` :
+  ```
+  node -e "import('./dist/src/shell/commands/index.js').then(async ({COMMANDS}) => { const {Shell} = await import('./dist/src/shell/shell.js'); const {createBaseSystem} = await import('./dist/src/shell/vfs.js'); const s = new Shell(createBaseSystem(), COMMANDS); console.log(s.run(process.argv[1]).output); })" 'ls -l /etc | head -3'
+  ```
+- **Règle de succès** : un fichier dans `src/core/achievements/rules/` (modèle : `streak.ts`),
+  ajouté à `src/core/achievements/registry.ts`, avec son test.
+- **Règle de Maxwell** : un fichier dans `src/core/maxwell/rules/` (modèle : `typo.ts`), ajouté
+  à `src/core/maxwell/registry.ts`, avec au moins un texte (migration ou import) et son test.
+  Une règle ne reçoit que l'événement et l'état public de la partie, jamais la solution.
+- Les listes de règles et de commandes sont écrites à la main : aucun code n'est chargé
+  dynamiquement depuis la base ou un fichier.
+
+## Versions
+
+- **0.3.0** : Maxwell, l'assistant (conseils à la place des indices, réactions, bilan, succès
+  en approche, présentation), champ `why` des QCM et 1 781 explications de départ, page Maxwell
+  de la console.
+- **0.2.0** : niveaux renommés et débloqués par points, réglages façon terminal, succès en
+  grille, profil en encarts avec photo.
+- **Avant** : moteur et console, quizz (700 questions), terminal simulé et 75 exercices,
+  succès, traductions FR/EN, sauvegardes, paquet RPM, refonte de la navigation.
