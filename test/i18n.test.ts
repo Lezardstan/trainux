@@ -101,7 +101,7 @@ test('visiteur : sélecteur de langue par cookie', async () => {
 
   const english = await app.inject({ method: 'GET', url: '/login', headers: { cookie: 'trainux-lang=en' } });
   assert.match(english.body, /<html lang="en">/);
-  assert.match(english.body, /<h1>Trainux 0\.3\.0 \(tty1\)<\/h1>/);
+  assert.match(english.body, /<h1>Trainux 0\.3\.1 \(tty1\)<\/h1>/);
   assert.match(english.body, /# progress is not saved/);
   assert.match(english.body, /<a class="button small" href="\/lang\/fr">LANG=fr<\/a> <a class="button small current" href="\/lang\/en">LANG=en<\/a>/);
   assert.ok(!english.body.includes('progression'));
@@ -512,7 +512,7 @@ test('bandeau : liens selon la situation, déconnexion toujours disponible', asy
   const login = (await visitor.get('/login')).body;
   assert.ok(!login.includes('class="menu-box"') && !login.includes('action="/logout"') && !login.includes('href="/profile"'));
   assert.equal((login.match(/<main /g) ?? []).length, 1);
-  assert.match(login, /<main class="card narrow">\s*<div class="tty">\s*<div class="box-head">\s*<h1>Trainux 0\.3\.0 \(tty1\)<\/h1>/);
+  assert.match(login, /<main class="card narrow">\s*<div class="tty">\s*<div class="box-head">\s*<h1>Trainux 0\.3\.1 \(tty1\)<\/h1>/);
   assert.ok(login.indexOf('action="/login"') < login.indexOf('action="/guest"'), 'connexion invité sous la connexion');
 
   const guest = new Client(app);

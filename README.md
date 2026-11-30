@@ -114,6 +114,17 @@ l'en-tête `X-Forwarded-Proto` du reverse proxy et accepte les formulaires venan
 par laquelle la page a été ouverte. Les réglages réseau ne servent qu'à resserrer, par exemple
 `trainux-setup init --proxy <ip-du-reverse-proxy>`.
 
+Points à connaître :
+
+- **Le reverse proxy doit transmettre les en-têtes `Host` et `X-Forwarded-Proto`** (en plus de
+  `X-Forwarded-For`). Sans `Host`, les formulaires sont refusés ; sans `X-Forwarded-Proto`, les
+  cookies ne sont pas marqués `Secure`. Exemple nginx dans le guide d'installation.
+- **La console est aussi accessible depuis la machine elle-même**, ce qui permet de l'ouvrir
+  par un tunnel SSH (`ssh -L 3001:127.0.0.1:3001 …`) sans ouvrir le port 3001.
+- **Mise à jour d'une installation antérieure à la 0.3.1** : les anciens réglages d'adresses
+  restent acceptés, rien n'est à changer. Le passage aux valeurs automatiques est décrit dans
+  le guide (« Vie courante »).
+
 La suite (premier compte admin, démarrage, reverse proxy, vérifications, mises à jour,
 sauvegardes) est décrite pas à pas dans [`packaging/INSTALL.md`](packaging/INSTALL.md). Toute la
 configuration passe par des variables d'environnement, documentées dans
@@ -178,6 +189,9 @@ test/                tests (node:test)
 
 ## Versions
 
+- **0.3.1** : installation sans adresse IP ni nom de domaine à déclarer (seul le premier compte
+  admin reste à renseigner), `trainux-setup init` sans argument, certificat de la console créé
+  à l'installation.
 - **0.3.0** : Maxwell, l'assistant (conseils à la place des indices, réactions, bilan, succès
   en approche, présentation), champ `why` des QCM et 1 781 explications de départ, page Maxwell
   de la console.

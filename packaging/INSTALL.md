@@ -15,6 +15,12 @@ Réseau local ──https (certificat auto-signé)──> machine Trainux, port 
 
 Dans les exemples : `<machine>` est l'adresse ou le nom de la machine Trainux sur le réseau local, `<proxy>` l'adresse du reverse proxy.
 
+> **À retenir avant de commencer**
+>
+> 1. **Le reverse proxy doit transmettre les en-têtes `Host` et `X-Forwarded-Proto`** (en plus de `X-Forwarded-For`), voir l'étape 4. Sans `Host`, les formulaires du site sont refusés. Sans `X-Forwarded-Proto`, le site fonctionne mais ses cookies ne sont pas marqués `Secure` et l'en-tête HSTS n'est pas envoyé.
+> 2. **La console est aussi accessible depuis la machine elle-même** (127.0.0.1). On peut donc l'ouvrir de n'importe où par un tunnel SSH, sans ouvrir le port 3001 : `ssh -L 3001:127.0.0.1:3001 utilisateur@<machine>`, puis `https://127.0.0.1:3001`. Tout compte capable de se connecter à la machine peut donc atteindre la page de connexion de la console : protéger l'accès SSH en conséquence.
+> 3. **Mise à jour d'une installation antérieure à la 0.3.1** : les anciens réglages (`TRAINUX_BIND_HOST`, `TRAINUX_PUBLIC_ORIGIN`, `TRAINUX_ADMIN_ORIGINS`, `TRAINUX_TRUSTED_PROXIES`, `TRAINUX_ADMIN_ALLOWED_CIDRS`) restent acceptés : rien n'est à changer pour que le site continue de fonctionner. Pour passer aux valeurs automatiques, voir l'étape 6.
+
 ## 1. Construire le paquet
 
 Sur la machine (les modules compilés doivent correspondre à sa version de Node) :
@@ -91,7 +97,7 @@ location / {
 }
 ```
 
-Pourquoi ces en-têtes :
+**Ces trois en-têtes sont indispensables.** Pourquoi :
 
 - `Host` : le site accepte les formulaires venant de l'adresse par laquelle la page a été ouverte. Sans lui, il croirait être à l'adresse du proxy et refuserait les formulaires.
 - `X-Forwarded-Proto` : le site sait qu'il est vu en https, et pose alors des cookies `Secure` et l'en-tête HSTS. Sans lui, la connexion marche mais les cookies ne sont pas marqués `Secure`.
@@ -115,7 +121,7 @@ Puis, depuis un navigateur : le nom de domaine du site, et `https://<machine>:30
 
 | Besoin | Commande |
 |---|---|
-| Mettre à jour | `git pull`, `packaging/build-rpm.sh`, puis `sudo dnf upgrade` avec le paquet indiqué à la fin du script (les services sont relancés, la base est mise à niveau au démarrage). Chaque construction reçoit un numéro plus récent (date et heure). Pour réinstaller un paquet de même numéro : `sudo dnf reinstall` |
+| Mettre à jour | `git pull`, `packaging/build-rpm.sh`, puis `sudo dnf upgrade` avec le paquet indiqué à la fin du script (les services sont relancés, la base est mise à niveau au démarrage). Chaque construction reçoit un numéro plus récent (date et heure). Pour réinstaller un paquet de même numéro : `sudo dnf reinstall`. Avant une mise à jour depuis une version antérieure à la 0.3.1, lire le paragraphe sous ce tableau. |
 | Changer un réglage | `sudoedit /etc/trainux/trainux.env`, puis `sudo systemctl restart trainux-web trainux-admin` |
 | Changer de réseau ou de reverse proxy | `sudo trainux-setup firewall [--proxy <ip>] [--lan <réseau>]`, puis relancer les deux services |
 | Refaire le certificat (nouveau nom ou nouvelle adresse) | `sudo trainux-setup cert`, puis `sudo systemctl restart trainux-admin` |
@@ -123,7 +129,13 @@ Puis, depuis un navigateur : le nom de domaine du site, et `https://<machine>:30
 | Sauvegardes | automatiques, chaque jour, dans `/var/lib/trainux/backups` ; gestion dans la console |
 | Désinstaller | `sudo dnf remove trainux` (la base, les sauvegardes et la configuration restent ; les supprimer à la main : `/var/lib/trainux`, `/etc/trainux`, `/etc/systemd/system/trainux-*.service.d`) |
 
-Le fichier `/etc/trainux/trainux.env` n'est jamais écrasé par une mise à jour. Une installation plus ancienne, qui y avait inscrit des adresses, continue de fonctionner telle quelle ; pour revenir aux valeurs automatiques, mettre en commentaire les lignes `TRAINUX_BIND_HOST`, `TRAINUX_PUBLIC_ORIGIN`, `TRAINUX_ADMIN_ORIGINS` et `TRAINUX_TRUSTED_PROXIES`, puis relancer `trainux-setup init`.
+Le fichier `/etc/trainux/trainux.env` n'est jamais écrasé par une mise à jour.
+
+**Mise à jour depuis une version antérieure à la 0.3.1.** Les anciennes installations avaient inscrit leurs adresses dans `/etc/trainux/trainux.env` ; ces réglages restent acceptés et le site continue de fonctionner sans rien changer. Pour passer aux valeurs automatiques :
+
+1. vérifier d'abord que le reverse proxy transmet `Host` et `X-Forwarded-Proto` (étape 4). Tant que ce n'est pas le cas, garder la ligne `TRAINUX_PUBLIC_ORIGIN` : c'est elle qui indique au site qu'il est en https ;
+2. mettre en commentaire les lignes `TRAINUX_BIND_HOST`, `TRAINUX_PUBLIC_ORIGIN`, `TRAINUX_ADMIN_ORIGINS` et `TRAINUX_TRUSTED_PROXIES` ;
+3. relancer `sudo trainux-setup init --proxy <proxy>` (qui réécrit `TRAINUX_ADMIN_ALLOWED_CIDRS`), puis `sudo systemctl restart trainux-web trainux-admin`.
 
 ## 7. Ce qui protège l'installation
 
@@ -133,6 +145,7 @@ Le fichier `/etc/trainux/trainux.env` n'est jamais écrasé par une mise à jour
 - **Fichiers** : le code (`/opt/trainux`) appartient à root, le service ne peut pas le modifier. La configuration et la clé du certificat ne sont lisibles que par root et le groupe `trainux`.
 - **SELinux** : reste en mode « enforcing », rien n'est désactivé. Les services tournent dans le domaine générique des services (`unconfined_service_t`) : il n'y a pas de module SELinux propre à Trainux. Le cloisonnement vient de systemd (point précédent).
 - **Console en HTTPS** : le mot de passe admin ne circule pas en clair, même sur le réseau local.
+- **Console depuis la machine elle-même** : 127.0.0.1 fait partie des adresses autorisées (accès par tunnel SSH). La console reste protégée par son mot de passe, le blocage après échecs et la limitation de débit ; pour l'interdire, fixer `TRAINUX_ADMIN_ALLOWED_CIDRS` sans `127.0.0.0/8` (par exemple au seul réseau local).
 
 ### Console en http simple (non recommandé)
 

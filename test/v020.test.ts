@@ -234,7 +234,7 @@ test('accueil et connexion : boîtes ./trainux, citation, écran façon console'
   const app = buildWebApp(config, db);
   const visitor = new Client(app);
   const login = (await visitor.get('/login')).body;
-  assert.match(login, /<h1>Trainux 0\.3\.0 \(tty1\)<\/h1>/);
+  assert.match(login, /<h1>Trainux 0\.3\.1 \(tty1\)<\/h1>/);
   assert.match(login, /<label>trainux login: <input type="text" name="username"/);
   assert.match(login, /<label>Password: <input type="password" name="password"/);
   assert.match(login, /<button type="submit" class="wide secondary mono">su - invite<\/button>/);
