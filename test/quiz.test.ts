@@ -617,7 +617,7 @@ test('site : sans partie, les pages renvoient aux réglages ; arrêt et reprise'
   }
   await client.post('/quiz', setup(csrf));
   assert.equal((await client.get('/quiz/result')).headers.location, '/quiz/play', 'pas de bilan avant la fin');
-  assert.match((await client.get('/quiz')).body, /Une partie est en cours/);
+  assert.match((await client.get('/quiz')).body, /Partie en cours/);
   const page = (await client.get('/quiz/play')).body;
   await client.post('/quiz/answer', { _csrf: csrf, q: questionId(page), answer: 'r1' });
   assert.equal((await client.post('/quiz/abandon', { _csrf: csrf })).headers.location, '/quiz/result');

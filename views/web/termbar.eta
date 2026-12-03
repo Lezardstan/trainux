@@ -1,0 +1,9 @@
+<%/* En-tête façon fenêtre de terminal (GNOME) des réglages du Quizz (it.mode = 'quiz') et du Shell ('live'). */%>
+<% const dir = it.mode === 'quiz' ? 'quizz' : 'shell' %>
+<div class="termbar termbar-<%= it.mode %>">
+  <div class="termbar-head">
+    <span class="termbar-title mono"><%= it.session.username || 'invite' %>@trainux: ~/<%= dir %></span>
+    <span class="termbar-buttons" aria-hidden="true"><span class="tb-min"></span><span class="tb-max"></span><span class="tb-close"></span></span>
+  </div>
+  <h1>./trainux/<%= dir %><span class="visually-hidden"> — <%= it.t(it.mode === 'quiz' ? 'quiz.title' : 'live.title') %></span></h1>
+</div>

@@ -1,15 +1,13 @@
 <div class="setup">
-<h1><%= it.t('quiz.title') %></h1>
+<%~ include('./termbar', { ...it, mode: 'quiz' }) %>
+<% if (!it.inProgress) { %>
 <p><%= it.t('quiz.intro') %></p>
+<% } %>
 <% if (it.error) { %>
 <p role="alert"><%= it.error %></p>
 <% } %>
 <% if (it.inProgress) { %>
-<p><%= it.t('quiz.running') %> <a href="/quiz/play"><%= it.t('quiz.resume') %></a></p>
-<form method="post" action="/quiz/abandon">
-  <input type="hidden" name="_csrf" value="<%= it.csrf %>">
-  <button type="submit" class="secondary"><%= it.t('quiz.stop') %></button>
-</form>
+<%~ include('./paused', { ...it, mode: 'quiz' }) %>
 <% } %>
 <% if (it.guest) { %>
 <p class="note"><%= it.t('quiz.guest') %></p>

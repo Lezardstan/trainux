@@ -1,0 +1,940 @@
+# Explications « why » de Maxwell : expressions régulières (255 mauvaises réponses de 85 QCM).
+# Appliquées une seule fois au démarrage de trainux-admin, sans écraser un why déjà rempli.
+# Format : voir src/core/maxwell/seed-why.ts.
+category: regex
+questions:
+- text: Qu'est-ce qu'une expression régulière ?
+  why:
+  - choice: Une commande qui liste les fichiers
+    fr: Lister les fichiers, c'est ls ; une expression régulière n'est pas une commande.
+    en: Listing files is ls; a regular expression is not a command.
+  - choice: Un fichier de configuration du shell
+    fr: Les fichiers de configuration du shell sont ~/.bashrc ou ~/.bash_profile.
+    en: Shell configuration files are ~/.bashrc or ~/.bash_profile.
+  - choice: Une variable d'environnement
+    fr: Une variable d'environnement contient une valeur, comme $HOME ; une expression régulière décrit un motif.
+    en: An environment variable holds a value, such as $HOME; a regular expression describes a pattern.
+- text: Que désigne « ^ » au début d'une expression régulière ?
+  why:
+  - choice: La fin de la ligne
+    fr: La fin de la ligne, c'est « $ ».
+    en: The end of the line is "$".
+  - choice: N'importe quel caractère
+    fr: N'importe quel caractère, c'est « . ».
+    en: Any character is ".".
+  - choice: Une puissance
+    fr: 'Pas de calcul dans une expression régulière : « ^ » est une ancre.'
+    en: 'No arithmetic in a regular expression: "^" is an anchor.'
+- text: Que désigne « $ » à la fin d'une expression régulière ?
+  why:
+  - choice: Une variable
+    fr: 'Dans le motif, entre apostrophes, « $ » final n''est pas une variable : c''est la fin de ligne.'
+    en: 'In the pattern, between single quotes, a final "$" is not a variable: it is the end of the line.'
+  - choice: Le début de la ligne
+    fr: Le début de la ligne, c'est « ^ ».
+    en: The start of the line is "^".
+  - choice: Un chiffre
+    fr: Un chiffre, c'est « [0-9] ».
+    en: A digit is "[0-9]".
+- text: Que désigne le point « . » dans une expression régulière ?
+  why:
+  - choice: Un point, et seulement un point
+    fr: 'Pour un vrai point, il faut l''échapper : « \. ».'
+    en: 'For a real dot, escape it: "\.".'
+  - choice: Le dossier courant
+    fr: Le dossier courant, c'est « . » dans un chemin, pas dans un motif.
+    en: The current directory is "." in a path, not in a pattern.
+  - choice: Zéro ou plusieurs caractères
+    fr: Zéro ou plusieurs caractères quelconques, c'est « .* ».
+    en: Zero or more of any character is ".*".
+- text: Que désigne « * » placé après un caractère, comme dans « ab*c » ?
+  why:
+  - choice: N'importe quelle suite de caractères, comme dans le shell
+    fr: Dans le shell, * remplace tout ; dans une expression régulière, il répète ce qui précède.
+    en: In the shell, * stands for anything; in a regular expression, it repeats what comes before.
+  - choice: Au moins une fois le caractère qui précède
+    fr: Au moins une fois, c'est « + » en syntaxe étendue.
+    en: At least once is "+" in extended syntax.
+  - choice: Une étoile, et rien d'autre
+    fr: 'Pour une vraie étoile, il faut l''échapper : « \* ».'
+    en: 'For a real star, escape it: "\*".'
+- text: Que trouve le motif « [abc] » ?
+  why:
+  - choice: Le mot « abc »
+    fr: Les crochets décrivent un seul caractère parmi une liste.
+    en: Brackets describe one single character from a list.
+  - choice: Tout sauf a, b et c
+    fr: Tout sauf, c'est « [^abc] ».
+    en: Anything but is "[^abc]".
+  - choice: Les lettres de a à c, répétées
+    fr: Sans « * » ou « + » après, rien n'est répété.
+    en: Without "*" or "+" after it, nothing is repeated.
+- text: Quel motif trouve un chiffre, n'importe lequel ?
+  why:
+  - choice: '[0,9]'
+    fr: '« [0,9] » trouve 0, la virgule ou 9 : trois caractères seulement.'
+    en: '"[0,9]" matches 0, the comma or 9: only three characters.'
+  - choice: (0-9)
+    fr: 'Les parenthèses forment un groupe : « (0-9) » cherche le texte 0-9.'
+    en: 'Parentheses make a group: "(0-9)" looks for the text 0-9.'
+  - choice: '{0-9}'
+    fr: Les accolades servent à compter les répétitions.
+    en: Braces are used to count repetitions.
+- text: Que fait « grep -i erreur journal.log » ?
+  why:
+  - choice: Il affiche les lignes sans « erreur »
+    fr: Les lignes qui ne correspondent pas, c'est -v.
+    en: Non-matching lines is -v.
+  - choice: Il numérote les lignes trouvées
+    fr: Numéroter, c'est -n.
+    en: Numbering is -n.
+  - choice: Il cherche dans les sous-dossiers
+    fr: Chercher dans les sous-dossiers, c'est -r.
+    en: Searching subdirectories is -r.
+- text: Que fait « grep -v '^#' sshd_config » ?
+  why:
+  - choice: Il affiche seulement les commentaires
+    fr: 'Sans -v, il afficherait les lignes qui commencent par #.'
+    en: 'Without -v, it would print the lines starting with #.'
+  - choice: Il supprime les commentaires du fichier
+    fr: grep ne modifie jamais le fichier ; il affiche.
+    en: grep never edits the file; it prints.
+  - choice: Il affiche la version de grep
+    fr: La version, c'est grep -V (majuscule).
+    en: The version is grep -V (uppercase).
+- text: Comment chercher un vrai point, par exemple dans « fichier.txt » ?
+  why:
+  - choice: fichier.txt
+    fr: 'Ici le point est un joker : « fichierXtxt » correspondrait aussi.'
+    en: 'Here the dot is a wildcard: "fichierXtxt" would match too.'
+  - choice: fichier*txt
+    fr: '« * » répète le « r » qui précède : ce n''est pas un point.'
+    en: '"*" repeats the preceding "r": it is not a dot.'
+  - choice: fichier[.]*txt
+    fr: '« [.]* » accepte aussi zéro point : « fichiertxt » correspondrait.'
+    en: '"[.]*" also accepts zero dots: "fichiertxt" would match.'
+- text: Que trouve « ^$ » ?
+  why:
+  - choice: Les lignes qui contiennent un dollar
+    fr: Ici « $ » est l'ancre de fin de ligne, pas un dollar.
+    en: Here "$" is the end-of-line anchor, not a dollar sign.
+  - choice: Toutes les lignes
+    fr: Toutes les lignes, ce serait « ^ » seul ou « .* ».
+    en: Every line would be "^" alone or ".*".
+  - choice: Aucune ligne
+    fr: 'Une ligne vide commence et finit au même endroit : elle correspond.'
+    en: 'An empty line starts and ends at the same spot: it matches.'
+- text: Que trouve « [^0-9] » ?
+  why:
+  - choice: Un chiffre en début de ligne
+    fr: Entre crochets, « ^ » en premier veut dire « sauf » ; le début de ligne, c'est « ^[0-9] ».
+    en: Inside brackets, a leading "^" means "except"; a line start would be "^[0-9]".
+  - choice: Un chiffre
+    fr: Un chiffre, c'est « [0-9] », sans le « ^ ».
+    en: A digit is "[0-9]", without the "^".
+  - choice: Les lignes vides
+    fr: Les lignes vides, c'est « ^$ ».
+    en: Empty lines is "^$".
+- text: Que compte « grep -c ssh /etc/services » ?
+  why:
+  - choice: Le nombre de fois où « ssh » apparaît
+    fr: '-c compte des lignes : deux « ssh » sur une ligne comptent pour un.'
+    en: '-c counts lines: two "ssh" on one line count as one.'
+  - choice: Le nombre de caractères du fichier
+    fr: Compter les caractères, c'est wc -c.
+    en: Counting characters is wc -c.
+  - choice: Le nombre de fichiers trouvés
+    fr: Lister les fichiers trouvés, c'est -l.
+    en: Listing matching files is -l.
+- text: Que fait l'option -n de grep ?
+  why:
+  - choice: Elle n'affiche rien
+    fr: Ne rien afficher, c'est -q.
+    en: Printing nothing is -q.
+  - choice: Elle inverse la recherche
+    fr: Inverser, c'est -v.
+    en: Inverting is -v.
+  - choice: Elle limite le nombre de résultats
+    fr: Limiter, c'est -m.
+    en: Limiting is -m.
+- text: Que trouve « .* » ?
+  why:
+  - choice: Un point suivi d'une étoile
+    fr: 'Ce sont deux caractères spéciaux : un joker répété.'
+    en: 'These are two special characters: a repeated wildcard.'
+  - choice: Les fichiers cachés
+    fr: « .* » est un motif du shell pour les fichiers cachés, pas dans une expression régulière.
+    en: '".*" is a shell glob for hidden files, not in a regular expression.'
+  - choice: Au moins un caractère
+    fr: '« * » accepte zéro répétition : la suite peut être vide.'
+    en: '"*" accepts zero repetitions: the sequence can be empty.'
+- text: Pourquoi entoure-t-on souvent le motif d'apostrophes, comme dans grep 'a*b' ?
+  why:
+  - choice: Pour que la recherche ignore les majuscules
+    fr: Ignorer la casse, c'est -i.
+    en: Ignoring case is -i.
+  - choice: Parce que grep l'exige toujours
+    fr: 'Un motif sans caractère spécial marche sans apostrophes : grep root /etc/passwd.'
+    en: 'A pattern without special characters works without quotes: grep root /etc/passwd.'
+  - choice: Pour chercher le mot entier
+    fr: Le mot entier, c'est -w.
+    en: The whole word is -w.
+- text: Quel motif trouve « gris » et « gras » mais pas « gros » ?
+  why:
+  - choice: gr.s
+    fr: Le point accepte aussi le « o » de gros.
+    en: The dot also accepts the "o" of gros.
+  - choice: gr[a-o]s
+    fr: L'intervalle a-o contient i, a… et o.
+    en: The a-o range contains i, a… and o.
+  - choice: gr*s
+    fr: '« r* » répète le r : ni gris ni gras ne correspondent ainsi.'
+    en: '"r*" repeats the r: neither gris nor gras match that way.'
+- text: Que change l'option -E de grep ?
+  why:
+  - choice: Elle cherche dans les fichiers exécutables
+    fr: -E concerne la syntaxe du motif, pas le type de fichier.
+    en: -E is about the pattern syntax, not the file type.
+  - choice: Elle désactive les expressions régulières
+    fr: Désactiver les expressions régulières, c'est -F.
+    en: Disabling regular expressions is -F.
+  - choice: Elle affiche les erreurs
+    fr: '-E n''a rien à voir avec les erreurs : E comme Extended.'
+    en: '-E has nothing to do with errors: E for Extended.'
+- text: En syntaxe étendue, que veut dire « + » dans « [0-9]+ » ?
+  why:
+  - choice: Zéro ou plusieurs chiffres
+    fr: Zéro ou plus, c'est « * ».
+    en: Zero or more is "*".
+  - choice: Un chiffre suivi d'un signe plus
+    fr: En syntaxe étendue, « + » est un quantificateur ; « \+ » serait un vrai plus.
+    en: In extended syntax, "+" is a quantifier; "\+" would be a real plus.
+  - choice: L'addition des chiffres
+    fr: Une expression régulière ne calcule rien.
+    en: A regular expression computes nothing.
+- text: En syntaxe étendue, que trouve « colou?r » ?
+  why:
+  - choice: colour seulement
+    fr: '« ? » rend le u facultatif : color correspond aussi.'
+    en: '"?" makes the u optional: color matches too.'
+  - choice: colouur
+    fr: « ? » permet zéro ou une fois, pas deux.
+    en: '"?" allows zero or one time, not two.'
+  - choice: colo suivi de n'importe quel caractère puis r
+    fr: N'importe quel caractère, c'est « . », pas « ? ».
+    en: Any character is ".", not "?".
+- text: Que trouve grep -E 'chat|chien' ?
+  why:
+  - choice: Les lignes qui contiennent chat et chien
+    fr: '« | » est un « ou » : une seule des deux suffit.'
+    en: '"|" is an "or": either one is enough.'
+  - choice: La sortie de chat envoyée à chien
+    fr: Entre apostrophes, « | » n'est pas un tube du shell.
+    en: Between quotes, "|" is not a shell pipe.
+  - choice: Le texte « chat|chien »
+    fr: En syntaxe étendue, « | » est l'alternative ; en syntaxe de base, il serait du texte.
+    en: In extended syntax, "|" is alternation; in basic syntax, it would be text.
+- text: Que trouve grep -E '^[0-9]{3}$' ?
+  why:
+  - choice: Les lignes qui contiennent le nombre 3
+    fr: « {3} » répète ce qui précède 3 fois.
+    en: '"{3}" repeats what comes before 3 times.'
+  - choice: Les lignes d'au moins 3 chiffres
+    fr: Au moins 3, ce serait « {3,} » ; ici ^ et $ bornent la ligne.
+    en: At least 3 would be "{3,}"; here ^ and $ bound the line.
+  - choice: Les 3 premières lignes
+    fr: Les premières lignes, c'est head -n 3.
+    en: The first lines is head -n 3.
+- text: Que désigne la classe « [[:digit:]] » ?
+  why:
+  - choice: Les caractères d, i, g et t
+    fr: « [:digit:] » est un nom de classe ; il doit être entre doubles crochets.
+    en: '"[:digit:]" is a class name; it must be inside double brackets.'
+  - choice: Une lettre
+    fr: Une lettre, c'est « [[:alpha:]] ».
+    en: A letter is "[[:alpha:]]".
+  - choice: Un espace
+    fr: Un espace, c'est « [[:space:]] » ou « [[:blank:]] ».
+    en: A space is "[[:space:]]" or "[[:blank:]]".
+- text: Que fait l'option -o de grep ?
+  why:
+  - choice: Elle écrit le résultat dans un fichier
+    fr: Écrire dans un fichier, c'est la redirection « > ».
+    en: Writing to a file is the ">" redirection.
+  - choice: Elle cherche la première occurrence seulement
+    fr: S'arrêter après N lignes, c'est -m N.
+    en: Stopping after N lines is -m N.
+  - choice: Elle affiche les lignes sans correspondance
+    fr: Les lignes sans correspondance, c'est -v.
+    en: Non-matching lines is -v.
+- text: Que fait l'option -x de grep ?
+  why:
+  - choice: Le motif doit être un mot entier
+    fr: Le mot entier, c'est -w.
+    en: A whole word is -w.
+  - choice: Elle cherche dans les fichiers exécutables
+    fr: -x ne regarde pas les droits des fichiers.
+    en: -x does not look at file permissions.
+  - choice: Elle affiche en hexadécimal
+    fr: grep n'affiche pas en hexadécimal ; c'est le rôle de xxd ou od.
+    en: grep does not print in hexadecimal; that is xxd or od.
+- text: Que fait l'option -w de grep ?
+  why:
+  - choice: Elle compte les mots
+    fr: Compter les mots, c'est wc -w.
+    en: Counting words is wc -w.
+  - choice: Elle écrit dans le fichier
+    fr: grep ne modifie jamais le fichier.
+    en: grep never edits the file.
+  - choice: Elle attend la fin du fichier
+    fr: Suivre un fichier qui grandit, c'est tail -f.
+    en: Following a growing file is tail -f.
+- text: Que fait « sed 's/chat/chien/' animaux.txt » ?
+  why:
+  - choice: Il remplace tous les « chat » de chaque ligne
+    fr: 'Pour toutes les occurrences d''une ligne, il faut le drapeau g : s/chat/chien/g.'
+    en: 'For every occurrence on a line, you need the g flag: s/chat/chien/g.'
+  - choice: Il modifie animaux.txt sur le disque
+    fr: Sans -i, sed affiche le résultat et laisse le fichier intact.
+    en: Without -i, sed prints the result and leaves the file alone.
+  - choice: Il supprime les lignes qui contiennent chat
+    fr: Supprimer des lignes, c'est sed '/chat/d'.
+    en: Deleting lines is sed '/chat/d'.
+- text: Dans « sed 's/a/b/g' », que veut dire le « g » final ?
+  why:
+  - choice: Ignorer les majuscules
+    fr: Ignorer la casse, c'est le drapeau I (GNU).
+    en: Ignoring case is the I flag (GNU).
+  - choice: Modifier le fichier sur place
+    fr: Sur place, c'est l'option -i de sed.
+    en: In place is sed's -i option.
+  - choice: Utiliser la syntaxe étendue
+    fr: La syntaxe étendue, c'est l'option -E de sed.
+    en: Extended syntax is sed's -E option.
+- text: 'Dans le remplacement de sed, que représente « & » ? Exemple : sed ''s/[0-9][0-9]*/(&)/'''
+  why:
+  - choice: Un et commercial, tel quel
+    fr: Pour un vrai « & », il faut écrire « \& ».
+    en: For a real "&", write "\&".
+  - choice: Le premier groupe entre parenthèses
+    fr: Le premier groupe, c'est « \1 ».
+    en: The first group is "\1".
+  - choice: Le lancement en arrière-plan
+    fr: Entre apostrophes, « & » n'est pas lu par le shell.
+    en: Between quotes, "&" is not read by the shell.
+- text: Que fait « sed -n '/erreur/p' journal.log » ?
+  why:
+  - choice: Il affiche chaque ligne deux fois
+    fr: 'Ce serait sans -n : sed afficherait toutes les lignes, plus une seconde fois celles qui correspondent.'
+    en: 'That would be without -n: sed would print every line, plus the matching ones a second time.'
+  - choice: Il numérote les lignes
+    fr: Afficher un numéro de ligne, c'est la commande « = » de sed.
+    en: Printing a line number is sed's "=" command.
+  - choice: Il supprime les erreurs
+    fr: Supprimer, c'est la commande d.
+    en: Deleting is the d command.
+- text: Quel motif trouve une lettre minuscule non accentuée ?
+  why:
+  - choice: '[A-Z]'
+    fr: « [A-Z] » désigne les majuscules.
+    en: '"[A-Z]" stands for uppercase letters.'
+  - choice: '[a..z]'
+    fr: 'Sans tiret, ce n''est pas un intervalle : « [a..z] » trouve a, le point ou z.'
+    en: 'Without a dash, it is not a range: "[a..z]" matches a, the dot or z.'
+  - choice: (a-z)
+    fr: 'Les parenthèses forment un groupe : « (a-z) » cherche le texte a-z.'
+    en: 'Parentheses form a group: "(a-z)" looks for the text a-z.'
+- text: Quel motif trouve une ligne qui commence par une majuscule ?
+  why:
+  - choice: '[^A-Z]'
+    fr: « [^A-Z] » est un caractère qui n'est pas une majuscule, n'importe où.
+    en: '"[^A-Z]" is a character that is not uppercase, anywhere.'
+  - choice: '[A-Z]^'
+    fr: '« ^ » est une ancre de début : il se place en tête du motif.'
+    en: '"^" is a start anchor: it goes at the head of the pattern.'
+  - choice: ^A-Z
+    fr: Sans crochets, « A-Z » est le texte A, tiret, Z.
+    en: Without brackets, "A-Z" is the text A, dash, Z.
+- text: En syntaxe de base (grep sans -E), comment écrire « un ou plusieurs chiffres » ?
+  why:
+  - choice: '[0-9]+'
+    fr: En syntaxe de base, « + » est un simple plus (sauf « \+ » de GNU).
+    en: In basic syntax, "+" is a plain plus (except GNU's "\+").
+  - choice: '[0-9]*'
+    fr: '« * » accepte zéro chiffre : toutes les lignes correspondraient.'
+    en: '"*" accepts zero digits: every line would match.'
+  - choice: '[0-9]{1,}'
+    fr: En syntaxe de base, les accolades s'écrivent « \{1,\} ».
+    en: In basic syntax, braces are written "\{1,\}".
+- text: Que trouve grep -E '^(ab)+$' ?
+  why:
+  - choice: 'Les lignes faites de a puis de b répétés : abbb…'
+    fr: Les parenthèses font répéter le groupe « ab » entier, pas seulement le b.
+    en: The parentheses repeat the whole "ab" group, not just the b.
+  - choice: Les lignes qui contiennent « (ab)+ »
+    fr: Avec -E, parenthèses et « + » sont spéciaux, pas du texte.
+    en: With -E, parentheses and "+" are special, not text.
+  - choice: Les lignes faites de a et de b dans n'importe quel ordre
+    fr: N'importe quel ordre, ce serait « ^[ab]+$ ».
+    en: Any order would be "^[ab]+$".
+- text: En syntaxe étendue, que veut dire « {2,4} » après un caractère ?
+  why:
+  - choice: 2 fois ou 4 fois, pas 3
+    fr: 'C''est un intervalle : 3 est compris.'
+    en: 'It is a range: 3 is included.'
+  - choice: Le texte « {2,4} »
+    fr: Avec -E, les accolades comptent les répétitions.
+    en: With -E, braces count repetitions.
+  - choice: Les caractères 2, virgule et 4
+    fr: Une liste de caractères s'écrit entre crochets, pas entre accolades.
+    en: A list of characters goes between brackets, not braces.
+- text: Avec sed -E, que donne « echo 'Dupont Jean' | sed -E 's/(\w+) (\w+)/\2 \1/' » ?
+  why:
+  - choice: Dupont Jean
+    fr: \2 \1 inverse les deux groupes capturés.
+    en: \2 \1 swaps the two captured groups.
+  - choice: \2 \1
+    fr: \1 et \2 sont remplacés par le texte des groupes.
+    en: \1 and \2 are replaced by the groups' text.
+  - choice: DupontJean
+    fr: L'espace entre \2 et \1 est gardé dans le remplacement.
+    en: The space between \2 and \1 is kept in the replacement.
+- text: Pourquoi « sed 's/<.*>//' » appliqué à « <b>gras</b> » efface-t-il toute la ligne ?
+  why:
+  - choice: Parce que sed ne gère pas les chevrons
+    fr: Les chevrons sont des caractères ordinaires pour sed.
+    en: Angle brackets are ordinary characters for sed.
+  - choice: Parce qu'il manque le drapeau g
+    fr: 'Avec g, le résultat serait le même : la première correspondance prend déjà tout.'
+    en: 'With g, the result would be the same: the first match already takes everything.'
+  - choice: Parce que « .* » ne trouve qu'un caractère
+    fr: « .* » trouve autant de caractères que possible.
+    en: '".*" matches as many characters as possible.'
+- text: Quel motif trouve un texte entre guillemets doubles, sans déborder sur les suivants ?
+  why:
+  - choice: '".*"'
+    fr: '« .* » est gourmand : il irait jusqu''au dernier guillemet de la ligne.'
+    en: '".*" is greedy: it would run to the last quote of the line.'
+  - choice: '".*?"'
+    fr: « *? » (non gourmand) n'existe pas en POSIX ; il faut grep -P.
+    en: '"*?" (lazy) does not exist in POSIX; you need grep -P.'
+  - choice: '"["]*"'
+    fr: 'Cette liste ne contient que le guillemet : elle trouve des guillemets, pas le texte entre eux.'
+    en: 'This list holds only the quote: it matches quotes, not the text between them.'
+- text: Que fait « sed '/^#/d' fichier.conf » ?
+  why:
+  - choice: 'Il supprime les # en début de ligne mais garde le texte'
+    fr: 'd supprime la ligne entière ; retirer le # seul, ce serait s/^#//.'
+    en: 'd deletes the whole line; removing just the # would be s/^#//.'
+  - choice: Il efface ces lignes dans le fichier sur le disque
+    fr: Sans -i, le fichier reste intact.
+    en: Without -i, the file is left alone.
+  - choice: Il n'affiche que les commentaires
+    fr: Ce serait sed -n '/^#/p'.
+    en: That would be sed -n '/^#/p'.
+- text: Que fait l'option -F de grep ?
+  why:
+  - choice: Elle cherche dans les noms de fichiers
+    fr: Chercher des noms de fichiers, c'est find -name.
+    en: Searching file names is find -name.
+  - choice: Elle force la syntaxe étendue
+    fr: La syntaxe étendue, c'est -E.
+    en: Extended syntax is -E.
+  - choice: Elle suit le fichier en continu
+    fr: Suivre un fichier, c'est tail -f.
+    en: Following a file is tail -f.
+- text: Que veut dire « ^ » dans « [a^b] » ?
+  why:
+  - choice: « Sauf a et b »
+    fr: « ^ » ne veut dire « sauf » que juste après « [ ».
+    en: '"^" means "except" only right after "[".'
+  - choice: Un début de ligne
+    fr: Entre crochets, il n'y a pas d'ancre.
+    en: There are no anchors inside brackets.
+  - choice: Une erreur de syntaxe
+    fr: 'Le motif est valide : il trouve a, ^ ou b.'
+    en: 'The pattern is valid: it matches a, ^ or b.'
+- text: Comment mettre un tiret dans une liste entre crochets sans créer d'intervalle ?
+  why:
+  - choice: 'L''échapper : [a\-z]'
+    fr: En POSIX, la barre oblique inverse n'a pas de sens spécial entre crochets.
+    en: In POSIX, the backslash has no special meaning inside brackets.
+  - choice: 'Le doubler : [a--z]'
+    fr: « a--z » serait lu comme un intervalle bizarre, pas comme un tiret.
+    en: '"a--z" would be read as an odd range, not as a dash.'
+  - choice: C'est impossible
+    fr: 'C''est possible : en tête ou en fin de liste.'
+    en: 'It can: at the start or end of the list.'
+- text: Que trouve « \<log\> » avec grep ?
+  why:
+  - choice: Le texte « <log> » avec ses chevrons
+    fr: « \< » et « \> » sont des limites de mot (GNU), pas des chevrons.
+    en: '"\<" and "\>" are word boundaries (GNU), not angle brackets.'
+  - choice: Les lignes qui commencent par log
+    fr: Le début de ligne, c'est « ^log ».
+    en: The line start is "^log".
+  - choice: Toutes les lignes sauf celles avec log
+    fr: Inverser, c'est -v.
+    en: Inverting is -v.
+- text: Que fait « sed -i 's/8080/8443/' app.conf » ?
+  why:
+  - choice: Il affiche le résultat sans toucher au fichier
+    fr: C'est le comportement sans -i ; -i écrit dans le fichier.
+    en: That is the behaviour without -i; -i writes into the file.
+  - choice: Il ignore les majuscules
+    fr: -i de sed veut dire in-place, pas ignore-case (contrairement à grep).
+    en: sed's -i means in-place, not ignore-case (unlike grep).
+  - choice: Il demande confirmation avant chaque remplacement
+    fr: sed ne pose jamais de question.
+    en: sed never asks.
+- text: Pourquoi écrire « sed 's#/usr/local#/opt#' » plutôt qu'avec des « / » ?
+  why:
+  - choice: 'Parce que « # » est obligatoire pour les chemins'
+    fr: 'N''importe quel caractère peut servir de séparateur ; # n''est qu''un choix.'
+    en: 'Any character can be the separator; # is just a choice.'
+  - choice: Pour mettre la ligne en commentaire
+    fr: 'Ici # n''est qu''un séparateur, pas un commentaire.'
+    en: 'Here # is just a separator, not a comment.'
+  - choice: Pour activer la syntaxe étendue
+    fr: La syntaxe étendue, c'est -E.
+    en: Extended syntax is -E.
+- text: En syntaxe de base, comment écrit-on « exactement 3 chiffres » ?
+  why:
+  - choice: '[0-9]{3}'
+    fr: 'En syntaxe de base, des accolades seules sont du texte : il faut « \{3\} ».'
+    en: 'In basic syntax, bare braces are text: you need "\{3\}".'
+  - choice: '[0-9]*3'
+    fr: Cela trouve des chiffres suivis d'un 3.
+    en: That matches digits followed by a 3.
+  - choice: '[0-9](3)'
+    fr: Les parenthèses ne comptent pas les répétitions.
+    en: Parentheses do not count repetitions.
+- text: Que trouve grep -E '^(oui|non)$' ?
+  why:
+  - choice: Les lignes qui commencent par oui ou finissent par non
+    fr: C'est ce que ferait « ^oui|non$ » sans parenthèses.
+    en: That is what "^oui|non$" would do without parentheses.
+  - choice: Les lignes qui contiennent oui ou non n'importe où
+    fr: « ^ » et « $ » bornent toute la ligne.
+    en: '"^" and "$" bound the whole line.'
+  - choice: Les lignes « (oui|non) »
+    fr: Avec -E, parenthèses et « | » sont spéciaux.
+    en: With -E, parentheses and "|" are special.
+- text: Que trouve grep -E '^ab|cd$' ?
+  why:
+  - choice: Les lignes qui valent exactement ab ou cd
+    fr: 'Ce serait « ^(ab|cd)$ » : « | » sépare tout le motif en deux.'
+    en: 'That would be "^(ab|cd)$": "|" splits the whole pattern in two.'
+  - choice: Les lignes qui commencent par ab et finissent par cd
+    fr: Ce serait « ^ab.*cd$ ».
+    en: That would be "^ab.*cd$".
+  - choice: Les lignes « abcd »
+    fr: « | » est une alternative, pas une concaténation.
+    en: '"|" is an alternative, not a concatenation.'
+- text: Que fait « find /var/log -regex '.*\.log' » ?
+  why:
+  - choice: Il liste les fichiers qui contiennent « .log »
+    fr: find -regex regarde le chemin, pas le contenu ; le contenu, c'est grep.
+    en: find -regex looks at the path, not the content; the content is grep.
+  - choice: Il compare seulement le nom, sans le dossier
+    fr: -regex porte sur le chemin entier ; c'est pourquoi le motif commence par « .* ».
+    en: -regex applies to the whole path; that is why the pattern starts with ".*".
+  - choice: Il supprime les fichiers .log
+    fr: Supprimer, ce serait -delete.
+    en: Deleting would be -delete.
+- text: Combien de lignes affiche « printf 'a1\nb\n22\n' | grep '[0-9]' » ?
+  why:
+  - choice: '1'
+    fr: a1 et 22 contiennent chacune au moins un chiffre.
+    en: a1 and 22 each contain at least one digit.
+  - choice: '3'
+    fr: « b » ne contient aucun chiffre.
+    en: '"b" contains no digit.'
+  - choice: '0'
+    fr: 'Le motif n''est pas ancré : un chiffre n''importe où suffit.'
+    en: 'The pattern is not anchored: a digit anywhere is enough.'
+- text: Que fait « grep -E -o '[A-Z][a-z]+' » sur « Paris et Lyon » ?
+  why:
+  - choice: La ligne entière
+    fr: -o n'affiche que les parties trouvées.
+    en: -o prints only the matching parts.
+  - choice: Paris seulement
+    fr: -o affiche toutes les correspondances de la ligne, pas seulement la première.
+    en: -o prints every match on the line, not only the first.
+  - choice: et
+    fr: « et » commence par une minuscule.
+    en: '"et" starts with a lowercase letter.'
+- text: Quel motif étendu décrit le mieux la forme d'une adresse IPv4 ?
+  why:
+  - choice: '[0-9]+.[0-9]+.[0-9]+.[0-9]+'
+    fr: 'Les points non échappés acceptent n''importe quel caractère : 1a2b3c4 correspondrait.'
+    en: 'Unescaped dots accept any character: 1a2b3c4 would match.'
+  - choice: ([0-9]{3}\.){4}
+    fr: 'Cela exige 3 chiffres par nombre et un point final : 10.0.0.1 échouerait.'
+    en: 'That requires 3 digits per number and a trailing dot: 10.0.0.1 would fail.'
+  - choice: '[0-9.]+'
+    fr: 'Cela accepte aussi 1.2 ou 999...1 : la forme n''est pas contrôlée.'
+    en: 'That also accepts 1.2 or 999...1: the shape is not checked.'
+- text: Pourquoi grep -E '\d+' ne trouve-t-il pas les chiffres comme attendu ?
+  why:
+  - choice: Parce qu'il manque l'option -o
+    fr: -o change l'affichage, pas ce que le motif reconnaît.
+    en: -o changes the output, not what the pattern recognises.
+  - choice: Parce que « + » n'existe pas avec -E
+    fr: « + » existe bien en syntaxe étendue ; c'est « \d » le problème.
+    en: '"+" does exist in extended syntax; "\d" is the problem.'
+  - choice: Parce que \d désigne les dossiers
+    fr: 'Rien à voir avec les dossiers : c''est une classe Perl.'
+    en: 'Nothing to do with directories: it is a Perl class.'
+- text: Quelle option de grep GNU active les expressions régulières de Perl (\d, *?, (?=…)) ?
+  why:
+  - choice: -E
+    fr: '-E est la syntaxe étendue POSIX : ni \d, ni *?, ni (?=…).'
+    en: '-E is POSIX extended syntax: no \d, *? or (?=…).'
+  - choice: -X
+    fr: -X n'est pas une option documentée pour ça.
+    en: -X is not a documented option for this.
+  - choice: -R
+    fr: -R cherche récursivement en suivant les liens.
+    en: -R searches recursively, following links.
+- text: Comment chercher le motif « -v » avec grep sans qu'il soit pris pour une option ?
+  why:
+  - choice: grep '-v' fichier
+    fr: 'Les apostrophes sont retirées par le shell : grep reçoit -v et le prend pour une option.'
+    en: 'The quotes are removed by the shell: grep receives -v and takes it as an option.'
+  - choice: grep \-v fichier
+    fr: 'Le shell retire la barre oblique : grep reçoit toujours -v.'
+    en: 'The shell removes the backslash: grep still receives -v.'
+  - choice: grep -F -v fichier
+    fr: '-F ne change rien : -v est lu comme l''option d''inversion.'
+    en: '-F changes nothing: -v is read as the invert option.'
+- text: Que donne « echo 'un deux deux trois' | sed 's/deux/2/2' » ?
+  why:
+  - choice: un 2 deux trois
+    fr: Le 2 final demande la deuxième occurrence, pas la première.
+    en: The final 2 asks for the second occurrence, not the first.
+  - choice: un 2 2 trois
+    fr: Pour toutes les occurrences, il faudrait g.
+    en: For every occurrence, you would need g.
+  - choice: un deux deux trois
+    fr: 'La deuxième occurrence existe : elle est remplacée.'
+    en: 'The second occurrence exists: it is replaced.'
+- text: Que fait « sed -n '/^BEGIN/,/^END/p' » ?
+  why:
+  - choice: Il affiche les lignes BEGIN et END seulement
+    fr: 'La virgule décrit un intervalle : tout ce qui est entre les deux est pris.'
+    en: 'The comma describes a range: everything in between is taken.'
+  - choice: Il supprime les blocs BEGIN…END
+    fr: p affiche ; supprimer serait d.
+    en: p prints; deleting would be d.
+  - choice: Il affiche les lignes qui contiennent BEGIN ou END
+    fr: Ce serait « /BEGIN\|END/p ».
+    en: That would be "/BEGIN\|END/p".
+- text: Pourquoi « [a-z] » peut-il trouver « é » selon la configuration ?
+  why:
+  - choice: Parce que é est un chiffre
+    fr: é est une lettre accentuée.
+    en: é is an accented letter.
+  - choice: Parce que grep ignore toujours les accents
+    fr: grep n'ignore pas les accents par défaut.
+    en: grep does not ignore accents by default.
+  - choice: C'est impossible
+    fr: 'C''est possible : l''ordre des caractères suit la locale.'
+    en: 'It can: character order follows the locale.'
+- text: Pour trouver aussi les lettres accentuées, quelle classe utiliser ?
+  why:
+  - choice: '[a-zA-Z]'
+    fr: Hors de certaines locales, cet intervalle ne contient que l'ASCII.
+    en: Outside some locales, this range contains only ASCII.
+  - choice: '[[:alnum:]]'
+    fr: Elle marche aussi pour les lettres, mais ajoute les chiffres.
+    en: It works for letters too, but adds digits.
+  - choice: \w
+    fr: '« \w » ajoute chiffres et « _ » : ce n''est pas « une lettre ».'
+    en: '"\w" adds digits and "_": it is not "a letter".'
+- text: Que fait « grep -rlE 'password\s*=' /etc » ?
+  why:
+  - choice: Il affiche les lignes trouvées avec leur numéro
+    fr: -l n'affiche que les noms de fichiers ; le numéro, ce serait -n.
+    en: -l prints only file names; the number would be -n.
+  - choice: Il change les mots de passe
+    fr: grep ne modifie rien.
+    en: grep changes nothing.
+  - choice: Il ne cherche que dans /etc, pas dans les sous-dossiers
+    fr: -r descend dans les sous-dossiers.
+    en: -r descends into subdirectories.
+- text: Avec sed -E, quelle commande transforme « 2026-12-03 » en « 03/12/2026 » ?
+  why:
+  - choice: sed -E 's#([0-9]{4})-([0-9]{2})-([0-9]{2})#\1/\2/\3#'
+    fr: '\1/\2/\3 garde l''ordre d''origine : 2026/12/03.'
+    en: '\1/\2/\3 keeps the original order: 2026/12/03.'
+  - choice: sed 's#([0-9]{4})-([0-9]{2})-([0-9]{2})#\3/\2/\1#'
+    fr: 'Sans -E, parenthèses et accolades sont du texte : rien ne correspond.'
+    en: 'Without -E, parentheses and braces are text: nothing matches.'
+  - choice: sed -E 's/-/\//g'
+    fr: 'Cela donne 2026/12/03 : l''ordre n''est pas inversé.'
+    en: 'That gives 2026/12/03: the order is not reversed.'
+- text: Que fait « sed 's/^[ \t]*//' » ?
+  why:
+  - choice: Il retire tous les espaces de la ligne
+    fr: '« ^ » ancre au début : seuls les blancs de tête sont pris.'
+    en: '"^" anchors at the start: only leading blanks are taken.'
+  - choice: Il retire les espaces en fin de ligne
+    fr: La fin de ligne serait « [ \t]*$ ».
+    en: The line end would be "[ \t]*$".
+  - choice: Il retire les lignes vides
+    fr: Retirer des lignes, ce serait d.
+    en: Removing lines would be d.
+- text: Quel motif étendu trouve une ligne qui contient « erreur » ou « échec », quelle que soit la casse, avec grep -iE ?
+  why:
+  - choice: '[erreur|échec]'
+    fr: Les crochets décrivent un seul caractère parmi e, r, u, |, é, c, h.
+    en: Brackets describe one single character among e, r, u, |, é, c, h.
+  - choice: (erreur)(échec)
+    fr: Cela exige erreur immédiatement suivi de échec.
+    en: That requires erreur immediately followed by échec.
+  - choice: erreur&échec
+    fr: « & » n'est pas un opérateur des expressions régulières.
+    en: '"&" is not a regular expression operator.'
+- text: Que fait « sed -E 's/[[:space:]]+/ /g' » ?
+  why:
+  - choice: Il supprime tous les espaces
+    fr: Le remplacement est un espace, pas une chaîne vide.
+    en: The replacement is a space, not an empty string.
+  - choice: Il ajoute un espace après chaque mot
+    fr: Il ne touche qu'aux blancs existants.
+    en: It only touches existing whitespace.
+  - choice: Il remplace les tabulations seulement
+    fr: '[[:space:]] couvre espaces, tabulations et autres blancs.'
+    en: '[[:space:]] covers spaces, tabs and other whitespace.'
+- text: Quel motif repère une ligne de /etc/passwd dont l'UID (3e champ) vaut 0 ?
+  why:
+  - choice: ':0:'
+    fr: '« :0: » peut aussi tomber sur le GID (4e champ).'
+    en: '":0:" may also hit the GID (4th field).'
+  - choice: '^.*:.*:0:'
+    fr: '« .* » peut avaler des « : » : le 0 trouvé n''est pas forcément le 3e champ.'
+    en: '".*" can swallow ":" characters: the 0 found is not necessarily the 3rd field.'
+  - choice: ^0
+    fr: Le premier champ est le nom du compte, pas l'UID.
+    en: The first field is the account name, not the UID.
+- text: Que fait « grep -c '' fichier » ?
+  why:
+  - choice: Il compte les lignes vides
+    fr: Les lignes vides, ce serait '^$'.
+    en: Empty lines would be '^$'.
+  - choice: Il renvoie toujours 0
+    fr: Le motif vide trouve une correspondance dans chaque ligne.
+    en: The empty pattern finds a match in every line.
+  - choice: Il renvoie une erreur
+    fr: Un motif vide est valide.
+    en: An empty pattern is valid.
+- text: Quel code de retour renvoie grep quand aucune ligne ne correspond ?
+  why:
+  - choice: '0'
+    fr: 0 veut dire qu'au moins une ligne a été trouvée.
+    en: 0 means at least one line was found.
+  - choice: '2'
+    fr: '2 signale une erreur : fichier illisible, motif invalide…'
+    en: '2 signals an error: unreadable file, invalid pattern…'
+  - choice: '127'
+    fr: 127 veut dire « commande introuvable », pour le shell.
+    en: 127 means "command not found", for the shell.
+- text: Est-ce que grep -E 'a{2}' affiche la ligne « aaa » ?
+  why:
+  - choice: 'Non : il faudrait exactement deux a'
+    fr: Sans ^ et $, le motif peut ne couvrir qu'une partie de la ligne.
+    en: Without ^ and $, the pattern may cover only part of the line.
+  - choice: 'Non : {2} n''existe pas avec -E'
+    fr: Les accolades sont bien des quantificateurs avec -E.
+    en: Braces are quantifiers with -E.
+  - choice: Oui, mais seulement avec -o
+    fr: -o change l'affichage, pas le fait que la ligne corresponde.
+    en: -o changes the output, not whether the line matches.
+- text: Que affiche « echo abc | grep -oE 'a|ab' » avec GNU grep ?
+  why:
+  - choice: a
+    fr: 'C''est ce que donnerait grep -P : Perl prend la première alternative qui marche ; POSIX prend la plus longue.'
+    en: 'That is what grep -P would print: Perl takes the first alternative that works; POSIX takes the longest.'
+  - choice: abc
+    fr: Ni a ni ab ne couvrent le c.
+    en: Neither a nor ab covers the c.
+  - choice: a puis ab, sur deux lignes
+    fr: 'Les correspondances ne se chevauchent pas : une seule est retenue à cette position.'
+    en: 'Matches do not overlap: only one is kept at that position.'
+- text: Pourquoi un motif comme « (a+)+$ » est-il dangereux pour certains moteurs ?
+  why:
+  - choice: Parce qu'il trouve toutes les lignes
+    fr: Il ne trouve que les lignes qui finissent par des a.
+    en: It only matches lines ending with a's.
+  - choice: Parce que les groupes imbriqués sont interdits
+    fr: Les groupes imbriqués sont permis ; c'est la répétition de répétition qui coûte.
+    en: Nested groups are allowed; it is the repetition of a repetition that costs.
+  - choice: Parce que « $ » est mal placé
+    fr: « $ » est bien à la fin ; il force justement l'échec tardif.
+    en: '"$" is correctly at the end; it is what forces the late failure.'
+- text: Quel motif étendu trouve les mots de 5 lettres qui se lisent pareil dans les deux sens (kayak, radar) ?
+  why:
+  - choice: ^(.)(.).(.)(.)$
+    fr: 'Les groupes 3 et 4 sont libres : n''importe quel mot de 5 lettres passe.'
+    en: 'Groups 3 and 4 are free: any 5-letter word passes.'
+  - choice: ^(.....)\1$
+    fr: Cela trouve un mot de 5 lettres répété deux fois (10 lettres).
+    en: That matches a 5-letter word repeated twice (10 letters).
+  - choice: ^(.)(.).\1\2$
+    fr: 'L''ordre est inversé : cela trouve « abXab », pas un palindrome.'
+    en: 'The order is wrong: that matches "abXab", not a palindrome.'
+- text: Une expression régulière POSIX peut-elle décrire toutes les parenthèses bien équilibrées, à toute profondeur ?
+  why:
+  - choice: Oui, avec « \(.*\) »
+    fr: '« (.*) » accepte « ()) ( » : il ne contrôle pas l''équilibre.'
+    en: '"(.*)" accepts "()) (": it does not check balance.'
+  - choice: Oui, avec des références arrière
+    fr: Une référence arrière recopie un texte, elle ne compte pas les niveaux.
+    en: A back-reference copies text, it does not count levels.
+  - choice: Oui, avec l'option -w
+    fr: -w ne touche qu'aux limites de mot.
+    en: -w only deals with word boundaries.
+- text: Que affiche « echo abc | grep -o 'b*' » ?
+  why:
+  - choice: Rien, car « b* » trouve d'abord une chaîne vide devant le a
+    fr: grep -o saute les correspondances vides et continue sa recherche.
+    en: grep -o skips empty matches and keeps searching.
+  - choice: abc
+    fr: -o n'affiche que la partie trouvée.
+    en: -o prints only the matching part.
+  - choice: Trois lignes vides et un b
+    fr: Les correspondances vides ne sont jamais affichées par -o.
+    en: Empty matches are never printed by -o.
+- text: Que fait « sed '/erreur/s//ERREUR/' » ?
+  why:
+  - choice: Il efface les lignes qui contiennent erreur
+    fr: s ne supprime pas de ligne ; ce serait d.
+    en: s does not delete lines; that would be d.
+  - choice: Il insère ERREUR au début de chaque ligne
+    fr: Un motif vide dans s reprend le dernier motif utilisé, ici /erreur/.
+    en: An empty pattern in s reuses the last pattern used, here /erreur/.
+  - choice: Il renvoie une erreur de syntaxe
+    fr: 'Le motif vide est permis : il désigne le dernier motif.'
+    en: 'The empty pattern is allowed: it means the last pattern.'
+- text: Avec grep, que trouve « [\n] » ?
+  why:
+  - choice: Un retour à la ligne
+    fr: En POSIX, la barre oblique inverse est ordinaire entre crochets ; et grep travaille ligne par ligne.
+    en: In POSIX, the backslash is ordinary inside brackets; and grep works line by line.
+  - choice: La lettre n seulement
+    fr: Entre crochets, « \ » compte comme un caractère de la liste.
+    en: Inside brackets, "\" counts as a character of the list.
+  - choice: 'Rien : c''est une erreur'
+    fr: Le motif est valide.
+    en: The pattern is valid.
+- text: Que trouve grep '*a' (syntaxe de base) ?
+  why:
+  - choice: Zéro ou plusieurs caractères puis a
+    fr: Ce serait « .*a » ; en tête de motif, « * » n'a rien à répéter.
+    en: That would be ".*a"; at the start of a pattern, "*" has nothing to repeat.
+  - choice: Toutes les lignes qui contiennent a
+    fr: En syntaxe de base, une étoile en tête est un caractère ordinaire.
+    en: In basic syntax, a leading star is an ordinary character.
+  - choice: 'Rien : c''est une erreur de syntaxe'
+    fr: POSIX traite cette étoile comme du texte en syntaxe de base.
+    en: POSIX treats that star as text in basic syntax.
+- text: Que trouve « \bcat\B » ?
+  why:
+  - choice: Le mot « cat » seul
+    fr: « \B » exige que le mot continue après cat.
+    en: '"\B" requires the word to continue after cat.'
+  - choice: « cat » à la fin d'un mot, comme bobcat
+    fr: « \b » devant exige que cat commence le mot.
+    en: The leading "\b" requires cat to start the word.
+  - choice: « cat » suivi d'un B majuscule
+    fr: '« \B » est une assertion : « pas une limite de mot ».'
+    en: '"\B" is an assertion: "not a word boundary".'
+- text: Que trouve grep -E '^(.+)\1$' ?
+  why:
+  - choice: Les lignes qui contiennent « \1 »
+    fr: « \1 » est une référence arrière, pas du texte.
+    en: '"\1" is a back-reference, not text.'
+  - choice: Les lignes où un caractère est doublé
+    fr: Les ancres ^ et $ imposent que toute la ligne soit le doublon.
+    en: The ^ and $ anchors require the whole line to be the duplicate.
+  - choice: Toutes les lignes non vides
+    fr: '« abc » ne correspond pas : il n''est pas un texte répété.'
+    en: '"abc" does not match: it is not a repeated text.'
+- text: Laquelle de ces constructions n'existe qu'en PCRE (grep -P), pas en POSIX ?
+  why:
+  - choice: '[[:digit:]]'
+    fr: 'Les classes entre [: :] sont POSIX.'
+    en: '[: :] classes are POSIX.'
+  - choice: '{2,3}'
+    fr: Les intervalles sont POSIX (\{2,3\} en syntaxe de base).
+    en: Intervals are POSIX (\{2,3\} in basic syntax).
+  - choice: \1
+    fr: Les références arrière sont POSIX en syntaxe de base, et GNU les accepte avec -E.
+    en: Back-references are POSIX in basic syntax, and GNU accepts them with -E.
+- text: Que affiche « echo '<b>x</b>' | grep -oP '<.+?>' » ?
+  why:
+  - choice: <b>x</b>
+    fr: '« +? » est non gourmand : il s''arrête au premier « > ».'
+    en: '"+?" is lazy: it stops at the first ">".'
+  - choice: <b>
+    fr: -o continue après la première correspondance.
+    en: -o keeps going after the first match.
+  - choice: Une erreur de syntaxe
+    fr: « +? » est valide en PCRE.
+    en: '"+?" is valid in PCRE.'
+- text: Que affiche « echo abab | sed -E 's/(a|b)+/[\1]/' » ?
+  why:
+  - choice: '[abab]'
+    fr: Le groupe ne garde que sa dernière répétition, pas tout le texte répété.
+    en: The group keeps only its last repetition, not the whole repeated text.
+  - choice: '[a]'
+    fr: C'est la dernière répétition qui reste, et elle a trouvé b.
+    en: The last repetition is what remains, and it matched b.
+  - choice: '[a|b]'
+    fr: \1 est le texte trouvé, pas le motif du groupe.
+    en: \1 is the matched text, not the group's pattern.
+- text: Que affiche « echo aaa | sed 's/^a/X/g' » ?
+  why:
+  - choice: XXX
+    fr: Après le premier remplacement, les a suivants ne sont plus en début de ligne.
+    en: After the first replacement, the next a's are no longer at the line start.
+  - choice: aaa
+    fr: 'Le premier a est bien en début de ligne : il est remplacé.'
+    en: 'The first a is indeed at the line start: it is replaced.'
+  - choice: X
+    fr: Le motif « ^a » ne couvre qu'un seul a.
+    en: The "^a" pattern covers only one a.
+- text: Quel motif étendu valide une heure de 00:00 à 23:59 ?
+  why:
+  - choice: ^[0-2][0-9]:[0-5][0-9]$
+    fr: Cela accepte 24:00 à 29:59.
+    en: That accepts 24:00 to 29:59.
+  - choice: ^[0-23]:[0-59]$
+    fr: 'Les crochets décrivent un seul caractère : « [0-23] » vaut 0, 1, 2 ou 3.'
+    en: 'Brackets describe one character: "[0-23]" is 0, 1, 2 or 3.'
+  - choice: ^[0-9]{2}:[0-9]{2}$
+    fr: Cela accepte 99:99.
+    en: That accepts 99:99.
+- text: Quel motif étendu trouve exactement un nombre de 0 à 255 ?
+  why:
+  - choice: ^[0-255]$
+    fr: '« [0-255] » est un seul caractère : 0, 1, 2 ou 5.'
+    en: '"[0-255]" is a single character: 0, 1, 2 or 5.'
+  - choice: ^[0-2]?[0-5]?[0-5]$
+    fr: Cela refuse 199 et 66, qui sont pourtant entre 0 et 255.
+    en: That rejects 199 and 66, which are between 0 and 255.
+  - choice: ^[0-9]{1,3}$
+    fr: Cela accepte 256 à 999.
+    en: That accepts 256 to 999.
+- text: Combien de lignes de « printf 'x\ny\n' » trouve grep -cE 'a|' ?
+  why:
+  - choice: '0'
+    fr: L'alternative vide, après « | », correspond partout.
+    en: The empty alternative, after "|", matches everywhere.
+  - choice: '1'
+    fr: Les deux lignes contiennent la chaîne vide.
+    en: Both lines contain the empty string.
+  - choice: Une erreur de syntaxe
+    fr: GNU grep accepte une alternative vide.
+    en: GNU grep accepts an empty alternative.

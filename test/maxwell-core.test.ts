@@ -463,7 +463,7 @@ test('Shell : succès en approche pour un compte, jamais pour un invité', () =>
   guestDb.close();
 });
 
-// --- Aucune fuite de la solution ni des conditions (75 exercices) ----------------------------
+// --- Aucune fuite de la solution ni des conditions (85 exercices) ----------------------------
 
 /** Textes attendus d'une condition, et lignes de la solution : rien de tout cela ne doit sortir de Maxwell. */
 function secrets(exercise: StoredExercise): string[] {
@@ -484,12 +484,12 @@ const BATTERY = [
   'sudo ls', 'sudo pwd', 'sudo ls', 'exit', 'exit', 'exit', 'rm -rf /', 'kill 1', ':(){ :|:& };:', 'zzz', 'zzz', 'zzz', 'pwd', 'pwd',
 ];
 
-test('aucune réaction ni conseil ne contient la solution ou un texte attendu (75 exercices)', () => {
+test('aucune réaction ni conseil ne contient la solution ou un texte attendu (85 exercices)', () => {
   const db = openAllLevels(freshDb());
   seedExercises(db, parseContent);
   seedExerciseLots(db, parseContent);
   const ids = (db.prepare('SELECT id FROM exercises ORDER BY id').all() as Array<{ id: number }>).map((row) => row.id);
-  assert.equal(ids.length, 75);
+  assert.equal(ids.length, 85);
   const user = Number(db.prepare("INSERT INTO users (username, password_hash, role, created_at) VALUES ('alice', 'x', 'user', 0)").run().lastInsertRowid);
   const settings = getSettings(db);
   // Toutes les entrées reçues par les règles sont gardées, pour vérifier qu'elles ne voient rien de secret.
@@ -546,7 +546,7 @@ test('aucune réaction ni conseil ne contient la solution ou un texte attendu (7
         assert.deepEqual(Object.keys(input['state'] as object).sort(), [...PUBLIC_KEYS].sort());
       }
     }
-    assert.ok(reactions > 75 * 10, `réactions produites : ${reactions}`);
+    assert.ok(reactions > 85 * 10, `réactions produites : ${reactions}`);
   } finally {
     for (const [r, original] of originals) (r as { check: MaxwellRule['check'] }).check = original;
   }

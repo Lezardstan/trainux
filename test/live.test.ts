@@ -232,6 +232,23 @@ async function guestGame(app = buildWebApp(config, prepare().db), extra: Record<
   return { app, client, csrf, run };
 }
 
+test('pages : partie en cours, pense-bête des regex réservé à leur catégorie', async () => {
+  const { db } = prepare();
+  const regex = (db.prepare("SELECT id FROM categories WHERE slug = 'regex'").get() as { id: number }).id;
+  const report = importExercises(db, [{ exercises: [{ ...EXERCISES[0], slug: 'live-regex', category: 'regex' }] }], { source: 'import', dryRun: false });
+  assert.deepEqual(report.errors, []);
+  const { app, client, csrf } = await guestGame(buildWebApp(config, db));
+  assert.doesNotMatch((await client.get('/live/play')).body, /class="regex-memo"/, 'pas de pense-bête hors regex');
+  const paused = (await client.get('/live')).body;
+  assert.match(paused, /<h2>Partie en cours<\/h2>/);
+  assert.match(paused, /href="\/live\/play">Reprendre</);
+  assert.match(paused, /action="\/live\/abandon"[\s\S]*>Abandonner</);
+  assert.doesNotMatch(paused, /Réalisez des tâches/, 'l’introduction laisse la place à la partie en cours');
+  assert.equal((await client.post('/live', { _csrf: csrf, level: '1', category: String(regex), count: '1' })).statusCode, 303);
+  assert.match((await client.get('/live/play')).body, /class="regex-memo"[\s\S]*Pense-bête regex/);
+  await app.close();
+});
+
 test('pages : accès réservé aux comptes et aux invités', async () => {
   const app = buildWebApp(config, prepare().db);
   const visitor = new Client(app);
@@ -352,7 +369,7 @@ test('pages : indices, recommencer, passer, abandonner', async () => {
   assert.equal((await client.post('/live', { _csrf: csrf, level: '1', category: '1', count: '1' })).statusCode, 303);
   assert.match((await client.get('/live/play')).body, /Exercice 1 sur 1/);
   assert.equal((await client.post('/live', { _csrf: csrf, level: '1', category: '1', count: '99' })).statusCode, 400);
-  assert.match((await client.get('/live')).body, /Une partie est en cours\./);
+  assert.match((await client.get('/live')).body, /Partie en cours/);
   await app.close();
 });
 
@@ -428,7 +445,7 @@ test('pages : en anglais, énoncé et messages du terminal en anglais', async ()
   await client.post('/guest', { _csrf: extractCsrf((await client.get('/login')).body) });
   client.cookie = `${client.cookie}; trainux-lang=en`;
   const csrf = extractCsrf((await client.get('/live')).body);
-  assert.match((await client.get('/live')).body, /<h1>Shell<\/h1>/);
+  assert.match((await client.get('/live')).body, /invite@trainux: ~\/shell[\s\S]*<h1>\.\/trainux\/shell<span class="visually-hidden"> — Shell<\/span><\/h1>/);
   await client.post('/live', { _csrf: csrf, level: '1', category: '1', count: '1' });
   const page = (await client.get('/live/play')).body;
   assert.match(page, /<h1>Create d<\/h1>/);

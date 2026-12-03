@@ -14,12 +14,13 @@
 </head>
 <body<%~ it.bare ? ' class="bare"' : '' %>>
   <div class="wrapper">
-<% if (it.bare) { %>
-    <header class="welcome-box big"><img src="/static/logo.png?v=<%= it.v %>" alt="Trainux" width="480" height="95"></header>
+<%/* Bandeau du haut : à gauche les modes (ou la citation), au centre le logo, à droite la langue et le cartouche.
+     Sans session (connexion), le bandeau ne porte que le logo. */%>
+<% if (it.bare || !(it.session.username || it.session.guest)) { %>
+    <header class="menu-box brand-only"><span class="brand"><img src="/static/logo.png?v=<%= it.v %>" alt="Trainux" width="250" height="50"></span></header>
 <% } else { %>
-    <header class="welcome-box"><a href="/"><img src="/static/logo.png?v=<%= it.v %>" alt="Trainux" width="300" height="60"></a></header>
-<% if (it.session.username || it.session.guest) { %>
     <nav class="menu-box">
+      <div class="menu-zone menu-left">
 <% if (it.section) { %>
       <a class="button<%= it.section === 'quiz' ? ' current' : '' %>" href="/quiz"<%~ it.section === 'quiz' ? ' aria-current="page"' : '' %>><%= it.t('nav.quiz') %></a>
       <a class="button<%= it.section === 'live' ? ' current' : '' %>" href="/live"<%~ it.section === 'live' ? ' aria-current="page"' : '' %>><%= it.t('nav.live') %></a>
@@ -27,6 +28,9 @@
 <% if (it.quote) { %>
       <p class="quote"><%= it.t(it.quote.text) %> <span class="quote-author">— <%= it.t(it.quote.author) %></span></p>
 <% } %>
+      </div>
+      <a class="brand" href="/"><img src="/static/logo.png?v=<%= it.v %>" alt="Trainux" width="250" height="50"></a>
+      <div class="menu-zone menu-right">
 <% if (it.session.username) { %>
       <details class="badge">
         <summary aria-label="<%= it.t('nav.connected') %> <%= it.session.username %>">
@@ -43,14 +47,6 @@
           <a class="item" href="/profile"><%= it.t('nav.profile') %></a>
           <a class="item" href="/achievements"><%= it.t('nav.achievements') %></a>
           <a class="item" href="/leaderboard"><%= it.t('nav.leaderboard') %></a>
-<% if (it.session.maxwell !== null) { %>
-          <form method="post" action="/maxwell/prefs">
-            <input type="hidden" name="_csrf" value="<%= it.session.csrf %>">
-            <input type="hidden" name="reactions" value="<%= it.session.maxwell ? '0' : '1' %>">
-            <input type="hidden" name="back" value="<%= it.session.back %>">
-            <button type="submit" class="item"><%= it.t(it.session.maxwell ? 'maxwell.prefs.turn_off' : 'maxwell.prefs.turn_on') %></button>
-          </form>
-<% } %>
           <form method="post" action="/logout">
             <input type="hidden" name="_csrf" value="<%= it.session.csrf %>">
             <button type="submit" class="item"><%= it.t('nav.quit') %></button>
@@ -67,14 +63,6 @@
         <div class="dropdown">
           <p class="note"><%= it.t('nav.guest') %></p>
           <a class="item" href="/"><%= it.t('nav.home') %></a>
-<% if (it.session.maxwell !== null) { %>
-          <form method="post" action="/maxwell/prefs">
-            <input type="hidden" name="_csrf" value="<%= it.session.csrf %>">
-            <input type="hidden" name="reactions" value="<%= it.session.maxwell ? '0' : '1' %>">
-            <input type="hidden" name="back" value="<%= it.session.back %>">
-            <button type="submit" class="item"><%= it.t(it.session.maxwell ? 'maxwell.prefs.turn_off' : 'maxwell.prefs.turn_on') %></button>
-          </form>
-<% } %>
           <form method="post" action="/logout">
             <input type="hidden" name="_csrf" value="<%= it.session.csrf %>">
             <button type="submit" class="item"><%= it.t('nav.quit') %></button>
@@ -82,8 +70,8 @@
         </div>
       </details>
 <% } %>
+      </div>
     </nav>
-<% } %>
 <% } %>
     <main class="<%= it.plainMain ? 'plain' : 'card' %><%= it.bare ? ' narrow' : '' %>">
 <%~ it.body %>

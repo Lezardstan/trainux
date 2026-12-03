@@ -1,0 +1,11 @@
+<%/* Partie suspendue, en tête des réglages du Quizz (it.mode = 'quiz') ou du Shell ('live'). */%>
+<div class="paused">
+  <h2><%= it.t('game.paused') %></h2>
+  <div class="paused-actions">
+    <a class="button mono" href="/<%= it.mode %>/play"><%= it.t('game.resume') %></a>
+    <form method="post" action="/<%= it.mode %>/abandon">
+      <input type="hidden" name="_csrf" value="<%= it.csrf %>">
+      <button type="submit" class="outline mono"><%= it.t('game.abandon') %></button>
+    </form>
+  </div>
+</div>

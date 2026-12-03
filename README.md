@@ -10,9 +10,9 @@
 Trainux est un site d'entraînement à l'administration Linux, en français et en anglais.
 On y apprend en jouant, avec deux modes :
 
-- **Quizz** : 700 questions (QCM et réponses libres) réparties en 7 catégories et 5 niveaux,
+- **Quizz** : 800 questions (QCM et réponses libres) réparties en 8 catégories (dont les expressions régulières) et 5 niveaux,
   avec chrono facultatif, séries et bonus.
-- **Shell** : 75 exercices à réaliser dans un terminal Linux simulé dans le navigateur
+- **Shell** : 85 exercices à réaliser dans un terminal Linux simulé dans le navigateur
   (fichiers, droits, comptes, services, réseau…). Aucune commande n'est exécutée sur une vraie
   machine : le serveur simule le système de fichiers et environ 70 commandes.
 
@@ -189,6 +189,10 @@ test/                tests (node:test)
 
 ## Versions
 
+- **0.4.0** : catégorie « Expressions régulières » (100 questions, 255 explications de Maxwell,
+  10 exercices Shell avec un pense-bête affiché à côté du terminal), logo au centre du bandeau,
+  en-tête façon terminal des réglages du Quizz et du Shell, écran « Partie en cours », section `/opt`
+  du profil pour les réglages du jeu (réactions de Maxwell).
 - **0.3.1** : installation sans adresse IP ni nom de domaine à déclarer (seul le premier compte
   admin reste à renseigner), `trainux-setup init` sans argument, certificat de la console créé
   à l'installation.

@@ -292,12 +292,13 @@ test('Shell : préférence du joueur (invité : session ; compte : profil), rég
   const app = buildWebApp(config, db);
   const { client, csrf } = await guest(app);
   let run = await liveGame(app, client, csrf);
-  const menu = (await client.get('/live/play')).body;
-  assert.match(menu, /<input type="hidden" name="reactions" value="0">\s*<input type="hidden" name="back" value="\/live\/play">\s*<button type="submit" class="item">Couper les réactions de Maxwell<\/button>/);
+  // Plus de réglage dans le menu du joueur ni de page /opt séparée : il est dans le profil.
+  assert.doesNotMatch((await client.get('/live/play')).body, /href="\/opt"|action="\/maxwell\/prefs"/);
+  assert.equal((await client.get('/opt')).statusCode, 404);
+  // L'adresse du réglage reste valable (invité : préférence de session).
   const off = await client.post('/maxwell/prefs', { _csrf: csrf, reactions: '0', back: '/live/play' });
   assert.equal(off.headers['location'], '/live/play');
   assert.equal((await run('gerp a'))['maxwell'], null);
-  assert.match((await client.get('/live/play')).body, />Réactiver Maxwell<\/button>/);
   assert.equal(count(db, 'users'), 0, 'invité : rien en base');
   // Redirection limitée aux pages du site.
   assert.equal((await client.post('/maxwell/prefs', { _csrf: csrf, reactions: '1', back: 'https://exemple.org/' })).headers['location'], '/');
@@ -306,7 +307,8 @@ test('Shell : préférence du joueur (invité : session ; compte : profil), rég
   // Compte : réglage dans le profil, gardé en base.
   const account = await member(app, db);
   const profile = (await account.client.get('/profile')).body;
-  assert.match(profile, /~\/\.maxwellrc[\s\S]*Réactions de Maxwell : activées/);
+  // Section /opt, sous /etc : une tuile pour Maxwell.
+  assert.match(profile, /<h2 class="mono">\/etc<\/h2>[\s\S]*<h2 class="mono">\/opt<\/h2>\s*<div class="tiles tiles-4">\s*<form method="post" action="\/maxwell\/prefs" class="tile">[\s\S]*\/opt\/maxwell\.conf[\s\S]*Réactions de Maxwell : activées[\s\S]*<h2 class="mono">\/var\/log<\/h2>/);
   await account.client.post('/maxwell/prefs', { _csrf: account.csrf, reactions: '0', back: '/profile' });
   assert.equal((db.prepare('SELECT maxwell_reactions FROM users').get() as { maxwell_reactions: number }).maxwell_reactions, 0);
   assert.match((await account.client.get('/profile')).body, /Réactions de Maxwell : coupées/);

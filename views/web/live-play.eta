@@ -47,5 +47,8 @@
   </div>
 </div>
 <p class="note"><%= it.t('live.help') %></p>
+<% if (it.memo) { %>
+<%~ include('./regex-memo', { t: it.t }) %>
+<% } %>
 <%~ include('./maxwell', { mx: it.mx, csrf: it.csrf, t: it.t, v: it.v }) %>
 <script src="/static/live.js?v=<%= it.v %>" defer></script>

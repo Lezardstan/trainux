@@ -215,7 +215,7 @@ test('exercices de départ : tous valides, répartis sur les niveaux et les cat�
   const perLevel = db.prepare('SELECT l.slug, COUNT(*) AS n FROM exercises e JOIN levels l ON l.id = e.level_id GROUP BY l.slug').all() as Array<{ slug: string; n: number }>;
   assert.deepEqual(perLevel.map((row) => row.slug).sort(), ['bac', 'bac+2', 'bac+3', 'expert', 'pro']);
   assert.ok(perLevel.every((row) => row.n >= 5));
-  assert.equal((db.prepare('SELECT COUNT(DISTINCT category_id) AS n FROM exercises').get() as { n: number }).n, 7);
+  assert.equal((db.prepare('SELECT COUNT(DISTINCT category_id) AS n FROM exercises').get() as { n: number }).n, 7); // la catégorie regex n'a ses exercices que dans data/exercices/lot3.yaml
   // Chaque exercice a ses textes dans les deux langues, et ils diffèrent.
   const rows = db.prepare('SELECT slug, title_fr, title_en, statement_fr, statement_en FROM exercises').all() as Array<Record<string, string>>;
   for (const row of rows) assert.ok(row['statement_fr'] !== row['statement_en'] && row['title_en'] !== '', row['slug']);
@@ -325,7 +325,7 @@ test('exercices supplémentaires : tous valides et, avec ceux de départ, au moi
     .prepare('SELECT c.slug AS c, l.slug AS l, COUNT(e.id) AS n FROM categories c CROSS JOIN levels l LEFT JOIN exercises e ON e.category_id = c.id AND e.level_id = l.id GROUP BY c.id, l.id')
     .all() as Array<{ c: string; l: string; n: number }>;
   const known = grid.filter((row) => ['bac', 'bac+2', 'bac+3', 'pro', 'expert'].includes(row.l));
-  assert.equal(known.length, 35);
+  assert.equal(known.length, 40);
   for (const row of known) assert.ok(row.n >= 2, `${row.c} / ${row.l} : ${row.n} exercice(s)`);
   const rows = db.prepare('SELECT slug, title_fr, title_en, statement_fr, statement_en FROM exercises').all() as Array<Record<string, string>>;
   for (const row of rows) assert.ok(row['statement_fr'] !== row['statement_en'] && row['title_en'] !== '', row['slug']);

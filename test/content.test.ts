@@ -181,7 +181,7 @@ test('contrôle seul : rien n’est enregistré, mais le compte est juste', () =
   const report = run(db, parseContent(EXAMPLE), true);
   assert.deepEqual([report.ok, report.dryRun, report.questionsCreated], [true, true, 4]);
   assert.equal(count(db, 'questions'), 0);
-  assert.equal(count(db, 'categories'), 7);
+  assert.equal(count(db, 'categories'), 8);
   assert.equal(count(db, 'levels'), 5);
 });
 
@@ -195,7 +195,7 @@ test('tout ou rien : une seule erreur annule tout l’import', () => {
   assert.equal(report.ok, false);
   assert.match(report.errors.join('\n'), /document 2\.questions\[2\]\.level : niveau inconnu « inconnu »/);
   assert.equal(count(db, 'questions'), 0);
-  assert.equal(count(db, 'categories'), 7, 'la nouvelle catégorie n’est pas créée non plus');
+  assert.equal(count(db, 'categories'), 8, 'la nouvelle catégorie n’est pas créée non plus');
 });
 
 test('import refusé : structure, catégorie et niveaux', () => {
@@ -218,7 +218,7 @@ test('import refusé : structure, catégorie et niveaux', () => {
     assert.match(report.errors.join('\n'), expected, label);
   }
   assert.equal(count(db, 'levels'), 5);
-  assert.equal(count(db, 'categories'), 7);
+  assert.equal(count(db, 'categories'), 8);
 });
 
 test('import : un niveau existant n’est jamais modifié', () => {
@@ -268,7 +268,7 @@ test('export : une catégorie seule, catégorie inconnue, texte identique écrit
   assert.equal(only.questions[1]?.['text'], 'Commande pour changer de dossier ?');
   assert.deepEqual(only.questions[0]?.['text'], { fr: 'Quelle commande liste les fichiers ?', en: 'Which command lists files?' });
   assert.deepEqual(exportDocuments(db, 'inconnue'), []);
-  assert.equal(exportDocuments(db, null).length, 7);
+  assert.equal(exportDocuments(db, null).length, 8);
 });
 
 // --- Questions, catégories, niveaux (console) ---

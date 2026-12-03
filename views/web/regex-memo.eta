@@ -1,0 +1,36 @@
+<%/* Pense-bête des expressions régulières, affiché à droite du bloc central pendant les exercices de la catégorie regex. */%>
+<aside class="regex-memo" aria-labelledby="regex-memo-title">
+  <h2 id="regex-memo-title"><%= it.t('memo.title') %></h2>
+  <h3><%= it.t('memo.anchors') %></h3>
+  <dl>
+    <dt>^</dt><dd><%= it.t('memo.start') %></dd>
+    <dt>$</dt><dd><%= it.t('memo.end') %></dd>
+    <dt>\b \&lt; \&gt;</dt><dd><%= it.t('memo.word') %></dd>
+  </dl>
+  <h3><%= it.t('memo.chars') %></h3>
+  <dl>
+    <dt>.</dt><dd><%= it.t('memo.any') %></dd>
+    <dt>[abc]</dt><dd><%= it.t('memo.set') %></dd>
+    <dt>[^abc]</dt><dd><%= it.t('memo.notset') %></dd>
+    <dt>[0-9]</dt><dd><%= it.t('memo.range') %></dd>
+    <dt class="wide">[[:digit:]] [[:alpha:]] [[:space:]]</dt><dd class="wide"><%= it.t('memo.classes') %></dd>
+    <dt>\.</dt><dd><%= it.t('memo.literal') %></dd>
+  </dl>
+  <h3><%= it.t('memo.repeat') %></h3>
+  <dl>
+    <dt>*</dt><dd><%= it.t('memo.star') %></dd>
+    <dt>+</dt><dd><%= it.t('memo.plus') %></dd>
+    <dt>?</dt><dd><%= it.t('memo.optional') %></dd>
+    <dt>{n,m}</dt><dd><%= it.t('memo.interval') %></dd>
+  </dl>
+  <h3><%= it.t('memo.groups') %></h3>
+  <dl>
+    <dt>( … )</dt><dd><%= it.t('memo.group') %></dd>
+    <dt>a|b</dt><dd><%= it.t('memo.or') %></dd>
+    <dt>\1</dt><dd><%= it.t('memo.ref') %></dd>
+    <dt>&amp;</dt><dd><%= it.t('memo.amp') %></dd>
+  </dl>
+  <p class="memo-note"><%= it.t('memo.basic') %></p>
+  <h3><%= it.t('memo.tools') %></h3>
+  <p class="memo-tools">grep -E -o -v -c -i -w -x<br>sed -E -n -i 's/…/…/g'</p>
+</aside>

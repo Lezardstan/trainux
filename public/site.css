@@ -446,3 +446,111 @@ button.link, button.link:hover { background: none; border: 0; padding: 0; color:
   .maxwell { position: static; margin: 14px 0 0 auto; max-width: none; }
   .maxwell-face { width: 56px; height: 56px; }
 }
+
+/* --- 0.4.0 : partie suspendue, en tête des réglages du Quizz et du Shell --- */
+.paused { text-align: center; margin: 4px 0 24px; }
+.paused h2 { font-size: 30px; margin: 0 0 16px; }
+.paused-actions { display: flex; justify-content: center; flex-wrap: wrap; gap: 14px; }
+.paused-actions form { margin: 0; }
+.paused-actions .button, .paused-actions button { min-width: 200px; padding: 10px 20px; font-size: 16px; font-family: "DejaVu Sans Mono", "Liberation Mono", Consolas, Menlo, monospace; }
+.paused-actions button.outline { background: #fff; color: var(--accent); border: 2px solid var(--accent); padding: 8px 18px; }
+.paused-actions button.outline:hover { background: #f6eaea; }
+
+/* --- 0.4.0 : pense-bête des expressions régulières, façon bloc-notes ---
+   Sur un écran large, il est posé à droite du bloc central, hors de lui : le bloc ne bouge pas.
+   Sinon, il passe sous le terminal. */
+main.card:has(> .regex-memo) { position: relative; }
+.regex-memo {
+  --memo-line: 22px;
+  position: relative;
+  margin: 18px 0 0;
+  padding: 26px 14px 14px 40px;
+  background-color: #fffbe6;
+  background-image:
+    linear-gradient(90deg, transparent 30px, #e8a0a0 30px, #e8a0a0 31px, transparent 31px),
+    repeating-linear-gradient(180deg, transparent 0, transparent calc(var(--memo-line) - 1px), #cfe0ee calc(var(--memo-line) - 1px), #cfe0ee var(--memo-line));
+  background-position: 0 0, 0 26px;
+  border-radius: 4px 4px 6px 6px;
+  box-shadow: 0 6px 14px rgba(0, 0, 0, 0.35), inset 0 -2px 0 rgba(0, 0, 0, 0.06);
+  color: #2a2a2a;
+  font-size: 13px;
+  line-height: var(--memo-line);
+}
+/* Reliure : une bande et des trous en haut de la feuille. */
+.regex-memo::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 0;
+  height: 14px;
+  border-radius: 4px 4px 0 0;
+  background:
+    radial-gradient(circle at 50% 55%, #3a0000 0 3.5px, transparent 4px) 6px 0 / 18px 14px repeat-x,
+    linear-gradient(#a32020, #7a0d0d);
+}
+.regex-memo h2 { font-size: 16px; margin: 0; line-height: var(--memo-line); color: var(--accent); font-family: "DejaVu Sans Mono", "Liberation Mono", Consolas, Menlo, monospace; }
+.regex-memo h3 { font-size: 11px; margin: 0; line-height: var(--memo-line); text-transform: uppercase; letter-spacing: 0.06em; color: #8a6d3b; }
+.regex-memo dl { margin: 0; display: grid; grid-template-columns: 4.6em 1fr; column-gap: 8px; }
+.regex-memo dt { font-family: "DejaVu Sans Mono", "Liberation Mono", Consolas, Menlo, monospace; font-weight: bold; color: #8c0000; white-space: nowrap; }
+.regex-memo dd { margin: 0; }
+.regex-memo dt.wide { white-space: normal; grid-column: 1 / -1; }
+.regex-memo dd.wide { grid-column: 1 / -1; padding-left: 1.2em; }
+.regex-memo .memo-note { margin: 0; font-size: 12px; color: #555; font-style: italic; line-height: var(--memo-line); }
+.regex-memo .memo-tools { margin: 0; font-family: "DejaVu Sans Mono", "Liberation Mono", Consolas, Menlo, monospace; font-size: 12px; }
+@media (min-width: 1480px) {
+  .regex-memo {
+    position: absolute;
+    top: 0;
+    left: calc(100% + 22px);
+    width: 250px;
+    margin: 0;
+    transform: rotate(1.2deg);
+    transform-origin: top left;
+  }
+}
+
+/* --- 0.4.0 : bandeau du haut avec le logo au centre ---
+   Trois zones : modes ou citation à gauche, logo au centre (vraiment centré : les deux côtés
+   ont la même largeur), langue et cartouche à droite. */
+.wrapper { padding-top: 14px; }
+nav.menu-box { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); align-items: center; gap: 16px; padding: 10px 14px; }
+.menu-zone { display: flex; align-items: center; gap: 8px; min-width: 0; }
+.menu-right { justify-content: flex-end; }
+.menu-right > .lang, .menu-right > .badge, .menu-right .lang + .badge { margin: 0; }
+.menu-box .brand { display: block; line-height: 0; justify-self: center; }
+.menu-box .brand img { display: block; height: 50px; width: auto; }
+.menu-box .quote { font-size: 13px; line-height: 1.35; text-align: left; flex: 1; }
+header.menu-box.brand-only { display: flex; justify-content: center; padding: 10px 14px; }
+body.bare header.menu-box.brand-only { width: 100%; max-width: 440px; margin: 40px auto 0; }
+@media (max-width: 700px) {
+  /* Téléphone : une ligne par zone, logo en tête. */
+  nav.menu-box { grid-template-columns: minmax(0, 1fr); gap: 10px; }
+  nav.menu-box .brand { order: -1; }
+  .menu-box .brand img { height: 40px; }
+  .menu-zone { justify-content: center; flex-wrap: wrap; }
+  .menu-zone:empty { display: none; }
+}
+
+/* --- 0.4.0 : en-tête façon terminal des réglages du Quizz et du Shell ---
+   Barre de titre dans le style GNOME (titre centré, boutons ronds à droite), puis le nom du
+   mode dans la couleur de sa boîte sur l'accueil. */
+.termbar { margin: -20px -30px 22px; border-radius: 12px 12px 0 0; overflow: hidden; background: #2b2b2b; text-align: center; }
+.termbar-head { position: relative; display: flex; align-items: center; justify-content: center; min-height: 40px; padding: 6px 104px; background: #303030; border-bottom: 1px solid #1c1c1c; }
+.termbar-title { color: #ececec; font-weight: bold; font-size: 13px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.termbar-buttons { position: absolute; right: 10px; top: 50%; transform: translateY(-50%); display: flex; gap: 8px; }
+.termbar-buttons span { position: relative; width: 24px; height: 24px; border-radius: 50%; background: #474747; }
+.termbar-buttons span::before, .termbar-buttons span::after { content: ""; position: absolute; left: 50%; top: 50%; background: #ececec; }
+.termbar-buttons .tb-min::before { width: 8px; height: 2px; transform: translate(-50%, 2px); }
+.termbar-buttons .tb-max::before { width: 6px; height: 6px; background: none; border: 1.5px solid #ececec; border-radius: 1px; transform: translate(-50%, -50%); }
+.termbar-buttons .tb-close::before, .termbar-buttons .tb-close::after { width: 10px; height: 1.5px; }
+.termbar-buttons .tb-close::before { transform: translate(-50%, -50%) rotate(45deg); }
+.termbar-buttons .tb-close::after { transform: translate(-50%, -50%) rotate(-45deg); }
+.termbar h1 { margin: 0; padding: 22px 16px 24px; font-family: "DejaVu Sans Mono", "Liberation Mono", Consolas, Menlo, monospace; font-size: 30px; overflow-wrap: anywhere; }
+.termbar-quiz h1 { color: #f8a591; }
+.termbar-live h1 { color: #ebfaaf; }
+@media (max-width: 600px) {
+  .termbar { margin: -14px -14px 18px; }
+  .termbar-head { padding: 6px 96px 6px 12px; justify-content: flex-start; }
+  .termbar h1 { font-size: 22px; }
+}

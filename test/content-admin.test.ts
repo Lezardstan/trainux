@@ -152,7 +152,7 @@ test('export : téléchargement YAML et JSON, réimportable', async () => {
 
   const json = await client.get('/content/export?format=json');
   assert.equal(json.headers['content-disposition'], 'attachment; filename="trainux-tout.json"');
-  assert.equal((JSON.parse(json.body) as unknown[]).length, 8);
+  assert.equal((JSON.parse(json.body) as unknown[]).length, 9);
 
   const copy = freshDb();
   assert.equal(importDocuments(copy, parseContent(yaml.body), { source: 'import', dryRun: false }).questionsCreated, 4);
@@ -266,23 +266,23 @@ test('questions : tableau de suivi par catégorie et niveau', async () => {
 
 test('catégories : création, modification, suppression protégée', async () => {
   const { app, client, csrf, db } = await console_();
-  const created = await client.post('/categories', { _csrf: csrf, slug: 'conteneurs', name_fr: 'Conteneurs', name_en: '', position: '8' });
+  const created = await client.post('/categories', { _csrf: csrf, slug: 'conteneurs', name_fr: 'Conteneurs', name_en: '', position: '9' });
   assert.equal(created.statusCode, 303);
-  assert.equal((await client.post('/categories', { _csrf: csrf, slug: 'conteneurs', name_fr: 'Double', position: '9' })).statusCode, 400);
-  assert.equal((await client.post('/categories', { _csrf: csrf, slug: 'Pas Bon', name_fr: 'X', position: '9' })).statusCode, 400);
+  assert.equal((await client.post('/categories', { _csrf: csrf, slug: 'conteneurs', name_fr: 'Double', position: '10' })).statusCode, 400);
+  assert.equal((await client.post('/categories', { _csrf: csrf, slug: 'Pas Bon', name_fr: 'X', position: '10' })).statusCode, 400);
   assert.equal((await client.post('/categories', { _csrf: csrf, slug: 'ok', name_fr: 'X', position: 'abc' })).statusCode, 400);
-  assert.equal(count(db, 'categories'), 8);
+  assert.equal(count(db, 'categories'), 9);
 
-  assert.equal((await client.post('/categories/8', { _csrf: csrf, action: 'save', name_fr: 'Boîtes', name_en: 'Boxes', position: '2' })).statusCode, 303);
+  assert.equal((await client.post('/categories/9', { _csrf: csrf, action: 'save', name_fr: 'Boîtes', name_en: 'Boxes', position: '2' })).statusCode, 303);
   assert.equal(count(db, 'categories', "slug = 'conteneurs' AND name_en = 'Boxes' AND position = 2"), 1);
 
   await client.post('/content/new', qcmForm(csrf));
   const blocked = await client.post('/categories/1', { _csrf: csrf, action: 'delete' });
   assert.equal(blocked.statusCode, 400);
   assert.match(blocked.body, /des questions ou des exercices y sont rattachés/);
-  assert.equal((await client.post('/categories/8', { _csrf: csrf, action: 'delete' })).statusCode, 303);
-  assert.equal(count(db, 'categories'), 7);
-  assert.equal((await client.get('/categories/8')).statusCode, 404);
+  assert.equal((await client.post('/categories/9', { _csrf: csrf, action: 'delete' })).statusCode, 303);
+  assert.equal(count(db, 'categories'), 8);
+  assert.equal((await client.get('/categories/9')).statusCode, 404);
   await app.close();
 });
 
@@ -322,7 +322,7 @@ test('contenu : toutes les pages exigent un compte admin', async () => {
   for (const url of ['/content/new', '/content/1', '/categories', '/categories/1', '/levels', '/levels/1']) {
     assert.equal((await visitor.post(url, { _csrf: token, action: 'delete' })).statusCode, 403, url);
   }
-  assert.equal(count(db, 'categories'), 7);
+  assert.equal(count(db, 'categories'), 8);
   assert.equal(count(db, 'levels'), 5);
   await app.close();
 });

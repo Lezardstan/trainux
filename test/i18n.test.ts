@@ -101,7 +101,7 @@ test('visiteur : sélecteur de langue par cookie', async () => {
 
   const english = await app.inject({ method: 'GET', url: '/login', headers: { cookie: 'trainux-lang=en' } });
   assert.match(english.body, /<html lang="en">/);
-  assert.match(english.body, /<h1>Trainux 0\.3\.1 \(tty1\)<\/h1>/);
+  assert.match(english.body, /<h1>Trainux 0\.4\.0 \(tty1\)<\/h1>/);
   assert.match(english.body, /# progress is not saved/);
   assert.match(english.body, /<a class="button small" href="\/lang\/fr">LANG=fr<\/a> <a class="button small current" href="\/lang\/en">LANG=en<\/a>/);
   assert.ok(!english.body.includes('progression'));
@@ -353,9 +353,9 @@ test('habillage : logo, fond animé sur le site seulement, mention en bas de pag
   const web = buildWebApp(config, db);
   const admin = buildAdminApp(config, db);
   const site = (await new Client(web).get('/login')).body;
-  // Page de connexion : grand logo, sans bandeau de navigation.
-  assert.match(site, /<header class="welcome-box big"><img src="\/static\/logo\.png\?v=[0-9a-f]{12}" alt="Trainux" width="480"/);
-  assert.ok(!site.includes('class="menu-box"'));
+  // Page de connexion : bandeau réduit au logo, sans navigation ni boîte de logo à part.
+  assert.match(site, /<header class="menu-box brand-only"><span class="brand"><img src="\/static\/logo\.png\?v=[0-9a-f]{12}" alt="Trainux" width="250"/);
+  assert.ok(!site.includes('<nav class="menu-box"') && !site.includes('welcome-box'));
   assert.match(site, /<script src="\/static\/life\.js\?v=[0-9a-f]{12}" defer><\/script>/);
   assert.match(site, /Site réalisé avec Claude/);
   const english = await web.inject({ method: 'GET', url: '/login', headers: { cookie: 'trainux-lang=en' } });
@@ -441,7 +441,7 @@ test('catégories du quizz : boutons à cocher, cochés par défaut', async () =
   await guest.post('/guest', { _csrf: await guest.csrf() });
   const page = (await guest.get('/quiz')).body;
   const toggles = page.match(/<label class="toggle"><input type="checkbox" name="category" value="[0-9]+" checked><span>[^<]+<\/span><\/label>/g) ?? [];
-  assert.equal(toggles.length, 7);
+  assert.equal(toggles.length, 8);
   const css = (await app.inject({ method: 'GET', url: '/static/base.css' })).body;
   assert.match(css, /\.toggle input:checked \+ span \{ background: #248f5a;/);
   // Une case décochée n'est pas envoyée : la partie ne porte que sur les catégories cochées.
@@ -459,11 +459,13 @@ test('menus : boutons des modes seulement pendant un mode, menu latéral sur la 
   const user = new Client(web);
   await user.login('alice', USER_PASSWORD);
   const navOf = (html: string): string => /<nav class="menu-box">([\s\S]*?)<\/nav>/.exec(html)?.[1] as string;
-  // Accueil : aucun bouton dans le bandeau ; Accueil, Profil, Succès et Classement dans le menu du cartouche.
+  // Accueil : aucun bouton dans le bandeau, le logo au centre ; Accueil, Profil, Succès, Classement dans le menu du cartouche.
   const homeNav = navOf((await user.get('/')).body);
   assert.equal((homeNav.match(/<a class="button/g) ?? []).length, 0);
-  assert.equal((homeNav.match(/<a class="item"/g) ?? []).length, 4);
-  assert.equal((homeNav.match(/<a /g) ?? []).length, 4, 'aucun lien nu dans le bandeau');
+  assert.equal((homeNav.match(/<a class="item/g) ?? []).length, 4);
+  assert.ok(!homeNav.includes('/opt') && !homeNav.includes('/maxwell/prefs'), 'réglage de Maxwell dans le profil, pas dans le menu');
+  assert.match(homeNav, /<\/div>\s*<a class="brand" href="\/"><img src="\/static\/logo\.png[^"]*" alt="Trainux"[^>]*><\/a>\s*<div class="menu-zone menu-right">/);
+  assert.equal((homeNav.match(/<a /g) ?? []).length, 5, 'aucun autre lien dans le bandeau que le logo et le menu');
   // Dans un mode : les deux boutons, celui du mode en cours marqué.
   for (const [url, current] of [['/quiz', '/quiz'], ['/live', '/live']] as Array<[string, string]>) {
     const nav = navOf((await user.get(url)).body);
@@ -512,7 +514,7 @@ test('bandeau : liens selon la situation, déconnexion toujours disponible', asy
   const login = (await visitor.get('/login')).body;
   assert.ok(!login.includes('class="menu-box"') && !login.includes('action="/logout"') && !login.includes('href="/profile"'));
   assert.equal((login.match(/<main /g) ?? []).length, 1);
-  assert.match(login, /<main class="card narrow">\s*<div class="tty">\s*<div class="box-head">\s*<h1>Trainux 0\.3\.1 \(tty1\)<\/h1>/);
+  assert.match(login, /<main class="card narrow">\s*<div class="tty">\s*<div class="box-head">\s*<h1>Trainux 0\.4\.0 \(tty1\)<\/h1>/);
   assert.ok(login.indexOf('action="/login"') < login.indexOf('action="/guest"'), 'connexion invité sous la connexion');
 
   const guest = new Client(app);

@@ -227,6 +227,8 @@ export function registerLiveRoutes(app: FastifyInstance, db: Db, views: Views): 
       level: english ? state.levelNameEn : state.levelName,
       exerciseTitle: english ? exercise.title.en : exercise.title.fr,
       statement: english ? exercise.statement.en : exercise.statement.fr,
+      // Exercices d'expressions régulières : pense-bête à droite du bloc central.
+      memo: exercise.category === 'regex',
       advice: adviceTexts(state, exercise, request),
       adv: { ...status, used: state.hintsUsed, penalty: settings.score_hint_penalty_percent, maxwell: maxwellOn(settings, 'shell') },
       mx: widget(settings, 'live', memoryOf(state)),

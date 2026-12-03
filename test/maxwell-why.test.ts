@@ -10,12 +10,12 @@ import { HTML_PATTERN } from '../src/core/maxwell/engine.js';
 import { seedQuestions } from '../src/core/seed-questions.js';
 import { freshDb } from './helpers.js';
 
-test('why de départ : chaque mauvaise réponse des 700 questions a son explication FR/EN', () => {
+test('why de départ : chaque mauvaise réponse des 800 questions a son explication FR/EN', () => {
   const db = freshDb();
   seedQuestions(db);
-  assert.equal((db.prepare('SELECT COUNT(*) AS n FROM questions').get() as { n: number }).n, 700);
+  assert.equal((db.prepare('SELECT COUNT(*) AS n FROM questions').get() as { n: number }).n, 800);
   const messages = seedWhy(db);
-  assert.equal(messages.length, 7);
+  assert.equal(messages.length, 8);
   for (const message of messages) assert.match(message, /^explications why [a-z]+\.yaml : [0-9]+ ajoutée\(s\), 0 ignorée\(s\)$/, message);
   const missing = db
     .prepare(
@@ -44,7 +44,7 @@ test('why de départ : jamais écrasés, questions modifiées ignorées, fichier
     .get() as { id: number };
   db.prepare("UPDATE choices SET why_fr = 'Texte de l''admin', why_en = 'Admin text' WHERE id = ?").run(choice.id);
   db.prepare("UPDATE questions SET text_fr = 'Énoncé réécrit' WHERE text_fr = 'Quelle commande liste le contenu d''un dossier ?'").run();
-  assert.equal(seedWhy(db).length, 7);
+  assert.equal(seedWhy(db).length, 8);
   const report = applyWhy(db, { category: 'fichiers', questions: [] });
   assert.deepEqual(report, { ok: true, errors: [], applied: 0, skipped: 0 });
   assert.deepEqual(db.prepare('SELECT why_fr FROM choices WHERE id = ?').get(choice.id), { why_fr: 'Texte de l\'admin' }, 'jamais écrasé');

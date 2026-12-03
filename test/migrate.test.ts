@@ -67,12 +67,12 @@ test('relancer les migrations ne change rien', () => {
   assert.equal(schemaVersion(db), real.length);
 });
 
-test('données de départ : 5 niveaux et 7 catégories', () => {
+test('données de départ : 5 niveaux et 8 catégories', () => {
   const db = freshDb();
   const count = (table: string): number =>
     (db.prepare(`SELECT COUNT(*) AS n FROM ${table}`).get() as { n: number }).n;
   assert.equal(count('levels'), 5);
-  assert.equal(count('categories'), 7);
+  assert.equal(count('categories'), 8);
 });
 
 test('une migration modifiée après application bloque le démarrage', () => {
