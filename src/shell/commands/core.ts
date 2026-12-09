@@ -209,7 +209,8 @@ const sudo: CommandDef = {
       ctx.err(`sudo: ${first}: command not found\n`);
       return 1;
     }
-    return ctx.shell.dispatch(first, ctx.args.slice(1), ctx.stdin, ctx.out, ctx.err, true, ctx.tty);
+    // Le flux est transmis tel quel : sudo ne lit rien lui-même (boucle « while read » intacte).
+    return ctx.shell.dispatch(first, ctx.args.slice(1), ctx.input, ctx.out, ctx.err, true, ctx.tty);
   },
 };
 

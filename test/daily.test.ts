@@ -81,6 +81,19 @@ test('défis : les défis livrés avec le site passent tous le contrôle', () =>
   assert.deepEqual(seedChallengeLots(db, parseContent), []);
 });
 
+test('défis : chaque défi livré échoue avec un script vide et réussit avec sa solution', () => {
+  const db = freshDb();
+  seedChallengeLots(db, parseContent);
+  const ids = (db.prepare('SELECT id FROM daily_challenges').all() as Array<{ id: number }>).map((row) => row.id);
+  assert.ok(ids.length >= 55);
+  for (const id of ids) {
+    const stored = getChallenge(db, id);
+    assert.ok(stored !== null);
+    assert.ok(!runChallengeScript(stored, '#!/bin/bash\n', 'fr').passed.every(Boolean), stored.slug);
+    assert.ok(runChallengeScript(stored, stored.solution, 'fr').passed.every(Boolean), stored.slug);
+  }
+});
+
 test('défis : la validation exécute le script dans un système neuf', () => {
   const db = prepare();
   const stored = getChallenge(db, 1);

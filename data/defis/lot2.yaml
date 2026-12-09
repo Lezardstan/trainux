@@ -1,0 +1,2093 @@
+# Défis du jour, lot 2 : 50 défis répartis sur les cinq paliers.
+#
+# Répartition : BAC 8, BAC+2 10, BAC+3 16, Professionnel confirmé 11, Expert 5.
+# Le palier BAC+3 (intermédiaire) est le plus fourni : c'est celui des invités, qui en voient
+# donc le plus. Chaque défi combine plusieurs notions et n'est validé qu'en rejouant le script
+# dans un système neuf ; la solution de référence est rejouée à chaque import.
+# Même format que lot1.yaml (voir ses commentaires).
+
+challenges:
+  # ================================================================== Niveau bac (8)
+  - slug: arborescence-projet
+    level: bac
+    title: { fr: Squelette de projet, en: Project skeleton }
+    statement:
+      fr: >-
+        Écrivez un script qui crée le dossier ~/projet avec trois sous-dossiers : src, doc et
+        tests. Il crée aussi ~/projet/README.md contenant la ligne « # projet », puis affiche
+        « Projet prêt ».
+      en: >-
+        Write a script that creates the ~/projet directory with three subdirectories: src, doc
+        and tests. It also creates ~/projet/README.md holding the line "# projet", then prints
+        "Projet prêt".
+    checks:
+      - { type: exists, path: /home/eleve/projet/src, kind: dir, label: { fr: src existe, en: src exists } }
+      - { type: exists, path: /home/eleve/projet/doc, kind: dir, label: { fr: doc existe, en: doc exists } }
+      - { type: exists, path: /home/eleve/projet/tests, kind: dir, label: { fr: tests existe, en: tests exists } }
+      - { type: content, path: /home/eleve/projet/README.md, equals: "# projet\n", label: { fr: Le README contient le titre, en: The README holds the title } }
+      - { type: output, contains: "Projet prêt", label: { fr: Le script annonce la fin, en: The script reports completion } }
+    hints:
+      - { fr: "mkdir -p crée aussi les dossiers parents.", en: "mkdir -p also creates the parent directories." }
+      - { fr: "echo \"# projet\" > fichier écrit une ligne dans un fichier.", en: "echo \"# projet\" > file writes one line to a file." }
+    starter: |
+      #!/bin/bash
+    solution: |
+      #!/bin/bash
+      for d in src doc tests; do
+        mkdir -p ~/projet/"$d"
+      done
+      echo "# projet" > ~/projet/README.md
+      echo "Projet prêt"
+
+  - slug: compte-a-rebours
+    level: bac
+    title: { fr: Compte à rebours, en: Countdown }
+    statement:
+      fr: >-
+        Écrivez un script qui écrit dans ~/decollage.txt les nombres de 5 à 1, un par ligne,
+        suivis de la ligne « Décollage ! ». Utilisez une boucle.
+      en: >-
+        Write a script that writes to ~/decollage.txt the numbers from 5 down to 1, one per
+        line, followed by the line "Décollage !". Use a loop.
+    checks:
+      - { type: content, path: /home/eleve/decollage.txt, equals: "5\n4\n3\n2\n1\nDécollage !\n", label: { fr: Le compte à rebours est complet et dans l'ordre, en: The countdown is complete and in order } }
+    hints:
+      - { fr: "for ((i = 5; i >= 1; i--)); do … done", en: "for ((i = 5; i >= 1; i--)); do … done" }
+      - { fr: "> crée le fichier, >> ajoute à la fin.", en: "> creates the file, >> appends to it." }
+    starter: |
+      #!/bin/bash
+    solution: |
+      #!/bin/bash
+      for ((i = 5; i >= 1; i--)); do
+        echo "$i"
+      done > ~/decollage.txt
+      echo "Décollage !" >> ~/decollage.txt
+
+  - slug: fichiers-numerotes
+    level: bac
+    title: { fr: Fichiers numérotés, en: Numbered files }
+    statement:
+      fr: >-
+        Écrivez un script qui crée le dossier ~/essais et, dedans, cinq fichiers essai1.txt à
+        essai5.txt. Chaque fichier contient « Essai numéro N » (avec son numéro). Le script
+        affiche enfin « 5 fichiers créés ».
+      en: >-
+        Write a script that creates the ~/essais directory and, inside it, five files essai1.txt
+        to essai5.txt. Each file holds "Essai numéro N" (with its number). Finally, the script
+        prints "5 fichiers créés".
+    checks:
+      - { type: content, path: /home/eleve/essais/essai1.txt, equals: "Essai numéro 1\n", label: { fr: essai1.txt est correct, en: essai1.txt is right } }
+      - { type: content, path: /home/eleve/essais/essai3.txt, equals: "Essai numéro 3\n", label: { fr: essai3.txt est correct, en: essai3.txt is right } }
+      - { type: content, path: /home/eleve/essais/essai5.txt, equals: "Essai numéro 5\n", label: { fr: essai5.txt est correct, en: essai5.txt is right } }
+      - { type: absent, path: /home/eleve/essais/essai6.txt, label: { fr: Pas de sixième fichier, en: No sixth file } }
+      - { type: output, contains: "5 fichiers créés", label: { fr: Le script affiche le bilan, en: The script prints the summary } }
+    hints:
+      - { fr: "for i in 1 2 3 4 5 ou for i in $(seq 1 5)", en: "for i in 1 2 3 4 5 or for i in $(seq 1 5)" }
+    starter: |
+      #!/bin/bash
+      mkdir -p ~/essais
+    solution: |
+      #!/bin/bash
+      mkdir -p ~/essais
+      n=0
+      for i in $(seq 1 5); do
+        echo "Essai numéro $i" > ~/essais/essai$i.txt
+        n=$((n + 1))
+      done
+      echo "$n fichiers créés"
+
+  - slug: fiche-bienvenue
+    level: bac
+    title: { fr: Fiche de bienvenue, en: Welcome sheet }
+    statement:
+      fr: >-
+        Le script reçoit un prénom en argument. Il crée le dossier ~/accueil s'il n'existe pas,
+        écrit « Bienvenue PRÉNOM ! » dans ~/accueil/PRÉNOM.txt, puis affiche « Fiche créée pour
+        PRÉNOM ». Il est lancé ici avec l'argument Camille.
+      en: >-
+        The script gets a first name as argument. It creates the ~/accueil directory if missing,
+        writes "Bienvenue NAME !" to ~/accueil/NAME.txt, then prints "Fiche créée pour NAME". It
+        is run here with the argument Camille.
+    args: [Camille]
+    checks:
+      - { type: content, path: /home/eleve/accueil/Camille.txt, equals: "Bienvenue Camille !\n", label: { fr: La fiche porte le prénom reçu, en: The sheet holds the given name } }
+      - { type: output, contains: "Fiche créée pour Camille", label: { fr: Le script confirme, en: The script confirms } }
+    hints:
+      - { fr: "Le premier argument est dans $1.", en: "The first argument is in $1." }
+    starter: |
+      #!/bin/bash
+      prenom=$1
+    solution: |
+      #!/bin/bash
+      prenom=$1
+      mkdir -p ~/accueil
+      echo "Bienvenue $prenom !" > ~/accueil/"$prenom".txt
+      echo "Fiche créée pour $prenom"
+
+  - slug: liste-courses
+    level: bac
+    title: { fr: Liste de courses, en: Shopping list }
+    statement:
+      fr: >-
+        ~/courses.txt contient une liste de courses avec des doublons. Écrivez un script qui
+        écrit dans ~/courses-triees.txt la liste triée par ordre alphabétique, sans doublon,
+        puis affiche le nombre d'articles, par exemple « 5 articles ».
+      en: >-
+        ~/courses.txt holds a shopping list with duplicates. Write a script that writes to
+        ~/courses-triees.txt the list sorted alphabetically, without duplicates, then prints the
+        number of items, for example "5 articles".
+    setup:
+      files:
+        - { path: /home/eleve/courses.txt, content: "pain\nlait\noeufs\npain\nbeurre\nlait\npommes\n" }
+    checks:
+      - { type: content, path: /home/eleve/courses-triees.txt, equals: "beurre\nlait\noeufs\npain\npommes\n", label: { fr: La liste est triée et sans doublon, en: The list is sorted without duplicates } }
+      - { type: output, matches: "^5 articles$", label: { fr: Le script affiche le nombre d'articles, en: The script prints the number of items } }
+    hints:
+      - { fr: "sort -u trie et supprime les doublons.", en: "sort -u sorts and removes duplicates." }
+      - { fr: "wc -l < fichier donne le nombre de lignes.", en: "wc -l < file gives the number of lines." }
+    starter: |
+      #!/bin/bash
+    solution: |
+      #!/bin/bash
+      sort -u ~/courses.txt > ~/courses-triees.txt
+      n=$(wc -l < ~/courses-triees.txt)
+      echo "$n articles"
+
+  - slug: nettoyage-temporaires
+    level: bac
+    title: { fr: Ménage des fichiers temporaires, en: Cleaning temporary files }
+    statement:
+      fr: >-
+        Écrivez un script qui supprime tous les fichiers .tmp du dossier ~/travail, sans toucher
+        aux autres, et affiche le nombre de fichiers supprimés : « 3 fichiers supprimés ».
+      en: >-
+        Write a script that deletes every .tmp file of the ~/travail directory, leaving the
+        others alone, and prints how many were deleted: "3 fichiers supprimés".
+    setup:
+      files:
+        - { path: /home/eleve/travail/a.tmp, content: "x" }
+        - { path: /home/eleve/travail/b.tmp, content: "x" }
+        - { path: /home/eleve/travail/c.tmp, content: "x" }
+        - { path: /home/eleve/travail/rapport.txt, content: "rapport\n" }
+        - { path: /home/eleve/travail/notes.md, content: "notes\n" }
+    checks:
+      - { type: absent, path: /home/eleve/travail/a.tmp, label: { fr: a.tmp est supprimé, en: a.tmp is deleted } }
+      - { type: absent, path: /home/eleve/travail/c.tmp, label: { fr: c.tmp est supprimé, en: c.tmp is deleted } }
+      - { type: exists, path: /home/eleve/travail/rapport.txt, kind: file, label: { fr: rapport.txt est conservé, en: rapport.txt is kept } }
+      - { type: exists, path: /home/eleve/travail/notes.md, kind: file, label: { fr: notes.md est conservé, en: notes.md is kept } }
+      - { type: output, contains: "3 fichiers supprimés", label: { fr: Le script compte les suppressions, en: The script counts the deletions } }
+    hints:
+      - { fr: "for f in ~/travail/*.tmp; do … done", en: "for f in ~/travail/*.tmp; do … done" }
+      - { fr: "Un compteur : n=$((n + 1))", en: "A counter: n=$((n + 1))" }
+    starter: |
+      #!/bin/bash
+      n=0
+    solution: |
+      #!/bin/bash
+      n=0
+      for f in ~/travail/*.tmp; do
+        rm "$f"
+        n=$((n + 1))
+      done
+      echo "$n fichiers supprimés"
+
+  - slug: table-multiplication
+    level: bac
+    title: { fr: Table de multiplication, en: Multiplication table }
+    statement:
+      fr: >-
+        Le script reçoit un nombre en argument (ici 7). Il écrit sa table de multiplication de 1
+        à 10 dans ~/tableN.txt (ici ~/table7.txt), une ligne par opération, sous la forme
+        « 7 x 3 = 21 ».
+      en: >-
+        The script gets a number as argument (here 7). It writes its multiplication table from 1
+        to 10 to ~/tableN.txt (here ~/table7.txt), one line per operation, as "7 x 3 = 21".
+    args: ["7"]
+    checks:
+      - { type: content, path: /home/eleve/table7.txt, matches: "^7 x 1 = 7$", label: { fr: La table commence à 1, en: The table starts at 1 } }
+      - { type: content, path: /home/eleve/table7.txt, matches: "^7 x 6 = 42$", label: { fr: Les calculs sont justes, en: The results are right } }
+      - { type: content, path: /home/eleve/table7.txt, matches: "^7 x 10 = 70$", label: { fr: La table va jusqu'à 10, en: The table goes up to 10 } }
+      - { type: content, path: /home/eleve/table7.txt, not_contains: "x 11", label: { fr: Pas au-delà de 10, en: Nothing beyond 10 } }
+    hints:
+      - { fr: "$(( $1 * i )) calcule le produit.", en: "$(( $1 * i )) computes the product." }
+    starter: |
+      #!/bin/bash
+      n=$1
+    solution: |
+      #!/bin/bash
+      n=$1
+      for i in $(seq 1 10); do
+        echo "$n x $i = $((n * i))"
+      done > ~/table$n.txt
+
+  - slug: pairs-impairs
+    level: bac
+    title: { fr: Pairs et impairs, en: Even and odd }
+    statement:
+      fr: >-
+        Écrivez un script qui parcourt les nombres de 1 à 20 et range chacun dans ~/pairs.txt ou
+        ~/impairs.txt (un par ligne, dans l'ordre), puis affiche « 10 pairs, 10 impairs » avec
+        les nombres comptés.
+      en: >-
+        Write a script that goes through the numbers 1 to 20 and puts each one into ~/pairs.txt
+        or ~/impairs.txt (one per line, in order), then prints "10 pairs, 10 impairs" with the
+        counted numbers.
+    checks:
+      - { type: content, path: /home/eleve/pairs.txt, equals: "2\n4\n6\n8\n10\n12\n14\n16\n18\n20\n", label: { fr: Les nombres pairs sont bien rangés, en: Even numbers are sorted out } }
+      - { type: content, path: /home/eleve/impairs.txt, equals: "1\n3\n5\n7\n9\n11\n13\n15\n17\n19\n", label: { fr: Les nombres impairs sont bien rangés, en: Odd numbers are sorted out } }
+      - { type: output, contains: "10 pairs, 10 impairs", label: { fr: Le script affiche le décompte, en: The script prints the count } }
+    hints:
+      - { fr: "$(( i % 2 )) vaut 0 pour un nombre pair.", en: "$(( i % 2 )) is 0 for an even number." }
+    starter: |
+      #!/bin/bash
+    solution: |
+      #!/bin/bash
+      p=0
+      q=0
+      > ~/pairs.txt
+      > ~/impairs.txt
+      for i in $(seq 1 20); do
+        if [ $((i % 2)) -eq 0 ]; then
+          echo "$i" >> ~/pairs.txt
+          p=$((p + 1))
+        else
+          echo "$i" >> ~/impairs.txt
+          q=$((q + 1))
+        fi
+      done
+      echo "$p pairs, $q impairs"
+
+  # ================================================================== Niveau bac+2 (10)
+  - slug: photos-minuscules
+    level: bac+2
+    title: { fr: Extensions en minuscules, en: Lowercase extensions }
+    statement:
+      fr: >-
+        Dans ~/photos, certaines images ont l'extension .JPG en majuscules. Écrivez un script qui
+        les renomme en .jpg (vacances.JPG devient vacances.jpg) sans toucher aux autres fichiers,
+        puis affiche « 2 photos renommées » avec le nombre réel.
+      en: >-
+        In ~/photos, some pictures have the .JPG extension in capitals. Write a script that
+        renames them to .jpg (vacances.JPG becomes vacances.jpg) without touching the other
+        files, then prints "2 photos renommées" with the actual number.
+    setup:
+      files:
+        - { path: /home/eleve/photos/vacances.JPG, content: "img" }
+        - { path: /home/eleve/photos/plage.JPG, content: "img" }
+        - { path: /home/eleve/photos/chat.jpg, content: "img" }
+        - { path: /home/eleve/photos/film.MP4, content: "vid" }
+    checks:
+      - { type: exists, path: /home/eleve/photos/vacances.jpg, kind: file, label: { fr: vacances.jpg existe, en: vacances.jpg exists } }
+      - { type: exists, path: /home/eleve/photos/plage.jpg, kind: file, label: { fr: plage.jpg existe, en: plage.jpg exists } }
+      - { type: absent, path: /home/eleve/photos/vacances.JPG, label: { fr: Plus de .JPG, en: No .JPG left } }
+      - { type: exists, path: /home/eleve/photos/film.MP4, kind: file, label: { fr: Les autres fichiers ne bougent pas, en: Other files stay as they are } }
+      - { type: output, contains: "2 photos renommées", label: { fr: Le script compte les renommages, en: The script counts the renames } }
+    hints:
+      - { fr: "${f%.JPG} retire l'extension à la fin du nom.", en: "${f%.JPG} removes the extension at the end of the name." }
+    starter: |
+      #!/bin/bash
+      cd ~/photos || exit 1
+    solution: |
+      #!/bin/bash
+      cd ~/photos || exit 1
+      n=0
+      for f in *.JPG; do
+        mv "$f" "${f%.JPG}.jpg"
+        n=$((n + 1))
+      done
+      echo "$n photos renommées"
+
+  - slug: extraire-erreurs
+    level: bac+2
+    title: { fr: Extraire les erreurs, en: Extracting errors }
+    statement:
+      fr: >-
+        Écrivez un script qui copie dans ~/erreurs.log les lignes de /var/log/app.log de niveau
+        ERROR, puis affiche « N erreurs trouvées », ou « Aucune erreur » s'il n'y en a pas.
+      en: >-
+        Write a script that copies to ~/erreurs.log the ERROR lines of /var/log/app.log, then
+        prints "N erreurs trouvées", or "Aucune erreur" if there is none.
+    setup:
+      files:
+        - path: /var/log/app.log
+          content: "08:00 INFO démarrage\n08:05 ERROR disque plein\n08:06 WARN mémoire basse\n08:10 ERROR connexion refusée\n08:20 INFO requête traitée\n08:30 ERROR délai dépassé\n"
+    checks:
+      - { type: content, path: /home/eleve/erreurs.log, matches: "ERROR disque plein$", label: { fr: Les erreurs sont copiées, en: Errors are copied } }
+      - { type: content, path: /home/eleve/erreurs.log, matches: "ERROR délai dépassé$", label: { fr: Toutes les erreurs sont copiées, en: All errors are copied } }
+      - { type: content, path: /home/eleve/erreurs.log, not_contains: "INFO", label: { fr: Seulement les erreurs, en: Errors only } }
+      - { type: output, contains: "3 erreurs trouvées", label: { fr: Le script affiche le nombre d'erreurs, en: The script prints the number of errors } }
+    hints:
+      - { fr: "grep ERROR fichier > sortie", en: "grep ERROR file > output" }
+      - { fr: "if [ \"$n\" -eq 0 ]; then … else … fi", en: "if [ \"$n\" -eq 0 ]; then … else … fi" }
+    starter: |
+      #!/bin/bash
+      journal=/var/log/app.log
+    solution: |
+      #!/bin/bash
+      journal=/var/log/app.log
+      grep ERROR "$journal" > ~/erreurs.log
+      n=$(wc -l < ~/erreurs.log)
+      if [ "$n" -eq 0 ]; then
+        echo "Aucune erreur"
+      else
+        echo "$n erreurs trouvées"
+      fi
+
+  - slug: inventaire-lignes
+    level: bac+2
+    title: { fr: Inventaire des documents, en: Document inventory }
+    statement:
+      fr: >-
+        Écrivez un script qui écrit dans ~/inventaire.txt une ligne par fichier du dossier
+        ~/docs, dans l'ordre alphabétique, sous la forme « rapport.txt : 3 lignes ». Le nom
+        affiché est le nom du fichier seul, sans le chemin.
+      en: >-
+        Write a script that writes to ~/inventaire.txt one line per file of the ~/docs
+        directory, in alphabetical order, as "rapport.txt : 3 lignes". The name shown is the bare
+        file name, without the path.
+    setup:
+      files:
+        - { path: /home/eleve/docs/rapport.txt, content: "a\nb\nc\n" }
+        - { path: /home/eleve/docs/memo.txt, content: "un seul\n" }
+        - { path: /home/eleve/docs/liste.txt, content: "1\n2\n3\n4\n5\n" }
+    checks:
+      - { type: content, path: /home/eleve/inventaire.txt, equals: "liste.txt : 5 lignes\nmemo.txt : 1 lignes\nrapport.txt : 3 lignes\n", label: { fr: L'inventaire est complet et exact, en: The inventory is complete and exact } }
+    hints:
+      - { fr: "basename \"$f\" donne le nom sans le chemin.", en: "basename \"$f\" gives the name without the path." }
+      - { fr: "wc -l < \"$f\" n'affiche que le nombre.", en: "wc -l < \"$f\" prints only the number." }
+    starter: |
+      #!/bin/bash
+    solution: |
+      #!/bin/bash
+      for f in ~/docs/*; do
+        echo "$(basename "$f") : $(wc -l < "$f") lignes"
+      done > ~/inventaire.txt
+
+  - slug: qui-existe
+    level: bac+2
+    title: { fr: Ces comptes existent-ils ?, en: Do these accounts exist? }
+    statement:
+      fr: >-
+        Le script reçoit des noms de comptes en arguments (ici alice, zoe et root). Pour chacun,
+        il affiche « alice : existe » ou « zoe : inconnu », et écrit les noms inconnus dans
+        ~/inconnus.txt, un par ligne.
+      en: >-
+        The script gets account names as arguments (here alice, zoe and root). For each one, it
+        prints "alice : existe" or "zoe : inconnu", and writes the unknown names to
+        ~/inconnus.txt, one per line.
+    args: [alice, zoe, root]
+    setup:
+      users:
+        - { name: alice, groups: [], home: true, shell: /bin/bash }
+    checks:
+      - { type: output, matches: "^alice : existe$", label: { fr: alice est trouvée, en: alice is found } }
+      - { type: output, matches: "^root : existe$", label: { fr: root est trouvé, en: root is found } }
+      - { type: output, matches: "^zoe : inconnu$", label: { fr: zoe est inconnue, en: zoe is unknown } }
+      - { type: content, path: /home/eleve/inconnus.txt, equals: "zoe\n", label: { fr: Seuls les inconnus sont notés, en: Only unknown names are written } }
+    hints:
+      - { fr: "for nom in \"$@\" parcourt tous les arguments.", en: "for name in \"$@\" goes through every argument." }
+      - { fr: "id nom > /dev/null 2>&1 réussit si le compte existe.", en: "id name > /dev/null 2>&1 succeeds if the account exists." }
+    starter: |
+      #!/bin/bash
+    solution: |
+      #!/bin/bash
+      > ~/inconnus.txt
+      for nom in "$@"; do
+        if id "$nom" > /dev/null 2>&1; then
+          echo "$nom : existe"
+        else
+          echo "$nom : inconnu"
+          echo "$nom" >> ~/inconnus.txt
+        fi
+      done
+
+  - slug: comptes-stagiaires
+    level: bac+2
+    title: { fr: Comptes des stagiaires, en: Trainee accounts }
+    statement:
+      fr: >-
+        ~/stagiaires.txt contient un nom de compte par ligne. Écrivez un script qui crée chaque
+        compte avec son dossier personnel (sudo est disponible sans mot de passe) et affiche
+        « compte NOM créé » pour chacun.
+      en: >-
+        ~/stagiaires.txt holds one account name per line. Write a script that creates each
+        account with its home directory (sudo works without a password) and prints "compte NAME
+        créé" for each one.
+    setup:
+      files:
+        - { path: /home/eleve/stagiaires.txt, content: "hugo\nines\nlou\n" }
+    checks:
+      - { type: user, name: hugo, label: { fr: hugo existe, en: hugo exists } }
+      - { type: user, name: lou, label: { fr: lou existe, en: lou exists } }
+      - { type: exists, path: /home/hugo, kind: dir, label: { fr: hugo a son dossier personnel, en: hugo has a home directory } }
+      - { type: exists, path: /home/lou, kind: dir, label: { fr: lou a son dossier personnel, en: lou has a home directory } }
+      - { type: output, contains: "compte lou créé", label: { fr: Le script confirme chaque création, en: The script confirms each creation } }
+    hints:
+      - { fr: "while read -r nom; do … done < ~/stagiaires.txt", en: "while read -r name; do … done < ~/stagiaires.txt" }
+      - { fr: "useradd -m crée le dossier personnel.", en: "useradd -m creates the home directory." }
+    starter: |
+      #!/bin/bash
+    solution: |
+      #!/bin/bash
+      while read -r nom; do
+        [ -n "$nom" ] || continue
+        sudo useradd -m "$nom" && echo "compte $nom créé"
+      done < ~/stagiaires.txt
+
+  - slug: cles-config
+    level: bac+2
+    title: { fr: Les réglages d'un fichier de configuration, en: Settings of a configuration file }
+    statement:
+      fr: >-
+        ~/app.conf contient des lignes « cle=valeur », des commentaires (commençant par #) et des
+        lignes vides. Écrivez un script qui écrit dans ~/cles.txt le nom de chaque réglage, un
+        par ligne, dans l'ordre du fichier, puis affiche « 4 réglages » avec le nombre réel.
+      en: >-
+        ~/app.conf holds "key=value" lines, comments (starting with #) and blank lines. Write a
+        script that writes to ~/cles.txt the name of each setting, one per line, in file order,
+        then prints "4 réglages" with the actual number.
+    setup:
+      files:
+        - { path: /home/eleve/app.conf, content: "# Configuration de l'application\nport=8080\n\nhote=localhost\n# journalisation\nniveau=info\nfichier=/var/log/app.log\n" }
+    checks:
+      - { type: content, path: /home/eleve/cles.txt, equals: "port\nhote\nniveau\nfichier\n", label: { fr: Les clés sont extraites dans l'ordre, en: Keys are extracted in order } }
+      - { type: output, contains: "4 réglages", label: { fr: Le script compte les réglages, en: The script counts the settings } }
+    hints:
+      - { fr: "while IFS='=' read -r cle valeur; do … done < fichier", en: "while IFS='=' read -r key value; do … done < file" }
+      - { fr: "[[ $cle == \\#* ]] repère un commentaire.", en: "[[ $key == \\#* ]] spots a comment." }
+    starter: |
+      #!/bin/bash
+    solution: |
+      #!/bin/bash
+      n=0
+      > ~/cles.txt
+      while IFS='=' read -r cle valeur; do
+        if [ -z "$cle" ] || [[ $cle == \#* ]]; then
+          continue
+        fi
+        echo "$cle" >> ~/cles.txt
+        n=$((n + 1))
+      done < ~/app.conf
+      echo "$n réglages"
+
+  - slug: etat-services
+    level: bac+2
+    title: { fr: État des services, en: Service status }
+    statement:
+      fr: >-
+        Écrivez un script qui vérifie les services sshd, crond et httpd et écrit dans
+        ~/etat-services.txt une ligne par service, dans cet ordre : « sshd : actif » ou
+        « httpd : arrêté ».
+      en: >-
+        Write a script that checks the sshd, crond and httpd services and writes to
+        ~/etat-services.txt one line per service, in that order: "sshd : actif" or "httpd :
+        arrêté".
+    setup:
+      services:
+        - { name: httpd, description: The Apache HTTP Server, port: 80, active: false, enabled: false }
+    checks:
+      - { type: content, path: /home/eleve/etat-services.txt, equals: "sshd : actif\ncrond : actif\nhttpd : arrêté\n", label: { fr: L'état de chaque service est juste, en: Each service status is right } }
+    hints:
+      - { fr: "systemctl is-active nom affiche active ou inactive.", en: "systemctl is-active name prints active or inactive." }
+    starter: |
+      #!/bin/bash
+      for s in sshd crond httpd; do
+        :
+      done
+    solution: |
+      #!/bin/bash
+      for s in sshd crond httpd; do
+        if [ "$(systemctl is-active "$s")" = active ]; then
+          echo "$s : actif"
+        else
+          echo "$s : arrêté"
+        fi
+      done > ~/etat-services.txt
+
+  - slug: scripts-executables
+    level: bac+2
+    title: { fr: Rendre les scripts exécutables, en: Making scripts executable }
+    statement:
+      fr: >-
+        Dans ~/bin, donnez les droits 755 à tous les fichiers .sh et seulement à eux. Le script
+        affiche « nom.sh rendu exécutable » pour chacun.
+      en: >-
+        In ~/bin, give mode 755 to every .sh file and only to them. The script prints "name.sh
+        rendu exécutable" for each one.
+    setup:
+      files:
+        - { path: /home/eleve/bin/sauve.sh, content: "#!/bin/bash\necho sauvegarde\n", mode: "644" }
+        - { path: /home/eleve/bin/nettoie.sh, content: "#!/bin/bash\necho ménage\n", mode: "644" }
+        - { path: /home/eleve/bin/lisezmoi.txt, content: "aide\n", mode: "644" }
+    checks:
+      - { type: mode, path: /home/eleve/bin/sauve.sh, mode: "755", label: { fr: sauve.sh est exécutable, en: sauve.sh is executable } }
+      - { type: mode, path: /home/eleve/bin/nettoie.sh, mode: "755", label: { fr: nettoie.sh est exécutable, en: nettoie.sh is executable } }
+      - { type: mode, path: /home/eleve/bin/lisezmoi.txt, mode: "644", label: { fr: Le texte garde ses droits, en: The text file keeps its mode } }
+      - { type: output, matches: "^sauve.sh rendu exécutable$", label: { fr: Le script annonce chaque fichier, en: The script reports each file } }
+    hints:
+      - { fr: "chmod 755 fichier", en: "chmod 755 file" }
+    starter: |
+      #!/bin/bash
+      cd ~/bin || exit 1
+    solution: |
+      #!/bin/bash
+      cd ~/bin || exit 1
+      for f in *.sh; do
+        chmod 755 "$f"
+        echo "$f rendu exécutable"
+      done
+
+  - slug: somme-moyenne
+    level: bac+2
+    title: { fr: Somme et moyenne, en: Sum and average }
+    statement:
+      fr: >-
+        ~/nombres.txt contient un nombre entier par ligne. Écrivez un script qui affiche
+        « Somme : S », « Moyenne : M » (division entière) et « Maximum : X », et écrit ces trois
+        lignes dans ~/bilan.txt.
+      en: >-
+        ~/nombres.txt holds one whole number per line. Write a script that prints "Somme : S",
+        "Moyenne : M" (integer division) and "Maximum : X", and writes those three lines to
+        ~/bilan.txt.
+    setup:
+      files:
+        - { path: /home/eleve/nombres.txt, content: "12\n7\n5\n20\n6\n" }
+    checks:
+      - { type: content, path: /home/eleve/bilan.txt, equals: "Somme : 50\nMoyenne : 10\nMaximum : 20\n", label: { fr: Le bilan est exact, en: The summary is right } }
+      - { type: output, contains: "Moyenne : 10", label: { fr: Le script affiche le bilan, en: The script prints the summary } }
+    hints:
+      - { fr: "while read -r x; do somme=$((somme + x)); done < fichier", en: "while read -r x; do sum=$((sum + x)); done < file" }
+      - { fr: "tee écrit dans un fichier et affiche en même temps.", en: "tee writes to a file and prints at the same time." }
+    starter: |
+      #!/bin/bash
+      somme=0
+      n=0
+    solution: |
+      #!/bin/bash
+      somme=0
+      n=0
+      max=0
+      while read -r x; do
+        somme=$((somme + x))
+        n=$((n + 1))
+        if [ "$x" -gt "$max" ]; then max=$x; fi
+      done < ~/nombres.txt
+      {
+        echo "Somme : $somme"
+        echo "Moyenne : $((somme / n))"
+        echo "Maximum : $max"
+      } | tee ~/bilan.txt
+
+  - slug: doublons-inscrits
+    level: bac+2
+    title: { fr: Inscrits en double, en: Duplicate sign-ups }
+    statement:
+      fr: >-
+        ~/inscrits.txt contient la liste des inscrits à une formation ; certains se sont inscrits
+        plusieurs fois. Écrivez un script qui écrit dans ~/doublons.txt, triés, les noms présents
+        plus d'une fois, puis affiche « 2 doublons » avec le nombre réel.
+      en: >-
+        ~/inscrits.txt holds the list of people signed up for a course; some signed up more than
+        once. Write a script that writes to ~/doublons.txt, sorted, the names present more than
+        once, then prints "2 doublons" with the actual number.
+    setup:
+      files:
+        - { path: /home/eleve/inscrits.txt, content: "Yanis\nEmma\nLéo\nEmma\nChloé\nYanis\nEmma\nNoah\n" }
+    checks:
+      - { type: content, path: /home/eleve/doublons.txt, equals: "Emma\nYanis\n", label: { fr: Les doublons sont listés une fois chacun, en: Duplicates are listed once each } }
+      - { type: output, matches: "^2 doublons$", label: { fr: Le script compte les doublons, en: The script counts the duplicates } }
+    hints:
+      - { fr: "uniq -d ne garde que les lignes répétées… d'un fichier trié.", en: "uniq -d keeps only repeated lines… of a sorted file." }
+    starter: |
+      #!/bin/bash
+    solution: |
+      #!/bin/bash
+      sort ~/inscrits.txt | uniq -d > ~/doublons.txt
+      echo "$(wc -l < ~/doublons.txt) doublons"
+
+  # ================================================================== Niveau bac+3 (16)
+  - slug: creation-equipes
+    level: bac+3
+    title: { fr: Comptes et équipes, en: Accounts and teams }
+    statement:
+      fr: >-
+        ~/nouveaux.txt contient des lignes « login:equipe ». Pour chaque ligne, le script crée le
+        groupe de l'équipe s'il n'existe pas encore, puis le compte avec son dossier personnel,
+        membre de ce groupe. Il affiche enfin « 3 comptes créés » avec le nombre réel.
+      en: >-
+        ~/nouveaux.txt holds "login:team" lines. For each line, the script creates the team
+        group if it does not exist yet, then the account with its home directory, member of that
+        group. Finally, it prints "3 comptes créés" with the actual number.
+    setup:
+      groups: [dev]
+      files:
+        - { path: /home/eleve/nouveaux.txt, content: "lea:dev\nmax:dev\nnina:ops\n" }
+    checks:
+      - { type: group, name: ops, label: { fr: Le groupe ops est créé, en: The ops group is created } }
+      - { type: user, name: lea, groups: [dev], label: { fr: lea est dans dev, en: lea is in dev } }
+      - { type: user, name: max, groups: [dev], label: { fr: max est dans dev, en: max is in dev } }
+      - { type: user, name: nina, groups: [ops], not_groups: [dev], label: { fr: nina est dans ops, en: nina is in ops } }
+      - { type: exists, path: /home/nina, kind: dir, label: { fr: Les dossiers personnels sont créés, en: Home directories are created } }
+      - { type: output, contains: "3 comptes créés", label: { fr: Le script affiche le bilan, en: The script prints the summary } }
+    hints:
+      - { fr: "while IFS=: read -r login equipe; do … done < fichier", en: "while IFS=: read -r login team; do … done < file" }
+      - { fr: "grep -q \"^$equipe:\" /etc/group dit si le groupe existe.", en: "grep -q \"^$team:\" /etc/group tells whether the group exists." }
+      - { fr: "useradd -m -G groupe login", en: "useradd -m -G group login" }
+    starter: |
+      #!/bin/bash
+    solution: |
+      #!/bin/bash
+      n=0
+      while IFS=: read -r login equipe; do
+        if ! grep -q "^$equipe:" /etc/group; then
+          sudo groupadd "$equipe"
+        fi
+        sudo useradd -m -G "$equipe" "$login" && n=$((n + 1))
+      done < ~/nouveaux.txt
+      echo "$n comptes créés"
+
+  - slug: pilote-service
+    level: bac+3
+    title: { fr: Piloter un service, en: Driving a service }
+    statement:
+      fr: >-
+        Écrivez un script qui reçoit une action (start, stop ou status) et un nom de service. Il
+        vérifie qu'il a bien deux arguments (sinon : « usage: … » et code 2), réalise l'action
+        avec un case, puis affiche « crond : démarré », « crond : arrêté » ou l'état du service.
+        Une action inconnue affiche « action inconnue » et termine avec le code 2. Ici, le script
+        est lancé avec stop crond.
+      en: >-
+        Write a script that gets an action (start, stop or status) and a service name. It checks
+        it got two arguments (otherwise: "usage: …" and exit status 2), performs the action with
+        a case, then prints "crond : démarré", "crond : arrêté" or the service status. An unknown
+        action prints "action inconnue" and exits with status 2. Here, the script is run with
+        stop crond.
+    args: [stop, crond]
+    checks:
+      - { type: service, name: crond, active: false, label: { fr: crond est arrêté, en: crond is stopped } }
+      - { type: service, name: sshd, active: true, label: { fr: Les autres services tournent toujours, en: Other services keep running } }
+      - { type: output, contains: "crond : arrêté", label: { fr: Le script confirme l'action, en: The script confirms the action } }
+      - { type: output, not_contains: "usage", label: { fr: "Avec deux arguments, pas de message d'usage", en: "With two arguments, no usage message" } }
+    hints:
+      - { fr: "case \"$1\" in start) … ;; stop) … ;; *) … ;; esac", en: "case \"$1\" in start) … ;; stop) … ;; *) … ;; esac" }
+      - { fr: "$# donne le nombre d'arguments.", en: "$# gives the number of arguments." }
+    starter: |
+      #!/bin/bash
+      action=$1
+      service=$2
+    solution: |
+      #!/bin/bash
+      if [ $# -ne 2 ]; then
+        echo "usage: $0 start|stop|status service" >&2
+        exit 2
+      fi
+      action=$1
+      service=$2
+      case "$action" in
+        start)
+          sudo systemctl start "$service" && echo "$service : démarré" ;;
+        stop)
+          sudo systemctl stop "$service" && echo "$service : arrêté" ;;
+        status)
+          echo "$service : $(systemctl is-active "$service")" ;;
+        *)
+          echo "action inconnue" >&2
+          exit 2 ;;
+      esac
+
+  - slug: alerte-disque
+    level: bac+3
+    title: { fr: Alerte d'occupation des disques, en: Disk usage alert }
+    statement:
+      fr: >-
+        Le script reçoit un seuil en pourcentage (ici 20). En lisant la sortie de df -h, il écrit
+        dans ~/alertes.txt une ligne « point_de_montage taux » (par exemple « /boot 26% ») pour
+        chaque système de fichiers occupé à plus que le seuil, puis affiche « 1 alerte(s) » avec
+        le nombre réel.
+      en: >-
+        The script gets a threshold in percent (here 20). Reading the output of df -h, it writes
+        to ~/alertes.txt one "mount_point rate" line (such as "/boot 26%") for every file system
+        used above the threshold, then prints "1 alerte(s)" with the actual number.
+    args: ["20"]
+    checks:
+      - { type: content, path: /home/eleve/alertes.txt, equals: "/boot 26%\n", label: { fr: Seul /boot dépasse le seuil, en: Only /boot is above the threshold } }
+      - { type: output, contains: "1 alerte(s)", label: { fr: Le script compte les alertes, en: The script counts the alerts } }
+    hints:
+      - { fr: "tail -n +2 saute la ligne d'en-tête.", en: "tail -n +2 skips the header line." }
+      - { fr: "${taux%\\%} retire le signe %.", en: "${rate%\\%} removes the % sign." }
+    starter: |
+      #!/bin/bash
+      seuil=$1
+    solution: |
+      #!/bin/bash
+      seuil=$1
+      df -h | tail -n +2 | while read -r fs taille utilise dispo taux point; do
+        if [ "${taux%\%}" -gt "$seuil" ]; then
+          echo "$point $taux"
+        fi
+      done > ~/alertes.txt
+      echo "$(wc -l < ~/alertes.txt) alerte(s)"
+
+  - slug: bilan-notes
+    level: bac+3
+    title: { fr: Bilan des notes, en: Grade summary }
+    statement:
+      fr: >-
+        ~/notes.csv contient une ligne d'en-tête puis des lignes « nom;note ». Le script affiche
+        « Moyenne : M » (division entière) et « Meilleure note : NOM (N) », et écrit dans
+        ~/rattrapage.txt le nom des élèves ayant moins de 10, un par ligne, dans l'ordre du
+        fichier.
+      en: >-
+        ~/notes.csv holds a header line then "name;grade" lines. The script prints "Moyenne : M"
+        (integer division) and "Meilleure note : NAME (N)", and writes to ~/rattrapage.txt the
+        names of the students below 10, one per line, in file order.
+    setup:
+      files:
+        - { path: /home/eleve/notes.csv, content: "nom;note\nLina;18\nTom;8\nSarah;14\nAdam;9\nJules;11\n" }
+    checks:
+      - { type: output, matches: "^Moyenne : 12$", label: { fr: La moyenne est juste, en: The average is right } }
+      - { type: output, matches: "^Meilleure note : Lina \\(18\\)$", label: { fr: La meilleure note est trouvée, en: The best grade is found } }
+      - { type: content, path: /home/eleve/rattrapage.txt, equals: "Tom\nAdam\n", label: { fr: Les rattrapages sont listés, en: Resits are listed } }
+    hints:
+      - { fr: "tail -n +2 fichier | while IFS=';' read -r nom note; do … done", en: "tail -n +2 file | while IFS=';' read -r name grade; do … done" }
+      - { fr: "Attention : les variables modifiées dans un tube ne survivent pas. Préférez une redirection < avec un fichier, ou sautez l'en-tête avec read une première fois.", en: "Careful: variables set inside a pipe do not survive. Prefer a < redirection, or skip the header with a first read." }
+    starter: |
+      #!/bin/bash
+    solution: |
+      #!/bin/bash
+      somme=0
+      n=0
+      meilleur=""
+      max=-1
+      > ~/rattrapage.txt
+      {
+        read -r entete
+        while IFS=';' read -r nom note; do
+          somme=$((somme + note))
+          n=$((n + 1))
+          if [ "$note" -gt "$max" ]; then
+            max=$note
+            meilleur=$nom
+          fi
+          if [ "$note" -lt 10 ]; then
+            echo "$nom" >> ~/rattrapage.txt
+          fi
+        done
+      } < ~/notes.csv
+      echo "Moyenne : $((somme / n))"
+      echo "Meilleure note : $meilleur ($max)"
+
+  - slug: sauvegarde-fonction
+    level: bac+3
+    title: { fr: Une fonction de sauvegarde, en: A backup function }
+    statement:
+      fr: >-
+        Écrivez une fonction sauvegarder qui reçoit un chemin : si le fichier existe, elle le
+        copie en ajoutant .bak à son nom et renvoie 0 ; sinon elle affiche « absent : CHEMIN » sur
+        la sortie d'erreur et renvoie 1. Appelez-la pour chaque chemin listé dans
+        ~/a-sauver.txt, puis affichez « 2 sauvegardé(s), 1 absent(s) ».
+      en: >-
+        Write a sauvegarder function that gets a path: if the file exists, it copies it, adding
+        .bak to its name, and returns 0; otherwise it prints "absent : PATH" on standard error
+        and returns 1. Call it for every path listed in ~/a-sauver.txt, then print "2
+        sauvegardé(s), 1 absent(s)".
+    setup:
+      files:
+        - { path: /home/eleve/a-sauver.txt, content: "/home/eleve/config.ini\n/home/eleve/disparu.txt\n/home/eleve/projet/main.c\n" }
+        - { path: /home/eleve/config.ini, content: "[app]\nmode=prod\n" }
+        - { path: /home/eleve/projet/main.c, content: "int main(void) { return 0; }\n" }
+    checks:
+      - { type: content, path: /home/eleve/config.ini.bak, equals: "[app]\nmode=prod\n", label: { fr: config.ini est sauvegardé, en: config.ini is backed up } }
+      - { type: exists, path: /home/eleve/projet/main.c.bak, kind: file, label: { fr: main.c est sauvegardé, en: main.c is backed up } }
+      - { type: absent, path: /home/eleve/disparu.txt.bak, label: { fr: Rien n'est inventé pour un fichier absent, en: Nothing is made up for a missing file } }
+      - { type: output, contains: "absent : /home/eleve/disparu.txt", label: { fr: Le fichier absent est signalé, en: The missing file is reported } }
+      - { type: output, contains: "2 sauvegardé(s), 1 absent(s)", label: { fr: Le bilan utilise le code de retour de la fonction, en: The summary uses the function's return status } }
+    hints:
+      - { fr: "sauvegarder() { [ -f \"$1\" ] || { echo \"absent : $1\" >&2; return 1; }; … }", en: "sauvegarder() { [ -f \"$1\" ] || { echo \"absent : $1\" >&2; return 1; }; … }" }
+      - { fr: "if sauvegarder \"$chemin\"; then … else … fi", en: "if sauvegarder \"$path\"; then … else … fi" }
+    starter: |
+      #!/bin/bash
+      sauvegarder() {
+        local chemin=$1
+      }
+    solution: |
+      #!/bin/bash
+      sauvegarder() {
+        local chemin=$1
+        if [ ! -f "$chemin" ]; then
+          echo "absent : $chemin" >&2
+          return 1
+        fi
+        cp "$chemin" "$chemin.bak"
+      }
+      ok=0
+      ko=0
+      while read -r chemin; do
+        if sauvegarder "$chemin"; then
+          ok=$((ok + 1))
+        else
+          ko=$((ko + 1))
+        fi
+      done < ~/a-sauver.txt
+      echo "$ok sauvegardé(s), $ko absent(s)"
+
+  - slug: compter-sources
+    level: bac+3
+    title: { fr: Compter les sources, en: Counting source files }
+    statement:
+      fr: >-
+        Le script reçoit un dossier et une extension (ici /home/eleve/src et c). Il vérifie qu'il
+        a deux arguments et que le dossier existe (sinon message d'erreur et code 1). Il compte
+        ensuite, sous-dossiers compris, les fichiers ayant cette extension et leur nombre total
+        de lignes, et affiche « 3 fichiers .c, 12 lignes ».
+      en: >-
+        The script gets a directory and an extension (here /home/eleve/src and c). It checks it
+        got two arguments and that the directory exists (otherwise error message and exit status
+        1). It then counts, subdirectories included, the files with that extension and their
+        total number of lines, and prints "3 fichiers .c, 12 lignes".
+    args: [/home/eleve/src, c]
+    setup:
+      files:
+        - { path: /home/eleve/src/main.c, content: "#include \"util.h\"\nint main(void) {\n  return util();\n}\n" }
+        - { path: /home/eleve/src/util.h, content: "int util(void);\n" }
+        - { path: /home/eleve/src/lib/util.c, content: "int util(void) {\n  return 0;\n}\n" }
+        - { path: /home/eleve/src/lib/vide.c, content: "/* à écrire */\n\n\n\n\n" }
+        - { path: /home/eleve/src/Makefile, content: "all:\n\tcc *.c\n" }
+    checks:
+      - { type: output, matches: "^3 fichiers \\.c, 12 lignes$", label: { fr: Le décompte est exact, en: The count is right } }
+    hints:
+      - { fr: "find \"$dossier\" -type f -name \"*.$ext\"", en: "find \"$dir\" -type f -name \"*.$ext\"" }
+      - { fr: "[ -d \"$1\" ] vérifie que le dossier existe.", en: "[ -d \"$1\" ] checks that the directory exists." }
+    starter: |
+      #!/bin/bash
+    solution: |
+      #!/bin/bash
+      if [ $# -ne 2 ] || [ ! -d "$1" ]; then
+        echo "usage: $0 dossier extension" >&2
+        exit 1
+      fi
+      dossier=$1
+      ext=$2
+      fichiers=0
+      lignes=0
+      for f in $(find "$dossier" -type f -name "*.$ext"); do
+        fichiers=$((fichiers + 1))
+        lignes=$((lignes + $(wc -l < "$f")))
+      done
+      echo "$fichiers fichiers .$ext, $lignes lignes"
+
+  - slug: membres-groupes
+    level: bac+3
+    title: { fr: Qui est dans quel groupe ?, en: Who is in which group? }
+    statement:
+      fr: >-
+        En lisant /etc/group, écrivez dans ~/membres.txt une ligne « groupe : membre1,membre2 »
+        pour chaque groupe qui a des membres secondaires, dans l'ordre du fichier. Les groupes
+        sans membre n'apparaissent pas.
+      en: >-
+        Reading /etc/group, write to ~/membres.txt one "group : member1,member2" line for every
+        group with secondary members, in file order. Groups without members are left out.
+    setup:
+      groups: [dev, ops, vide]
+      users:
+        - { name: ana, groups: [dev], home: true, shell: /bin/bash }
+        - { name: bob, groups: [dev, ops], home: true, shell: /bin/bash }
+    checks:
+      - { type: content, path: /home/eleve/membres.txt, equals: "wheel : eleve\ndev : ana,bob\nops : bob\n", label: { fr: Les groupes et leurs membres sont listés, en: Groups and their members are listed } }
+    hints:
+      - { fr: "while IFS=: read -r nom x gid membres; do … done < /etc/group", en: "while IFS=: read -r name x gid members; do … done < /etc/group" }
+      - { fr: "[ -n \"$membres\" ] est vrai si la liste n'est pas vide.", en: "[ -n \"$members\" ] is true when the list is not empty." }
+    starter: |
+      #!/bin/bash
+    solution: |
+      #!/bin/bash
+      while IFS=: read -r nom x gid membres; do
+        if [ -n "$membres" ]; then
+          echo "$nom : $membres"
+        fi
+      done < /etc/group > ~/membres.txt
+
+  - slug: liens-casses
+    level: bac+3
+    title: { fr: Liens cassés, en: Broken links }
+    statement:
+      fr: >-
+        Le dossier ~/liens contient des liens symboliques, dont certains pointent vers des
+        fichiers qui n'existent plus. Écrivez un script qui supprime les liens cassés, garde les
+        autres fichiers et liens, et note le nom des liens supprimés dans ~/casses.txt (un par
+        ligne, ordre alphabétique).
+      en: >-
+        The ~/liens directory holds symbolic links, some of which point to files that no longer
+        exist. Write a script that deletes the broken links, keeps the other files and links,
+        and writes the names of the deleted links to ~/casses.txt (one per line, alphabetical
+        order).
+    setup:
+      files:
+        - { path: /home/eleve/liens/hote, link: /etc/hostname }
+        - { path: /home/eleve/liens/ancien, link: /opt/ancien/app }
+        - { path: /home/eleve/liens/brouillon, link: /home/eleve/disparu.txt }
+        - { path: /home/eleve/liens/notes.txt, content: "à garder\n" }
+    checks:
+      - { type: absent, path: /home/eleve/liens/ancien, label: { fr: ancien est supprimé, en: ancien is deleted } }
+      - { type: absent, path: /home/eleve/liens/brouillon, label: { fr: brouillon est supprimé, en: brouillon is deleted } }
+      - { type: exists, path: /home/eleve/liens/hote, kind: link, label: { fr: Le lien valide est gardé, en: The valid link is kept } }
+      - { type: exists, path: /home/eleve/liens/notes.txt, kind: file, label: { fr: Les fichiers ordinaires sont gardés, en: Regular files are kept } }
+      - { type: content, path: /home/eleve/casses.txt, equals: "ancien\nbrouillon\n", label: { fr: Les liens supprimés sont notés, en: Deleted links are written down } }
+    hints:
+      - { fr: "[ -L \"$f\" ] : c'est un lien ; [ -e \"$f\" ] : sa cible existe.", en: "[ -L \"$f\" ]: it is a link; [ -e \"$f\" ]: its target exists." }
+    starter: |
+      #!/bin/bash
+      cd ~/liens || exit 1
+    solution: |
+      #!/bin/bash
+      cd ~/liens || exit 1
+      > ~/casses.txt
+      for f in *; do
+        if [ -L "$f" ] && [ ! -e "$f" ]; then
+          rm "$f"
+          echo "$f" >> ~/casses.txt
+        fi
+      done
+
+  - slug: espaces-noms
+    level: bac+3
+    title: { fr: Chasse aux espaces, en: Space hunt }
+    statement:
+      fr: >-
+        Dans ~/musique, remplacez les espaces des noms de fichiers par des soulignés
+        (« mon titre.mp3 » devient « mon_titre.mp3 »). Les fichiers sans espace ne bougent pas.
+        Le script affiche « 2 fichiers renommés » avec le nombre réel.
+      en: >-
+        In ~/musique, replace spaces in file names with underscores ("mon titre.mp3" becomes
+        "mon_titre.mp3"). Files without spaces stay as they are. The script prints "2 fichiers
+        renommés" with the actual number.
+    setup:
+      files:
+        - { path: /home/eleve/musique/mon titre.mp3, content: "son" }
+        - { path: /home/eleve/musique/la chanson du jour.mp3, content: "son" }
+        - { path: /home/eleve/musique/intro.mp3, content: "son" }
+    checks:
+      - { type: exists, path: /home/eleve/musique/mon_titre.mp3, kind: file, label: { fr: mon_titre.mp3 existe, en: mon_titre.mp3 exists } }
+      - { type: exists, path: /home/eleve/musique/la_chanson_du_jour.mp3, kind: file, label: { fr: Tous les espaces sont remplacés, en: Every space is replaced } }
+      - { type: absent, path: /home/eleve/musique/mon titre.mp3, label: { fr: L'ancien nom a disparu, en: The old name is gone } }
+      - { type: exists, path: /home/eleve/musique/intro.mp3, kind: file, label: { fr: intro.mp3 ne bouge pas, en: intro.mp3 stays } }
+      - { type: output, contains: "2 fichiers renommés", label: { fr: Le script compte les renommages, en: The script counts the renames } }
+    hints:
+      - { fr: "${nom// /_} remplace toutes les espaces.", en: "${name// /_} replaces every space." }
+      - { fr: "Mettez \"$f\" entre guillemets, sinon le nom est coupé aux espaces.", en: "Quote \"$f\", otherwise the name is split at spaces." }
+    starter: |
+      #!/bin/bash
+      cd ~/musique || exit 1
+    solution: |
+      #!/bin/bash
+      cd ~/musique || exit 1
+      n=0
+      for f in *" "*; do
+        mv "$f" "${f// /_}"
+        n=$((n + 1))
+      done
+      echo "$n fichiers renommés"
+
+  - slug: bannir-ip
+    level: bac+3
+    title: { fr: Adresses à bannir, en: Addresses to ban }
+    statement:
+      fr: >-
+        /var/log/secure contient des tentatives de connexion SSH. Écrivez un script qui écrit
+        dans ~/bannir.txt, triées, les adresses IP ayant au moins 3 échecs (« Failed password »),
+        puis affiche « 2 adresse(s) à bannir » avec le nombre réel.
+      en: >-
+        /var/log/secure holds SSH login attempts. Write a script that writes to ~/bannir.txt,
+        sorted, the IP addresses with at least 3 failures ("Failed password"), then prints "2
+        adresse(s) à bannir" with the actual number.
+    setup:
+      files:
+        - path: /var/log/secure
+          content: |
+            Dec  9 10:00:01 trainux sshd[801]: Failed password for root from 10.0.0.5 port 50122 ssh2
+            Dec  9 10:00:04 trainux sshd[802]: Failed password for root from 10.0.0.5 port 50124 ssh2
+            Dec  9 10:01:00 trainux sshd[803]: Accepted password for eleve from 192.168.1.50 port 40000 ssh2
+            Dec  9 10:02:10 trainux sshd[804]: Failed password for admin from 203.0.113.9 port 61000 ssh2
+            Dec  9 10:02:12 trainux sshd[805]: Failed password for admin from 203.0.113.9 port 61002 ssh2
+            Dec  9 10:02:15 trainux sshd[806]: Failed password for test from 203.0.113.9 port 61004 ssh2
+            Dec  9 10:03:00 trainux sshd[807]: Failed password for root from 10.0.0.5 port 50130 ssh2
+            Dec  9 10:04:00 trainux sshd[808]: Failed password for eleve from 192.168.1.50 port 40010 ssh2
+            Dec  9 10:05:00 trainux sshd[809]: Failed password for eleve from 192.168.1.50 port 40012 ssh2
+    checks:
+      - { type: content, path: /home/eleve/bannir.txt, equals: "10.0.0.5\n203.0.113.9\n", label: { fr: Les bonnes adresses sont listées, en: The right addresses are listed } }
+      - { type: output, contains: "2 adresse(s) à bannir", label: { fr: Le script compte les adresses, en: The script counts the addresses } }
+    hints:
+      - { fr: "sed 's/.* from \\([0-9.]*\\) .*/\\1/' extrait l'adresse.", en: "sed 's/.* from \\([0-9.]*\\) .*/\\1/' extracts the address." }
+      - { fr: "sort | uniq -c compte les répétitions.", en: "sort | uniq -c counts repeats." }
+    starter: |
+      #!/bin/bash
+      journal=/var/log/secure
+    solution: |
+      #!/bin/bash
+      journal=/var/log/secure
+      grep "Failed password" "$journal" | sed 's/.* from \([0-9.]*\) .*/\1/' | sort | uniq -c |
+        while read -r n ip; do
+          if [ "$n" -ge 3 ]; then echo "$ip"; fi
+        done | sort > ~/bannir.txt
+      echo "$(wc -l < ~/bannir.txt) adresse(s) à bannir"
+
+  - slug: ajout-hosts
+    level: bac+3
+    title: { fr: Compléter /etc/hosts, en: Completing /etc/hosts }
+    statement:
+      fr: >-
+        ~/serveurs.txt liste des lignes « adresse nom ». Écrivez un script qui ajoute à la fin de
+        /etc/hosts chaque ligne dont le nom n'y figure pas encore (sudo est disponible), sans
+        créer de doublon, puis affiche « 2 entrée(s) ajoutée(s) ».
+      en: >-
+        ~/serveurs.txt lists "address name" lines. Write a script that appends to /etc/hosts
+        every line whose name is not there yet (sudo is available), without creating
+        duplicates, then prints "2 entrée(s) ajoutée(s)".
+    setup:
+      files:
+        - { path: /etc/hosts, content: "127.0.0.1   localhost\n192.168.1.10 trainux\n" }
+        - { path: /home/eleve/serveurs.txt, content: "192.168.1.20 web01\n192.168.1.10 trainux\n192.168.1.30 db01\n" }
+    checks:
+      - { type: content, path: /etc/hosts, equals: "127.0.0.1   localhost\n192.168.1.10 trainux\n192.168.1.20 web01\n192.168.1.30 db01\n", label: { fr: Les nouvelles entrées sont ajoutées sans doublon, en: New entries are appended without duplicates } }
+      - { type: output, contains: "2 entrée(s) ajoutée(s)", label: { fr: Le script compte les ajouts, en: The script counts the additions } }
+    hints:
+      - { fr: "grep -qw \"$nom\" /etc/hosts dit si le nom est déjà présent.", en: "grep -qw \"$name\" /etc/hosts tells whether the name is already there." }
+      - { fr: "echo \"…\" | sudo tee -a /etc/hosts > /dev/null ajoute en tant que root.", en: "echo \"…\" | sudo tee -a /etc/hosts > /dev/null appends as root." }
+    starter: |
+      #!/bin/bash
+    solution: |
+      #!/bin/bash
+      n=0
+      while read -r ip nom; do
+        if ! grep -qw "$nom" /etc/hosts; then
+          echo "$ip $nom" | sudo tee -a /etc/hosts > /dev/null
+          n=$((n + 1))
+        fi
+      done < ~/serveurs.txt
+      echo "$n entrée(s) ajoutée(s)"
+
+  - slug: dossier-partage
+    level: bac+3
+    title: { fr: Dossier d'équipe partagé, en: Shared team directory }
+    statement:
+      fr: >-
+        Écrivez un script qui crée le groupe equipe, y ajoute chaque compte listé dans
+        ~/equipe.txt (sans retirer leurs autres groupes), puis crée le dossier /srv/partage
+        appartenant à root et au groupe equipe, avec les droits 2770 (bit setgid : les fichiers
+        créés dedans héritent du groupe).
+      en: >-
+        Write a script that creates the equipe group, adds to it every account listed in
+        ~/equipe.txt (without removing their other groups), then creates the /srv/partage
+        directory owned by root and the equipe group, with mode 2770 (setgid bit: files created
+        inside inherit the group).
+    setup:
+      groups: [compta]
+      users:
+        - { name: ana, groups: [compta], home: true, shell: /bin/bash }
+        - { name: bob, groups: [], home: true, shell: /bin/bash }
+      files:
+        - { path: /home/eleve/equipe.txt, content: "ana\nbob\n" }
+    checks:
+      - { type: group, name: equipe, label: { fr: Le groupe equipe existe, en: The equipe group exists } }
+      - { type: user, name: ana, groups: [equipe, compta], label: { fr: ana est dans equipe et garde compta, en: ana is in equipe and keeps compta } }
+      - { type: user, name: bob, groups: [equipe], label: { fr: bob est dans equipe, en: bob is in equipe } }
+      - { type: owner, path: /srv/partage, owner: root, group: equipe, label: { fr: Le dossier appartient au groupe equipe, en: The directory belongs to the equipe group } }
+      - { type: mode, path: /srv/partage, mode: "2770", label: { fr: Les droits sont 2770, en: The mode is 2770 } }
+    hints:
+      - { fr: "usermod -aG groupe compte ajoute sans retirer (n'oubliez pas le -a).", en: "usermod -aG group account adds without removing (do not forget -a)." }
+      - { fr: "chown root:equipe et chmod 2770", en: "chown root:equipe and chmod 2770" }
+    starter: |
+      #!/bin/bash
+    solution: |
+      #!/bin/bash
+      sudo groupadd equipe
+      while read -r compte; do
+        sudo usermod -aG equipe "$compte"
+      done < ~/equipe.txt
+      sudo mkdir -p /srv/partage
+      sudo chown root:equipe /srv/partage
+      sudo chmod 2770 /srv/partage
+
+  - slug: top-mots
+    level: bac+3
+    title: { fr: Les mots les plus fréquents, en: Most frequent words }
+    statement:
+      fr: >-
+        Écrivez un script qui écrit dans ~/top3.txt les trois mots les plus fréquents de
+        ~/texte.txt, sous la forme « mot : n », du plus fréquent au moins fréquent. Les
+        majuscules comptent comme des minuscules et la ponctuation (. , ! ?) est ignorée.
+      en: >-
+        Write a script that writes to ~/top3.txt the three most frequent words of ~/texte.txt,
+        as "word : n", from most to least frequent. Capitals count as lowercase and punctuation
+        (. , ! ?) is ignored.
+    setup:
+      files:
+        - { path: /home/eleve/texte.txt, content: "Le chat dort. Le chien court, le chat saute !\nUn oiseau, un chat. Le soleil brille ?\nLe chat rit.\n" }
+    checks:
+      - { type: content, path: /home/eleve/top3.txt, equals: "le : 5\nchat : 4\nun : 2\n", label: { fr: Le classement est juste, en: The ranking is right } }
+    hints:
+      - { fr: "tr 'A-Z' 'a-z' puis tr -d '.,!?' puis tr ' ' '\\n'", en: "tr 'A-Z' 'a-z' then tr -d '.,!?' then tr ' ' '\\n'" }
+      - { fr: "sort | uniq -c | sort -rn | head -3", en: "sort | uniq -c | sort -rn | head -3" }
+    starter: |
+      #!/bin/bash
+    solution: |
+      #!/bin/bash
+      tr 'A-Z' 'a-z' < ~/texte.txt | tr -d '.,!?' | tr ' ' '\n' | grep -v '^$' |
+        sort | uniq -c | sort -rn | head -3 |
+        while read -r n mot; do
+          echo "$mot : $n"
+        done > ~/top3.txt
+
+  - slug: ventes-par-region
+    level: bac+3
+    title: { fr: Ventes par région, en: Sales by region }
+    statement:
+      fr: >-
+        ~/ventes.csv contient un en-tête puis des lignes « region;produit;montant ». Le script
+        crée ~/regions/ et y écrit un fichier par région (nord.csv…) contenant les lignes
+        « produit;montant » de cette région, puis affiche une ligne « nord : 2 ventes » par
+        région, dans l'ordre alphabétique.
+      en: >-
+        ~/ventes.csv holds a header then "region;product;amount" lines. The script creates
+        ~/regions/ and writes one file per region (nord.csv…) holding that region's
+        "product;amount" lines, then prints one "nord : 2 ventes" line per region, in
+        alphabetical order.
+    setup:
+      files:
+        - { path: /home/eleve/ventes.csv, content: "region;produit;montant\nnord;vélo;450\nsud;tente;120\nnord;casque;60\nest;gourde;15\nsud;réchaud;45\nsud;lampe;20\n" }
+    checks:
+      - { type: content, path: /home/eleve/regions/nord.csv, equals: "vélo;450\ncasque;60\n", label: { fr: nord.csv est correct, en: nord.csv is right } }
+      - { type: content, path: /home/eleve/regions/sud.csv, equals: "tente;120\nréchaud;45\nlampe;20\n", label: { fr: sud.csv est correct, en: sud.csv is right } }
+      - { type: exists, path: /home/eleve/regions/est.csv, kind: file, label: { fr: est.csv existe, en: est.csv exists } }
+      - { type: absent, path: /home/eleve/regions/region.csv, label: { fr: L'en-tête est ignoré, en: The header is skipped } }
+      - { type: output, matches: "^sud : 3 ventes$", label: { fr: Le script affiche le décompte par région, en: The script prints the count per region } }
+    hints:
+      - { fr: "tail -n +2 saute l'en-tête ; >> \"$region.csv\" ajoute au bon fichier.", en: "tail -n +2 skips the header; >> \"$region.csv\" appends to the right file." }
+    starter: |
+      #!/bin/bash
+      mkdir -p ~/regions
+    solution: |
+      #!/bin/bash
+      mkdir -p ~/regions
+      tail -n +2 ~/ventes.csv | while IFS=';' read -r region produit montant; do
+        echo "$produit;$montant" >> ~/regions/"$region".csv
+      done
+      for f in ~/regions/*.csv; do
+        nom=$(basename "$f" .csv)
+        echo "$nom : $(wc -l < "$f") ventes"
+      done
+
+  - slug: ports-attendus
+    level: bac+3
+    title: { fr: Les ports attendus sont-ils ouverts ?, en: Are the expected ports open? }
+    statement:
+      fr: >-
+        ~/ports.txt liste des numéros de ports TCP. En vous appuyant sur ss -tln, écrivez dans
+        ~/ports-etat.txt une ligne par port, dans l'ordre du fichier : « 22 ouvert » ou
+        « 443 fermé ».
+      en: >-
+        ~/ports.txt lists TCP port numbers. Using ss -tln, write to ~/ports-etat.txt one line
+        per port, in file order: "22 ouvert" or "443 fermé".
+    setup:
+      services:
+        - { name: httpd, description: The Apache HTTP Server, port: 80, active: true, enabled: true }
+      files:
+        - { path: /home/eleve/ports.txt, content: "22\n80\n443\n8080\n" }
+    checks:
+      - { type: content, path: /home/eleve/ports-etat.txt, equals: "22 ouvert\n80 ouvert\n443 fermé\n8080 fermé\n", label: { fr: L'état de chaque port est juste, en: Each port's status is right } }
+    hints:
+      - { fr: "ss -tln | grep -q \":$port \" : attention à l'espace après le numéro (80 n'est pas 8080).", en: "ss -tln | grep -q \":$port \": mind the space after the number (80 is not 8080)." }
+    starter: |
+      #!/bin/bash
+    solution: |
+      #!/bin/bash
+      ecoute=$(ss -tln)
+      while read -r port; do
+        if echo "$ecoute" | grep -q ":$port "; then
+          echo "$port ouvert"
+        else
+          echo "$port fermé"
+        fi
+      done < ~/ports.txt > ~/ports-etat.txt
+
+  - slug: desactiver-departs
+    level: bac+3
+    title: { fr: Désactiver les comptes des partants, en: Disabling leavers' accounts }
+    statement:
+      fr: >-
+        ~/departs.txt liste les comptes des personnes qui quittent l'entreprise. Pour chacun, le
+        script verrouille le mot de passe, donne le shell /sbin/nologin et affiche « NOM
+        désactivé ». Un compte inconnu affiche « NOM inconnu » sans arrêter le script. Les
+        comptes ne sont pas supprimés.
+      en: >-
+        ~/departs.txt lists the accounts of people leaving the company. For each one, the script
+        locks the password, sets the /sbin/nologin shell and prints "NAME désactivé". An unknown
+        account prints "NAME inconnu" without stopping the script. Accounts are not deleted.
+    setup:
+      users:
+        - { name: paul, groups: [], home: true, shell: /bin/bash }
+        - { name: lucie, groups: [], home: true, shell: /bin/bash }
+        - { name: marc, groups: [], home: true, shell: /bin/bash }
+      files:
+        - { path: /home/eleve/departs.txt, content: "paul\nfantome\nmarc\n" }
+    checks:
+      - { type: user, name: paul, locked: true, shell: /sbin/nologin, label: { fr: paul est désactivé, en: paul is disabled } }
+      - { type: user, name: marc, locked: true, shell: /sbin/nologin, label: { fr: marc est désactivé, en: marc is disabled } }
+      - { type: user, name: lucie, locked: false, shell: /bin/bash, label: { fr: lucie n'est pas touchée, en: lucie is left alone } }
+      - { type: exists, path: /home/paul, kind: dir, label: { fr: Les dossiers sont conservés, en: Home directories are kept } }
+      - { type: output, contains: "fantome inconnu", label: { fr: Le compte inconnu est signalé, en: The unknown account is reported } }
+    hints:
+      - { fr: "passwd -l verrouille ; usermod -s change le shell.", en: "passwd -l locks; usermod -s changes the shell." }
+    starter: |
+      #!/bin/bash
+    solution: |
+      #!/bin/bash
+      while read -r nom; do
+        if ! id "$nom" > /dev/null 2>&1; then
+          echo "$nom inconnu"
+          continue
+        fi
+        sudo passwd -l "$nom" > /dev/null
+        sudo usermod -s /sbin/nologin "$nom"
+        echo "$nom désactivé"
+      done < ~/departs.txt
+
+  # ================================================================== Niveau pro (11)
+  - slug: purge-sauvegardes
+    level: pro
+    title: { fr: Ne garder que les dernières sauvegardes, en: Keeping only the latest backups }
+    statement:
+      fr: >-
+        ~/backups contient des archives nommées backup-AAAA-MM-JJ.tar. Le script reçoit un nombre
+        N (ici 3) : il garde les N archives les plus récentes (d'après la date du nom), supprime
+        les autres et ajoute pour chacune une ligne « supprimé : NOM » à ~/purge.log. Les
+        fichiers qui ne sont pas des archives ne sont jamais touchés. Sans argument numérique, le
+        script s'arrête avec le code 2.
+      en: >-
+        ~/backups holds archives named backup-YYYY-MM-DD.tar. The script gets a number N (here
+        3): it keeps the N most recent archives (by the date in the name), deletes the others and
+        appends one "supprimé : NAME" line for each to ~/purge.log. Files that are not archives
+        are never touched. Without a numeric argument, the script stops with exit status 2.
+    args: ["3"]
+    setup:
+      files:
+        - { path: /home/eleve/backups/backup-2026-12-01.tar, content: "1" }
+        - { path: /home/eleve/backups/backup-2026-12-04.tar, content: "4" }
+        - { path: /home/eleve/backups/backup-2026-11-28.tar, content: "0" }
+        - { path: /home/eleve/backups/backup-2026-12-06.tar, content: "6" }
+        - { path: /home/eleve/backups/backup-2026-12-02.tar, content: "2" }
+        - { path: /home/eleve/backups/LISEZMOI.txt, content: "ne pas supprimer\n" }
+        - { path: /home/eleve/purge.log, content: "supprimé : backup-2026-11-20.tar\n" }
+    checks:
+      - { type: absent, path: /home/eleve/backups/backup-2026-11-28.tar, label: { fr: La plus ancienne est supprimée, en: The oldest one is deleted } }
+      - { type: absent, path: /home/eleve/backups/backup-2026-12-01.tar, label: { fr: Les anciennes sont supprimées, en: Old ones are deleted } }
+      - { type: exists, path: /home/eleve/backups/backup-2026-12-02.tar, kind: file, label: { fr: La troisième plus récente est gardée, en: The third most recent is kept } }
+      - { type: exists, path: /home/eleve/backups/backup-2026-12-06.tar, kind: file, label: { fr: La plus récente est gardée, en: The most recent is kept } }
+      - { type: exists, path: /home/eleve/backups/LISEZMOI.txt, kind: file, label: { fr: Les autres fichiers ne sont pas touchés, en: Other files are not touched } }
+      - { type: content, path: /home/eleve/purge.log, equals: "supprimé : backup-2026-11-20.tar\nsupprimé : backup-2026-12-01.tar\nsupprimé : backup-2026-11-28.tar\n", label: { fr: "Le journal est complété (pas écrasé), de la plus récente supprimée à la plus ancienne", en: "The log is appended to (not overwritten), from the newest deleted to the oldest" } }
+    hints:
+      - { fr: "[[ $1 =~ ^[0-9]+$ ]] vérifie que l'argument est un nombre.", en: "[[ $1 =~ ^[0-9]+$ ]] checks that the argument is a number." }
+      - { fr: "ls backup-*.tar | sort -r | tail -n +$((N + 1)) donne les archives en trop.", en: "ls backup-*.tar | sort -r | tail -n +$((N + 1)) gives the extra archives." }
+    starter: |
+      #!/bin/bash
+      garder=$1
+    solution: |
+      #!/bin/bash
+      garder=$1
+      if ! [[ $garder =~ ^[0-9]+$ ]]; then
+        echo "usage: $0 nombre" >&2
+        exit 2
+      fi
+      cd ~/backups || exit 1
+      ls backup-*.tar | sort -r | tail -n +$((garder + 1)) | while read -r f; do
+        rm "$f"
+        echo "supprimé : $f" >> ~/purge.log
+      done
+
+  - slug: audit-comptes
+    level: pro
+    title: { fr: Audit des comptes, en: Account audit }
+    statement:
+      fr: >-
+        Écrivez un script qui écrit dans ~/audit.txt, dans l'ordre de /etc/passwd, une ligne par
+        compte humain (UID ≥ 1000 et shell /bin/bash) : « NOM : admin » si le compte est membre
+        du groupe wheel, « NOM : standard » sinon. Il affiche ensuite « 2 admin(s) sur 3
+        compte(s) ».
+      en: >-
+        Write a script that writes to ~/audit.txt, in /etc/passwd order, one line per human
+        account (UID ≥ 1000 and /bin/bash shell): "NAME : admin" if the account is a member of
+        the wheel group, "NAME : standard" otherwise. It then prints "2 admin(s) sur 3
+        compte(s)".
+    setup:
+      groups: [web]
+      users:
+        - { name: ana, groups: [wheel], home: true, shell: /bin/bash }
+        - { name: bob, groups: [web], home: true, shell: /bin/bash }
+        - { name: nginx, groups: [web], home: false, shell: /sbin/nologin }
+    checks:
+      - { type: content, path: /home/eleve/audit.txt, equals: "eleve : admin\nana : admin\nbob : standard\n", label: { fr: L'audit est exact et complet, en: The audit is right and complete } }
+      - { type: output, contains: "2 admin(s) sur 3 compte(s)", label: { fr: Le script affiche le bilan, en: The script prints the summary } }
+    hints:
+      - { fr: "while IFS=: read -r nom x uid gid info dossier shell; do … done < /etc/passwd", en: "while IFS=: read -r name x uid gid info home shell; do … done < /etc/passwd" }
+      - { fr: "id -nG nom liste ses groupes ; [[ \" $groupes \" == *\" wheel \"* ]] évite de confondre wheel et wheel2.", en: "id -nG name lists their groups; [[ \" $groups \" == *\" wheel \"* ]] avoids mixing up wheel and wheel2." }
+    starter: |
+      #!/bin/bash
+    solution: |
+      #!/bin/bash
+      admins=0
+      total=0
+      while IFS=: read -r nom x uid gid info dossier shell; do
+        if [ "$uid" -lt 1000 ] || [ "$shell" != /bin/bash ]; then
+          continue
+        fi
+        total=$((total + 1))
+        groupes=" $(id -nG "$nom") "
+        if [[ $groupes == *" wheel "* ]]; then
+          echo "$nom : admin"
+          admins=$((admins + 1))
+        else
+          echo "$nom : standard"
+        fi
+      done < /etc/passwd > ~/audit.txt
+      echo "$admins admin(s) sur $total compte(s)"
+
+  - slug: deploiement-modele
+    level: pro
+    title: { fr: Déployer une configuration depuis un modèle, en: Deploying a configuration from a template }
+    statement:
+      fr: >-
+        Le script reçoit un nom d'hôte et un port (ici web01 et 8080). Il vérifie qu'il a deux
+        arguments et que le port est un nombre entre 1 et 65535 (sinon message d'erreur et code
+        2). Il remplace alors {{HOTE}} et {{PORT}} dans ~/modele.conf et écrit le résultat dans
+        /etc/app/HOTE.conf (ici /etc/app/web01.conf), un fichier qui appartient à root. Il
+        affiche enfin « Configuration web01 déployée ».
+      en: >-
+        The script gets a host name and a port (here web01 and 8080). It checks it got two
+        arguments and that the port is a number between 1 and 65535 (otherwise error message and
+        exit status 2). It then replaces {{HOTE}} and {{PORT}} in ~/modele.conf and writes the
+        result to /etc/app/HOST.conf (here /etc/app/web01.conf), a file owned by root. Finally,
+        it prints "Configuration web01 déployée".
+    args: [web01, "8080"]
+    setup:
+      files:
+        - { path: /home/eleve/modele.conf, content: "# Généré automatiquement\nserveur {{HOTE}}\necoute {{PORT}}\njournal /var/log/{{HOTE}}.log\n" }
+    checks:
+      - { type: content, path: /etc/app/web01.conf, equals: "# Généré automatiquement\nserveur web01\necoute 8080\njournal /var/log/web01.log\n", label: { fr: Toutes les variables sont remplacées, en: Every placeholder is replaced } }
+      - { type: owner, path: /etc/app/web01.conf, owner: root, label: { fr: Le fichier appartient à root, en: The file is owned by root } }
+      - { type: output, contains: "Configuration web01 déployée", label: { fr: Le script confirme, en: The script confirms } }
+    hints:
+      - { fr: "sed -e \"s/{{HOTE}}/$hote/g\" -e \"s/{{PORT}}/$port/g\"", en: "sed -e \"s/{{HOTE}}/$host/g\" -e \"s/{{PORT}}/$port/g\"" }
+      - { fr: "… | sudo tee /etc/app/web01.conf > /dev/null écrit en tant que root.", en: "… | sudo tee /etc/app/web01.conf > /dev/null writes as root." }
+    starter: |
+      #!/bin/bash
+      hote=$1
+      port=$2
+    solution: |
+      #!/bin/bash
+      if [ $# -ne 2 ]; then
+        echo "usage: $0 hote port" >&2
+        exit 2
+      fi
+      hote=$1
+      port=$2
+      if ! [[ $port =~ ^[0-9]+$ ]] || [ "$port" -lt 1 ] || [ "$port" -gt 65535 ]; then
+        echo "port invalide : $port" >&2
+        exit 2
+      fi
+      sudo mkdir -p /etc/app
+      sed -e "s/{{HOTE}}/$hote/g" -e "s/{{PORT}}/$port/g" ~/modele.conf | sudo tee /etc/app/"$hote".conf > /dev/null
+      echo "Configuration $hote déployée"
+
+  - slug: surveillance-services
+    level: pro
+    title: { fr: Surveiller les services critiques, en: Watching critical services }
+    statement:
+      fr: >-
+        ~/critiques.txt liste des services. Pour chacun, le script : écrit « NOM : introuvable »
+        dans ~/surveillance.log si le service n'existe pas ; sinon le démarre s'il est arrêté
+        (« NOM : redémarré ») et l'active au démarrage s'il ne l'est pas (« NOM : activé au
+        démarrage »). Un service en bon état n'est pas noté. Le journal est complété, pas
+        écrasé.
+      en: >-
+        ~/critiques.txt lists services. For each one, the script: writes "NAME : introuvable" to
+        ~/surveillance.log if the service does not exist; otherwise starts it if stopped ("NAME :
+        redémarré") and enables it at boot if it is not ("NAME : activé au démarrage"). A
+        healthy service is not logged. The log is appended to, not overwritten.
+    setup:
+      services:
+        - { name: httpd, description: The Apache HTTP Server, port: 80, active: false, enabled: false }
+        - { name: mariadb, description: MariaDB database server, port: 3306, active: false, enabled: true }
+      files:
+        - { path: /home/eleve/critiques.txt, content: "sshd\nhttpd\npostfix\nmariadb\n" }
+        - { path: /home/eleve/surveillance.log, content: "--- veille ---\n" }
+    checks:
+      - { type: service, name: httpd, active: true, enabled: true, label: { fr: httpd tourne et démarre avec la machine, en: httpd runs and starts at boot } }
+      - { type: service, name: mariadb, active: true, label: { fr: mariadb tourne, en: mariadb runs } }
+      - { type: content, path: /home/eleve/surveillance.log, equals: "--- veille ---\nhttpd : redémarré\nhttpd : activé au démarrage\npostfix : introuvable\nmariadb : redémarré\n", label: { fr: Le journal note exactement les interventions, en: The log records exactly the actions taken } }
+    hints:
+      - { fr: "systemctl is-enabled échoue (code ≠ 0) pour un service inconnu ou désactivé ; systemctl status renvoie 4 pour un service inconnu.", en: "systemctl is-enabled fails (non-zero status) for an unknown or disabled service; systemctl status returns 4 for an unknown service." }
+    starter: |
+      #!/bin/bash
+      journal=~/surveillance.log
+    solution: |
+      #!/bin/bash
+      journal=~/surveillance.log
+      while read -r s; do
+        systemctl status "$s" > /dev/null 2>&1
+        if [ $? -eq 4 ]; then
+          echo "$s : introuvable" >> "$journal"
+          continue
+        fi
+        if [ "$(systemctl is-active "$s")" != active ]; then
+          sudo systemctl start "$s" && echo "$s : redémarré" >> "$journal"
+        fi
+        if ! systemctl is-enabled "$s" > /dev/null 2>&1; then
+          sudo systemctl enable "$s" > /dev/null 2>&1 && echo "$s : activé au démarrage" >> "$journal"
+        fi
+      done < ~/critiques.txt
+
+  - slug: options-ligne
+    level: pro
+    title: { fr: Des options en ligne de commande, en: Command-line options }
+    statement:
+      fr: >-
+        Écrivez un script qui accepte les options -n NOMBRE (répétitions, 1 par défaut), -o
+        FICHIER (sortie, l'écran par défaut) et -h (aide : affiche « usage: … » et termine avec
+        le code 0), dans n'importe quel ordre, suivies d'un message. Il écrit le message NOMBRE
+        fois. Une option inconnue affiche « option inconnue : -x » et termine avec le code 2. Ici
+        il est lancé avec -o /home/eleve/sortie.txt -n 3 bonjour.
+      en: >-
+        Write a script that accepts the options -n COUNT (repetitions, 1 by default), -o FILE
+        (output, the screen by default) and -h (help: prints "usage: …" and exits with status 0),
+        in any order, followed by a message. It writes the message COUNT times. An unknown option
+        prints "option inconnue : -x" and exits with status 2. Here it is run with -o
+        /home/eleve/sortie.txt -n 3 bonjour.
+    args: [-o, /home/eleve/sortie.txt, -n, "3", bonjour]
+    checks:
+      - { type: content, path: /home/eleve/sortie.txt, equals: "bonjour\nbonjour\nbonjour\n", label: { fr: Le message est écrit 3 fois dans le fichier, en: The message is written 3 times to the file } }
+      - { type: output, not_contains: "bonjour", label: { fr: "Avec -o, rien ne s'affiche à l'écran", en: "With -o, nothing is printed on screen" } }
+    hints:
+      - { fr: "while [ $# -gt 0 ]; do case \"$1\" in -n) n=$2; shift 2 ;; … esac; done", en: "while [ $# -gt 0 ]; do case \"$1\" in -n) n=$2; shift 2 ;; … esac; done" }
+      - { fr: "Pour écrire « à l'écran ou dans un fichier », une fonction qui fait echo, et une redirection sur tout le bloc.", en: "To write \"to the screen or a file\", use a function that echoes, and redirect the whole block." }
+    starter: |
+      #!/bin/bash
+      n=1
+      sortie=""
+    solution: |
+      #!/bin/bash
+      n=1
+      sortie=""
+      while [ $# -gt 0 ]; do
+        case "$1" in
+          -n) n=$2; shift 2 ;;
+          -o) sortie=$2; shift 2 ;;
+          -h) echo "usage: $0 [-n nombre] [-o fichier] message"; exit 0 ;;
+          -*) echo "option inconnue : $1" >&2; exit 2 ;;
+          *) break ;;
+        esac
+      done
+      message=$*
+      repeter() {
+        local i
+        for ((i = 0; i < n; i++)); do
+          echo "$message"
+        done
+      }
+      if [ -n "$sortie" ]; then
+        repeter > "$sortie"
+      else
+        repeter
+      fi
+
+  - slug: inventaire-machine
+    level: pro
+    title: { fr: Fiche d'inventaire de la machine, en: Machine inventory sheet }
+    statement:
+      fr: >-
+        Écrivez un script qui produit ~/inventaire.txt avec, dans cet ordre, les lignes
+        « nom=… » (nom d'hôte), « noyau=… » (version du noyau), « ip=… » (adresse IPv4 de eth0,
+        sans le /24), « comptes=… » (nombre de comptes de /etc/passwd ayant un UID ≥ 1000) et
+        « services=… » (nombre de services actifs). Les valeurs sont lues sur le système, pas
+        recopiées.
+      en: >-
+        Write a script that produces ~/inventaire.txt with, in this order, the lines "nom=…"
+        (host name), "noyau=…" (kernel release), "ip=…" (IPv4 address of eth0, without the /24),
+        "comptes=…" (number of /etc/passwd accounts with UID ≥ 1000) and "services=…" (number of
+        active services). Values are read from the system, not copied by hand.
+    setup:
+      hostname: srv-compta
+      users:
+        - { name: ana, groups: [], home: true, shell: /bin/bash }
+        - { name: bob, groups: [], home: true, shell: /bin/bash }
+      services:
+        - { name: httpd, description: The Apache HTTP Server, port: 80, active: true, enabled: true }
+    checks:
+      - { type: content, path: /home/eleve/inventaire.txt, equals: "nom=srv-compta\nnoyau=6.12.0-55.9.1.el10_0.x86_64\nip=192.168.1.10\ncomptes=3\nservices=6\n", label: { fr: La fiche est exacte, en: The sheet is right } }
+    hints:
+      - { fr: "hostname, uname -r, ip -4 addr show eth0, systemctl list-units --type=service", en: "hostname, uname -r, ip -4 addr show eth0, systemctl list-units --type=service" }
+      - { fr: "${adresse%/*} retire le masque.", en: "${address%/*} removes the mask." }
+    starter: |
+      #!/bin/bash
+    solution: |
+      #!/bin/bash
+      nom=$(hostname)
+      noyau=$(uname -r)
+      ligne=$(ip -4 addr show eth0 | grep inet)
+      read -r x adresse reste <<< "$ligne"
+      comptes=0
+      while IFS=: read -r u x uid reste; do
+        if [ "$uid" -ge 1000 ]; then comptes=$((comptes + 1)); fi
+      done < /etc/passwd
+      services=$(systemctl list-units --type=service | grep -c ' running ')
+      {
+        echo "nom=$nom"
+        echo "noyau=$noyau"
+        echo "ip=${adresse%/*}"
+        echo "comptes=$comptes"
+        echo "services=$services"
+      } > ~/inventaire.txt
+
+  - slug: comparer-listes
+    level: pro
+    title: { fr: Qu'est-ce qui a changé ?, en: What changed? }
+    statement:
+      fr: >-
+        ~/avant.txt et ~/apres.txt listent les paquets installés avant et après une mise à jour,
+        un par ligne. Écrivez un script qui écrit dans ~/ajouts.txt les paquets apparus et dans
+        ~/retraits.txt ceux qui ont disparu (triés), puis affiche « +2 -1 ». Un nom qui en
+        contient un autre (python3 et python3-pip) ne doit pas les confondre.
+      en: >-
+        ~/avant.txt and ~/apres.txt list the packages installed before and after an update, one
+        per line. Write a script that writes to ~/ajouts.txt the packages that appeared and to
+        ~/retraits.txt those that went away (sorted), then prints "+2 -1". A name that contains
+        another one (python3 and python3-pip) must not mix them up.
+    setup:
+      files:
+        - { path: /home/eleve/avant.txt, content: "bash\ncurl\npython3-pip\nvim\ntelnet\n" }
+        - { path: /home/eleve/apres.txt, content: "vim\nbash\npython3\ncurl\npython3-pip\ngit\n" }
+    checks:
+      - { type: content, path: /home/eleve/ajouts.txt, equals: "git\npython3\n", label: { fr: Les ajouts sont justes, en: Additions are right } }
+      - { type: content, path: /home/eleve/retraits.txt, equals: "telnet\n", label: { fr: Les retraits sont justes, en: Removals are right } }
+      - { type: output, matches: "^\\+2 -1$", label: { fr: Le script affiche le résumé, en: The script prints the summary } }
+    hints:
+      - { fr: "grep -qx \"$paquet\" fichier cherche une ligne entière.", en: "grep -qx \"$package\" file looks for a whole line." }
+      - { fr: "Une fonction absents A B qui affiche les lignes de A absentes de B sert deux fois.", en: "A function absents A B printing the lines of A missing from B is used twice." }
+    starter: |
+      #!/bin/bash
+    solution: |
+      #!/bin/bash
+      absents() {
+        local ligne
+        while read -r ligne; do
+          grep -qx "$ligne" "$2" || echo "$ligne"
+        done < "$1" | sort
+      }
+      absents ~/apres.txt ~/avant.txt > ~/ajouts.txt
+      absents ~/avant.txt ~/apres.txt > ~/retraits.txt
+      echo "+$(wc -l < ~/ajouts.txt) -$(wc -l < ~/retraits.txt)"
+
+  - slug: suppression-comptes
+    level: pro
+    title: { fr: Supprimer des comptes proprement, en: Deleting accounts cleanly }
+    statement:
+      fr: >-
+        ~/supprimer.txt liste des comptes à supprimer. Pour chacun : s'il n'existe pas, le script
+        affiche « inconnu : NOM » ; si son UID est inférieur à 1000, il refuse (« refusé :
+        NOM ») ; sinon il archive son dossier personnel dans ~/archives/NOM, puis supprime le
+        compte et son dossier, et affiche « supprimé : NOM ».
+      en: >-
+        ~/supprimer.txt lists accounts to delete. For each one: if it does not exist, the script
+        prints "inconnu : NAME"; if its UID is below 1000, it refuses ("refusé : NAME");
+        otherwise it archives its home directory to ~/archives/NAME, then deletes the account
+        and its home directory, and prints "supprimé : NAME".
+    setup:
+      users:
+        - { name: tom, groups: [], home: true, shell: /bin/bash }
+        - { name: lea, groups: [], home: true, shell: /bin/bash }
+      files:
+        - { path: /home/tom/notes.txt, content: "projet X\n", owner: tom, group: tom }
+        - { path: /home/eleve/supprimer.txt, content: "tom\nroot\nfantome\n" }
+    checks:
+      - { type: user, name: tom, exists: false, label: { fr: tom est supprimé, en: tom is deleted } }
+      - { type: absent, path: /home/tom, label: { fr: Son dossier est supprimé, en: Their home directory is deleted } }
+      - { type: content, path: /home/eleve/archives/tom/notes.txt, equals: "projet X\n", label: { fr: Ses fichiers sont archivés avant, en: Their files are archived first } }
+      - { type: user, name: root, label: { fr: root est protégé, en: root is protected } }
+      - { type: user, name: lea, label: { fr: lea n'est pas touchée, en: lea is left alone } }
+      - { type: output, contains: "refusé : root", label: { fr: Le refus est signalé, en: The refusal is reported } }
+      - { type: output, contains: "inconnu : fantome", label: { fr: Le compte inconnu est signalé, en: The unknown account is reported } }
+    hints:
+      - { fr: "id -u nom donne l'UID (et échoue si le compte n'existe pas).", en: "id -u name gives the UID (and fails if the account does not exist)." }
+      - { fr: "sudo cp -r /home/nom ~/archives/nom, puis sudo userdel -r nom", en: "sudo cp -r /home/name ~/archives/name, then sudo userdel -r name" }
+    starter: |
+      #!/bin/bash
+      mkdir -p ~/archives
+    solution: |
+      #!/bin/bash
+      mkdir -p ~/archives
+      while read -r nom; do
+        if ! uid=$(id -u "$nom" 2> /dev/null); then
+          echo "inconnu : $nom"
+        elif [ "$uid" -lt 1000 ]; then
+          echo "refusé : $nom"
+        else
+          sudo cp -r "/home/$nom" ~/archives/"$nom"
+          sudo userdel -r "$nom"
+          echo "supprimé : $nom"
+        fi
+      done < ~/supprimer.txt
+
+  - slug: total-clients
+    level: pro
+    title: { fr: Chiffre d'affaires par client, en: Revenue per client }
+    statement:
+      fr: >-
+        ~/factures.csv contient un en-tête puis des lignes « client;montant » (montants entiers).
+        Écrivez dans ~/totaux.txt le total de chaque client, du plus grand au plus petit, sous la
+        forme printf « %-8s %6d » (nom calé à gauche sur 8 caractères, total à droite sur 6), puis
+        une dernière ligne « TOTAL    » suivie du total général au même format.
+      en: >-
+        ~/factures.csv holds a header then "client;amount" lines (whole amounts). Write to
+        ~/totaux.txt each client's total, from largest to smallest, in the printf format "%-8s
+        %6d" (name left-aligned on 8 characters, total right-aligned on 6), then a last line with
+        "TOTAL" and the grand total in the same format.
+    setup:
+      files:
+        - { path: /home/eleve/factures.csv, content: "client;montant\nacme;1200\nbeta;300\nacme;450\ngamma;980\nbeta;75\nacme;50\n" }
+    checks:
+      - { type: content, path: /home/eleve/totaux.txt, equals: "acme       1700\ngamma       980\nbeta        375\nTOTAL      3055\n", label: { fr: "Les totaux sont justes, triés et alignés", en: "Totals are right, sorted and aligned" } }
+    hints:
+      - { fr: "Deux tableaux : noms[i] et totaux[i] ; ou bien sort -t';' -k1,1 puis une boucle qui détecte le changement de client.", en: "Two arrays: names[i] and totals[i]; or sort -t';' -k1,1 then a loop that spots when the client changes." }
+      - { fr: "sort -k2 -rn trie sur la deuxième colonne, numériquement, à l'envers.", en: "sort -k2 -rn sorts on the second column, numerically, in reverse." }
+    starter: |
+      #!/bin/bash
+    solution: |
+      #!/bin/bash
+      noms=()
+      totaux=()
+      general=0
+      while IFS=';' read -r client montant; do
+        [ "$client" = client ] && continue
+        trouve=-1
+        for i in "${!noms[@]}"; do
+          if [ "${noms[$i]}" = "$client" ]; then trouve=$i; fi
+        done
+        if [ "$trouve" -eq -1 ]; then
+          noms+=("$client")
+          totaux+=("$montant")
+        else
+          totaux[$trouve]=$((${totaux[$trouve]} + montant))
+        fi
+        general=$((general + montant))
+      done < ~/factures.csv
+      for i in "${!noms[@]}"; do
+        echo "${noms[$i]} ${totaux[$i]}"
+      done | sort -k2 -rn | while read -r nom total; do
+        printf '%-8s %6d\n' "$nom" "$total"
+      done > ~/totaux.txt
+      printf '%-8s %6d\n' TOTAL "$general" >> ~/totaux.txt
+
+  - slug: verrou-execution
+    level: pro
+    title: { fr: Un verrou contre les doubles lancements, en: A lock against double runs }
+    statement:
+      fr: >-
+        Un script de rapport ne doit jamais tourner deux fois en même temps. Il utilise le
+        verrou /tmp/rapport.lock, qui contient le PID du script qui le détient. Au lancement :
+        si le verrou existe et que son PID correspond à un processus vivant, le script affiche
+        « déjà en cours » et s'arrête avec le code 1 ; si le PID est mort, il affiche « verrou
+        périmé supprimé » et le supprime. Il prend ensuite le verrou, écrit « rapport ok » dans
+        ~/rapport.txt et libère le verrou en partant.
+      en: >-
+        A report script must never run twice at once. It uses the /tmp/rapport.lock lock, which
+        holds the PID of the script owning it. On start: if the lock exists and its PID matches
+        a living process, the script prints "déjà en cours" and stops with status 1; if the PID
+        is dead, it prints "verrou périmé supprimé" and deletes it. It then takes the lock,
+        writes "rapport ok" to ~/rapport.txt and releases the lock when leaving.
+    setup:
+      files:
+        - { path: /tmp/rapport.lock, content: "31337\n", owner: eleve, group: eleve }
+    checks:
+      - { type: output, contains: "verrou périmé supprimé", label: { fr: Le verrou périmé est détecté, en: The stale lock is detected } }
+      - { type: content, path: /home/eleve/rapport.txt, equals: "rapport ok\n", label: { fr: Le rapport est écrit, en: The report is written } }
+      - { type: absent, path: /tmp/rapport.lock, label: { fr: Le verrou est libéré à la fin, en: The lock is released at the end } }
+    hints:
+      - { fr: "kill -0 PID réussit si le processus existe, sans rien lui envoyer.", en: "kill -0 PID succeeds if the process exists, without sending it anything." }
+      - { fr: "$$ est le PID du script.", en: "$$ is the script's PID." }
+    starter: |
+      #!/bin/bash
+      verrou=/tmp/rapport.lock
+    solution: |
+      #!/bin/bash
+      verrou=/tmp/rapport.lock
+      if [ -f "$verrou" ]; then
+        pid=$(cat "$verrou")
+        if kill -0 "$pid" 2> /dev/null; then
+          echo "déjà en cours"
+          exit 1
+        fi
+        echo "verrou périmé supprimé"
+        rm -f "$verrou"
+      fi
+      echo $$ > "$verrou"
+      echo "rapport ok" > ~/rapport.txt
+      rm -f "$verrou"
+
+  - slug: validateur-ip
+    level: pro
+    title: { fr: Valider des adresses IPv4, en: Validating IPv4 addresses }
+    statement:
+      fr: >-
+        Écrivez une fonction ip_valide qui renvoie 0 si son argument est une adresse IPv4 valide
+        (quatre nombres de 0 à 255 séparés par des points) et 1 sinon. Le script trie les lignes
+        de ~/adresses.txt entre ~/valides.txt et ~/invalides.txt, dans l'ordre du fichier.
+      en: >-
+        Write an ip_valide function that returns 0 if its argument is a valid IPv4 address (four
+        numbers from 0 to 255 separated by dots) and 1 otherwise. The script sorts the lines of
+        ~/adresses.txt into ~/valides.txt and ~/invalides.txt, in file order.
+    setup:
+      files:
+        - { path: /home/eleve/adresses.txt, content: "192.168.1.10\n10.0.0.256\n8.8.8.8\n172.16.0\nabc.def.ghi.jkl\n255.255.255.255\n1.2.3.4.5\n0.0.0.0\n" }
+    checks:
+      - { type: content, path: /home/eleve/valides.txt, equals: "192.168.1.10\n8.8.8.8\n255.255.255.255\n0.0.0.0\n", label: { fr: Les adresses valides sont reconnues, en: Valid addresses are recognised } }
+      - { type: content, path: /home/eleve/invalides.txt, equals: "10.0.0.256\n172.16.0\nabc.def.ghi.jkl\n1.2.3.4.5\n", label: { fr: Les adresses invalides sont écartées, en: Invalid addresses are rejected } }
+    hints:
+      - { fr: "[[ $ip =~ ^([0-9]+)\\.([0-9]+)\\.([0-9]+)\\.([0-9]+)$ ]] puis ${BASH_REMATCH[1]}…", en: "[[ $ip =~ ^([0-9]+)\\.([0-9]+)\\.([0-9]+)\\.([0-9]+)$ ]] then ${BASH_REMATCH[1]}…" }
+    starter: |
+      #!/bin/bash
+      ip_valide() {
+        local ip=$1
+      }
+    solution: |
+      #!/bin/bash
+      ip_valide() {
+        local ip=$1 i
+        [[ $ip =~ ^([0-9]+)\.([0-9]+)\.([0-9]+)\.([0-9]+)$ ]] || return 1
+        for i in 1 2 3 4; do
+          if [ "${BASH_REMATCH[$i]}" -gt 255 ]; then return 1; fi
+        done
+        return 0
+      }
+      > ~/valides.txt
+      > ~/invalides.txt
+      while read -r ip; do
+        if ip_valide "$ip"; then
+          echo "$ip" >> ~/valides.txt
+        else
+          echo "$ip" >> ~/invalides.txt
+        fi
+      done < ~/adresses.txt
+
+  # ================================================================== Niveau expert (5)
+  - slug: parseur-ini
+    level: expert
+    title: { fr: Du fichier INI aux variables d'environnement, en: From an INI file to environment variables }
+    statement:
+      fr: >-
+        Convertissez ~/app.ini en ~/app.env. Chaque réglage « cle = valeur » devient
+        « SECTION_CLE=valeur » (en majuscules, d'après la dernière section [section] rencontrée) ;
+        un réglage placé avant toute section devient « CLE=valeur ». Les espaces autour du nom et
+        de la valeur sont retirés, ceux à l'intérieur de la valeur sont gardés. Les lignes vides
+        et les commentaires (commençant par ; ou #) sont ignorés.
+      en: >-
+        Convert ~/app.ini to ~/app.env. Each "key = value" setting becomes "SECTION_KEY=value"
+        (in capitals, from the last [section] seen); a setting placed before any section becomes
+        "KEY=value". Spaces around the name and the value are removed, those inside the value are
+        kept. Blank lines and comments (starting with ; or #) are ignored.
+    setup:
+      files:
+        - path: /home/eleve/app.ini
+          content: |
+            ; configuration de l'application
+            version = 2
+
+            [base]
+            hote = db.local
+            port=5432
+              titre =   Mon appli
+            [cache]
+            # désactivé en test
+            actif = non
+            duree = 300
+
+            [journal]
+            niveau = info
+    checks:
+      - { type: content, path: /home/eleve/app.env, equals: "VERSION=2\nBASE_HOTE=db.local\nBASE_PORT=5432\nBASE_TITRE=Mon appli\nCACHE_ACTIF=non\nCACHE_DUREE=300\nJOURNAL_NIVEAU=info\n", label: { fr: Toutes les variables sont produites dans l'ordre, en: Every variable is produced in order } }
+    hints:
+      - { fr: "[[ $ligne =~ ^\\[(.+)\\]$ ]] reconnaît une section ; ${BASH_REMATCH[1]} donne son nom.", en: "[[ $line =~ ^\\[(.+)\\]$ ]] spots a section; ${BASH_REMATCH[1]} gives its name." }
+      - { fr: "read -r v <<< \"$v\" retire les espaces au début et à la fin ; ${v^^} passe en majuscules.", en: "read -r v <<< \"$v\" trims leading and trailing spaces; ${v^^} turns to capitals." }
+    starter: |
+      #!/bin/bash
+      section=""
+    solution: |
+      #!/bin/bash
+      section=""
+      while IFS= read -r ligne; do
+        read -r ligne <<< "$ligne"
+        if [ -z "$ligne" ] || [[ $ligne == \;* ]] || [[ $ligne == \#* ]]; then
+          continue
+        fi
+        if [[ $ligne =~ ^\[(.+)\]$ ]]; then
+          section=${BASH_REMATCH[1]}
+          continue
+        fi
+        cle=${ligne%%=*}
+        valeur=${ligne#*=}
+        read -r cle <<< "$cle"
+        read -r valeur <<< "$valeur"
+        if [ -n "$section" ]; then
+          nom="${section^^}_${cle^^}"
+        else
+          nom=${cle^^}
+        fi
+        echo "$nom=$valeur"
+      done < ~/app.ini > ~/app.env
+
+  - slug: ordre-taches
+    level: expert
+    title: { fr: Dans quel ordre lancer les tâches ?, en: In which order should tasks run? }
+    statement:
+      fr: >-
+        ~/taches.txt décrit des tâches et leurs dépendances : « tache: dep1 dep2 ». Écrivez dans
+        ~/ordre.txt un ordre d'exécution (une tâche par ligne) où chaque tâche vient après toutes
+        ses dépendances. Quand plusieurs tâches sont prêtes, prenez la première dans l'ordre
+        alphabétique. Si les dépendances forment un cycle, affichez « cycle » et terminez avec le
+        code 1.
+      en: >-
+        ~/taches.txt describes tasks and their dependencies: "task: dep1 dep2". Write to
+        ~/ordre.txt a run order (one task per line) where each task comes after all of its
+        dependencies. When several tasks are ready, take the first one in alphabetical order. If
+        the dependencies form a cycle, print "cycle" and exit with status 1.
+    setup:
+      files:
+        - { path: /home/eleve/taches.txt, content: "deployer: compiler tester\ncompiler: telecharger\ntester: compiler\ntelecharger:\ndocumenter: telecharger\npublier: deployer documenter\n" }
+    checks:
+      - { type: content, path: /home/eleve/ordre.txt, equals: "telecharger\ncompiler\ndocumenter\ntester\ndeployer\npublier\n", label: { fr: L'ordre respecte les dépendances et la règle alphabétique, en: The order follows the dependencies and the alphabetical rule } }
+    hints:
+      - { fr: "Deux tableaux parallèles noms[i] et deps[i], remplis après un tri alphabétique du fichier.", en: "Two parallel arrays names[i] and deps[i], filled after sorting the file alphabetically." }
+      - { fr: "Une chaîne fait=\" a b \" et [[ $fait == *\" $t \"* ]] disent si une tâche est déjà placée.", en: "A string done=\" a b \" and [[ $done == *\" $t \"* ]] tell whether a task is already placed." }
+      - { fr: "À chaque tour, cherchez la première tâche non placée dont toutes les dépendances le sont ; si aucune : cycle.", en: "On each round, look for the first unplaced task whose dependencies are all placed; if none: cycle." }
+    starter: |
+      #!/bin/bash
+      noms=()
+      deps=()
+    solution: |
+      #!/bin/bash
+      noms=()
+      deps=()
+      sort ~/taches.txt > /tmp/taches.tri
+      while IFS=: read -r nom liste; do
+        noms+=("$nom")
+        deps+=("$liste")
+      done < /tmp/taches.tri
+      fait=" "
+      ordre=()
+      while [ ${#ordre[@]} -lt ${#noms[@]} ]; do
+        choisi=""
+        for i in "${!noms[@]}"; do
+          nom=${noms[$i]}
+          if [[ $fait == *" $nom "* ]]; then continue; fi
+          pret=1
+          for d in ${deps[$i]}; do
+            if [[ $fait != *" $d "* ]]; then pret=0; break; fi
+          done
+          if [ $pret -eq 1 ]; then choisi=$nom; break; fi
+        done
+        if [ -z "$choisi" ]; then
+          echo "cycle"
+          exit 1
+        fi
+        fait="$fait$choisi "
+        ordre+=("$choisi")
+      done
+      printf '%s\n' "${ordre[@]}" > ~/ordre.txt
+
+  - slug: calculatrice-rpn
+    level: expert
+    title: { fr: Calculatrice en notation polonaise inverse, en: Reverse Polish notation calculator }
+    statement:
+      fr: >-
+        Le script reçoit une expression en notation polonaise inverse en un seul argument (ici
+        « 5 1 2 + 4 * + 3 - »). Les nombres sont empilés ; un opérateur (+ - * /) dépile deux
+        nombres et empile le résultat (division entière). À la fin, la pile doit contenir un seul
+        nombre : le script affiche « Résultat : N ». Une pile insuffisante ou un jeton inconnu
+        affiche « expression invalide » et termine avec le code 1. Attention : * ne doit pas
+        être remplacé par les noms des fichiers.
+      en: >-
+        The script gets an expression in reverse Polish notation as a single argument (here "5 1
+        2 + 4 * + 3 -"). Numbers are pushed; an operator (+ - * /) pops two numbers and pushes the
+        result (integer division). At the end, the stack must hold a single number: the script
+        prints "Résultat : N". Too few operands or an unknown token prints "expression invalide"
+        and exits with status 1. Careful: * must not be expanded to file names.
+    args: ["5 1 2 + 4 * + 3 -"]
+    setup:
+      files:
+        - { path: /home/eleve/piege.txt, content: "un fichier pour piéger le joker *\n" }
+    checks:
+      - { type: output, matches: "^Résultat : 14$", label: { fr: Le résultat est juste, en: The result is right } }
+      - { type: output, not_contains: "invalide", label: { fr: L'expression est acceptée, en: The expression is accepted } }
+    hints:
+      - { fr: "read -ra jetons <<< \"$1\" découpe sans développer les jokers.", en: "read -ra tokens <<< \"$1\" splits without expanding wildcards." }
+      - { fr: "n=${#pile[@]} ; b=${pile[n-1]} ; a=${pile[n-2]} ; pile=(\"${pile[@]:0:n-2}\")", en: "n=${#stack[@]}; b=${stack[n-1]}; a=${stack[n-2]}; stack=(\"${stack[@]:0:n-2}\")" }
+    starter: |
+      #!/bin/bash
+      pile=()
+    solution: |
+      #!/bin/bash
+      pile=()
+      invalide() {
+        echo "expression invalide" >&2
+        exit 1
+      }
+      read -ra jetons <<< "$1"
+      for j in "${jetons[@]}"; do
+        if [[ $j =~ ^-?[0-9]+$ ]]; then
+          pile+=("$j")
+          continue
+        fi
+        n=${#pile[@]}
+        [ "$n" -ge 2 ] || invalide
+        b=${pile[n-1]}
+        a=${pile[n-2]}
+        pile=("${pile[@]:0:n-2}")
+        case "$j" in
+          +) r=$((a + b)) ;;
+          -) r=$((a - b)) ;;
+          '*') r=$((a * b)) ;;
+          /) r=$((a / b)) ;;
+          *) invalide ;;
+        esac
+        pile+=("$r")
+      done
+      [ ${#pile[@]} -eq 1 ] || invalide
+      echo "Résultat : ${pile[0]}"
+
+  - slug: miroir
+    level: expert
+    title: { fr: Synchroniser un miroir, en: Syncing a mirror }
+    statement:
+      fr: >-
+        Faites de ~/miroir une copie exacte de ~/source, sous-dossiers compris, en ne touchant
+        qu'à ce qui diffère : un fichier absent du miroir est copié (« copié : CHEMIN »), un
+        fichier dont le contenu diffère est remplacé (« mis à jour : CHEMIN »), un fichier du
+        miroir absent de la source est supprimé (« supprimé : CHEMIN »). CHEMIN est relatif au
+        dossier (sous/c.txt). Chaque action ajoute sa ligne à ~/sync.log ; un fichier identique
+        n'y apparaît pas.
+      en: >-
+        Make ~/miroir an exact copy of ~/source, subdirectories included, touching only what
+        differs: a file missing from the mirror is copied ("copié : PATH"), a file whose content
+        differs is replaced ("mis à jour : PATH"), a mirror file missing from the source is
+        deleted ("supprimé : PATH"). PATH is relative to the directory (sous/c.txt). Each action
+        appends its line to ~/sync.log; an identical file does not show up there.
+    setup:
+      files:
+        - { path: /home/eleve/source/a.txt, content: "identique\n" }
+        - { path: /home/eleve/source/b.txt, content: "version 2\n" }
+        - { path: /home/eleve/source/sous/c.txt, content: "nouveau\n" }
+        - { path: /home/eleve/source/sous/d.txt, content: "stable\n" }
+        - { path: /home/eleve/miroir/a.txt, content: "identique\n" }
+        - { path: /home/eleve/miroir/b.txt, content: "version 1\n" }
+        - { path: /home/eleve/miroir/vieux.txt, content: "obsolète\n" }
+        - { path: /home/eleve/miroir/sous/d.txt, content: "stable\n" }
+        - { path: /home/eleve/miroir/sous/brouillon.txt, content: "à jeter\n" }
+    checks:
+      - { type: content, path: /home/eleve/miroir/b.txt, equals: "version 2\n", label: { fr: b.txt est mis à jour, en: b.txt is updated } }
+      - { type: content, path: /home/eleve/miroir/sous/c.txt, equals: "nouveau\n", label: { fr: "Les nouveaux fichiers sont copiés, sous-dossiers compris", en: "New files are copied, subdirectories included" } }
+      - { type: absent, path: /home/eleve/miroir/vieux.txt, label: { fr: Les fichiers en trop sont supprimés, en: Extra files are deleted } }
+      - { type: absent, path: /home/eleve/miroir/sous/brouillon.txt, label: { fr: Y compris dans les sous-dossiers, en: Subdirectories included } }
+      - { type: content, path: /home/eleve/sync.log, matches: "^mis à jour : b.txt$", label: { fr: La mise à jour est notée, en: The update is logged } }
+      - { type: content, path: /home/eleve/sync.log, matches: "^copié : sous/c.txt$", label: { fr: La copie est notée avec son chemin relatif, en: The copy is logged with its relative path } }
+      - { type: content, path: /home/eleve/sync.log, matches: "^supprimé : sous/brouillon.txt$", label: { fr: Les suppressions sont notées, en: Deletions are logged } }
+      - { type: content, path: /home/eleve/sync.log, not_contains: "a.txt", label: { fr: Les fichiers identiques ne sont pas touchés, en: Identical files are left alone } }
+    hints:
+      - { fr: "cd ~/source && find . -type f donne des chemins relatifs ; ${f#./} retire le ./", en: "cd ~/source && find . -type f gives relative paths; ${f#./} removes the ./" }
+      - { fr: "[ \"$(cat \"$a\")\" != \"$(cat \"$b\")\" ] compare deux contenus.", en: "[ \"$(cat \"$a\")\" != \"$(cat \"$b\")\" ] compares two contents." }
+      - { fr: "Deux passes : de la source vers le miroir, puis du miroir vers la source.", en: "Two passes: source to mirror, then mirror to source." }
+    starter: |
+      #!/bin/bash
+      src=~/source
+      dst=~/miroir
+    solution: |
+      #!/bin/bash
+      src=~/source
+      dst=~/miroir
+      journal=~/sync.log
+      cd "$src" || exit 1
+      for f in $(find . -type f | sort); do
+        rel=${f#./}
+        if [ ! -e "$dst/$rel" ]; then
+          mkdir -p "$(dirname "$dst/$rel")"
+          cp "$rel" "$dst/$rel"
+          echo "copié : $rel" >> "$journal"
+        elif [ "$(cat "$rel")" != "$(cat "$dst/$rel")" ]; then
+          cp "$rel" "$dst/$rel"
+          echo "mis à jour : $rel" >> "$journal"
+        fi
+      done
+      cd "$dst" || exit 1
+      for f in $(find . -type f | sort); do
+        rel=${f#./}
+        if [ ! -e "$src/$rel" ]; then
+          rm "$rel"
+          echo "supprimé : $rel" >> "$journal"
+        fi
+      done
+
+  - slug: provisionnement
+    level: expert
+    title: { fr: Créer les comptes des nouveaux arrivants, en: Creating accounts for new hires }
+    statement:
+      fr: >-
+        ~/embauches.csv contient un en-tête puis des lignes « prenom;nom;service ». Pour chaque
+        personne, le login est l'initiale du prénom suivie du nom, en minuscules (Jean Dupont :
+        jdupont). S'il est déjà pris (par un compte existant ou créé juste avant), on ajoute 2,
+        puis 3… (jdupont2). Le script crée le groupe du service s'il manque, crée le compte avec
+        son dossier personnel dans ce groupe, et écrit « Prénom Nom : login » dans
+        ~/identifiants.txt, dans l'ordre du fichier.
+      en: >-
+        ~/embauches.csv holds a header then "firstname;lastname;department" lines. For each
+        person, the login is the first name's initial followed by the last name, in lowercase
+        (Jean Dupont: jdupont). If it is already taken (by an existing account or one just
+        created), add 2, then 3… (jdupont2). The script creates the department group if missing,
+        creates the account with its home directory in that group, and writes "Firstname
+        Lastname : login" to ~/identifiants.txt, in file order.
+    setup:
+      groups: [compta]
+      users:
+        - { name: jmartin, groups: [], home: true, shell: /bin/bash }
+      files:
+        - { path: /home/eleve/embauches.csv, content: "prenom;nom;service\nJean;Dupont;compta\nJulie;Martin;rh\nJeanne;Dupont;compta\nAna;Petit;rh\nJules;Dupont;rh\n" }
+    checks:
+      - { type: content, path: /home/eleve/identifiants.txt, equals: "Jean Dupont : jdupont\nJulie Martin : jmartin2\nJeanne Dupont : jdupont2\nAna Petit : apetit\nJules Dupont : jdupont3\n", label: { fr: Les logins sont uniques et notés, en: Logins are unique and written down } }
+      - { type: user, name: jdupont2, groups: [compta], label: { fr: jdupont2 est dans compta, en: jdupont2 is in compta } }
+      - { type: user, name: jmartin2, groups: [rh], label: { fr: jmartin2 est dans rh, en: jmartin2 is in rh } }
+      - { type: user, name: jdupont3, groups: [rh], label: { fr: jdupont3 est dans rh, en: jdupont3 is in rh } }
+      - { type: user, name: jmartin, not_groups: [rh], label: { fr: Le compte existant n'est pas modifié, en: The existing account is not changed } }
+      - { type: exists, path: /home/apetit, kind: dir, label: { fr: Les dossiers personnels sont créés, en: Home directories are created } }
+    hints:
+      - { fr: "${prenom:0:1} donne l'initiale ; ${login,,} passe en minuscules.", en: "${first:0:1} gives the initial; ${login,,} turns to lowercase." }
+      - { fr: "while id \"$login\" > /dev/null 2>&1; do … done cherche un login libre.", en: "while id \"$login\" > /dev/null 2>&1; do … done looks for a free login." }
+    starter: |
+      #!/bin/bash
+      > ~/identifiants.txt
+    solution: |
+      #!/bin/bash
+      > ~/identifiants.txt
+      {
+        read -r entete
+        while IFS=';' read -r prenom nom service; do
+          base="${prenom:0:1}${nom}"
+          base=${base,,}
+          login=$base
+          i=1
+          while id "$login" > /dev/null 2>&1; do
+            i=$((i + 1))
+            login="$base$i"
+          done
+          if ! grep -q "^$service:" /etc/group; then
+            sudo groupadd "$service"
+          fi
+          sudo useradd -m -G "$service" "$login"
+          echo "$prenom $nom : $login" >> ~/identifiants.txt
+        done
+      } < ~/embauches.csv
