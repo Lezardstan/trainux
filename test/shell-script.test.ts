@@ -90,6 +90,18 @@ test('script : développements ${...}, tableaux, découpage', () => {
   assert.equal(run('v="a  b"; set -- $v; echo $#; set -- "$v"; echo $#'), '2\n1\n');
   assert.equal(run('s="a,b,,c"; IFS=, read -r p q r t <<< "$s"; echo "[$p][$q][$r][$t]"'), '[a][b][][c]\n');
   assert.equal(run('echo "$@" $# $1', ['x y', 'z']), 'x y z 2 x y\n');
+  // Sans valeur, "$@" et "${t[@]}" ne donnent aucun mot (mais "" en donne un).
+  assert.equal(run('f() { echo $#; }; f "$@"; f "$@"""; f "a$@"; f ""; for x in "$@"; do echo boucle; done'), '0\n1\n1\n1\n');
+  assert.equal(run('p=(1 2); p=("${p[@]:0:0}"); echo ${#p[@]}; v=(); w=("${v[@]}"); echo ${#w[@]}'), '0\n0\n');
+});
+
+test('script : une commande dans « while read » ne vide pas l\'entrée de la boucle', () => {
+  const lines = 'printf "a\\nb\\nc\\n" > ~/l; ';
+  assert.equal(run(`${lines}while read -r n; do sudo useradd "u$n"; echo $n; done < ~/l`), 'a\nb\nc\n');
+  assert.equal(run(`${lines}sudo useradd -m x; while read -r n; do sudo userdel -r x 2> /dev/null; echo $n; done < ~/l`), 'a\nb\nc\n');
+  assert.equal(run(`${lines}while read -r n; do head -1 /etc/hostname > /dev/null; grep -s z /etc/hostname; echo $n; done < ~/l`), 'a\nb\nc\n');
+  // Une commande qui lit vraiment l'entrée la consomme toujours, comme sous bash.
+  assert.equal(run(`${lines}while read -r n; do echo $n; sudo cat > /dev/null; done < ~/l`), 'a\n');
 });
 
 test('script : substitution, redirections, documents en ligne, tubes', () => {

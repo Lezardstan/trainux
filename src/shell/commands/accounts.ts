@@ -3,7 +3,7 @@
 import type { CommandDef, Ctx } from '../shell.js';
 import { FsError, PLAYER, syncAccountFiles, type Inode } from '../vfs.js';
 import { removeTree } from './files.js';
-import { joinPath, options, reason } from './util.js';
+import { joinPath, options, reason, withCtx } from './util.js';
 
 const q = (path: string): string => `'${path}'`;
 const NAME = /^[a-z_][a-z0-9_-]{0,31}$/;
@@ -386,7 +386,7 @@ const userdel: CommandDef = {
     setShadow(ctx, name, null);
     // Le groupe du même nom disparaît s'il n'est plus utilisé.
     if (ctx.fs.groups.has(name) && ![...ctx.fs.users.values()].some((u) => u.group === name)) ctx.fs.groups.delete(name);
-    if (o.has('r') && user.home !== '/' && ctx.fs.exists(ctx.actor, '/', user.home, false)) removeTree({ ...ctx, cwd: '/' }, user.home, false);
+    if (o.has('r') && user.home !== '/' && ctx.fs.exists(ctx.actor, '/', user.home, false)) removeTree(withCtx(ctx, { cwd: '/' }), user.home, false);
     syncAccounts(ctx);
     return 0;
   },

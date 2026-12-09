@@ -1444,11 +1444,17 @@ export class Shell {
       if (part !== '') push(part, true);
     };
 
+    // "$@" ou "${t[@]}" sans aucune valeur ne donne aucun mot : le "" qui ferme les guillemets
+    // (segment vide ajouté par l'analyse) ne doit pas en créer un.
+    let skipClosingQuote = false;
     word.forEach((segment: Seg, index) => {
+      const afterEmptyMulti = skipClosingQuote;
+      skipClosingQuote = false;
       if (segment.variable !== undefined || segment.param !== undefined) {
         const { values, multi } = this.paramValues(segment);
         if (segment.quoted) {
           if (multi) {
+            if (values.length === 0 && current === null) skipClosingQuote = true;
             values.forEach((value, i) => {
               if (i > 0) cut();
               push(value, false);
@@ -1472,6 +1478,7 @@ export class Shell {
         if (segment.quoted) push(value, false);
         else split(value);
       } else if (segment.quoted) {
+        if (afterEmptyMulti && segment.text === '') return;
         push(segment.text, false);
       } else {
         let text = segment.text;

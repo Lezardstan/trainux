@@ -2,7 +2,7 @@
 
 import { Regex, RegexError, type RegexBudget, type RegexOptions } from '../regex.js';
 import type { CommandDef, Ctx } from '../shell.js';
-import { joinPath, lines, options, reason, toInt } from './util.js';
+import { joinPath, lines, options, reason, toInt, withCtx } from './util.js';
 
 interface Input {
   name: string;
@@ -41,7 +41,7 @@ function readInputs(ctx: Ctx, files: readonly string[]): { inputs: Input[]; fail
 function withLegacyCount(ctx: Ctx): Ctx {
   const first = ctx.args[0];
   if (first === undefined || !/^-\d+$/.test(first)) return ctx;
-  return { ...ctx, args: ['-n', first.slice(1), ...ctx.args.slice(1)] };
+  return withCtx(ctx, { args: ['-n', first.slice(1), ...ctx.args.slice(1)] });
 }
 
 const head: CommandDef = {
@@ -448,7 +448,7 @@ const grep: CommandDef = {
 };
 
 function readQuiet(ctx: Ctx, files: readonly string[]): { inputs: Input[]; failed: boolean } {
-  return readInputs({ ...ctx, fail: () => undefined }, files);
+  return readInputs(withCtx(ctx, { fail: () => undefined }), files);
 }
 
 // --- sed ---------------------------------------------------------------------------------

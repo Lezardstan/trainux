@@ -3,6 +3,14 @@
 import type { Ctx } from '../shell.js';
 import { FsError, type Inode } from '../vfs.js';
 
+/**
+ * Copie de ctx avec quelques champs changés. Pas de { ...ctx } : la copie lirait ctx.stdin,
+ * qui vide l'entrée standard (celle d'une boucle « while read », par exemple).
+ */
+export function withCtx(ctx: Ctx, changes: Partial<Ctx>): Ctx {
+  return Object.assign(Object.create(ctx) as Ctx, changes);
+}
+
 export interface Opts {
   has(letter: string): boolean;
   value(letter: string): string | undefined;
