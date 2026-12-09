@@ -4,5 +4,6 @@
   <tr><th>Comptes joueurs</th><td><%= it.totals.players %></td><td><a href="/users">Comptes</a></td></tr>
   <tr><th>Questions du Quizz</th><td><%= it.totals.questions %></td><td><a href="/content">Questions</a> · <a href="/content/import">Import et export</a></td></tr>
   <tr><th>Exercices du Shell</th><td><%= it.totals.exercises %></td><td><a href="/exercises">Exercices</a> · <a href="/exercises/import">Import et export</a></td></tr>
+  <tr><th>Défis quotidiens</th><td><%= it.totals.daily %></td><td><a href="/daily">Défis</a> · <a href="/daily/import">Import et export</a></td></tr>
   <tr><th>Succès</th><td><%= it.totals.achievements %></td><td><a href="/achievements">Succès</a></td></tr>
 </table>

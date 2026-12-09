@@ -554,3 +554,48 @@ body.bare header.menu-box.brand-only { width: 100%; max-width: 440px; margin: 40
   .termbar-head { padding: 6px 96px 6px 12px; justify-content: flex-start; }
   .termbar h1 { font-size: 22px; }
 }
+
+/* --- 0.5.0 : défi du jour (éditeur de script à gauche, terminal de test à droite) --- */
+body.wide .wrapper { max-width: 1280px; }
+a.mode-daily { color: #a6d8ff; border-color: #a6d8ff; font-size: 21px; }
+a.mode-daily:hover, a.mode-daily:focus-visible { background: #e8f5ff; color: #1d4a6e; }
+.daily-split { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 18px; align-items: start; margin-top: 12px; }
+/* Titres de même hauteur au-dessus des deux fenêtres : éditeur et terminal commencent à la même ligne. */
+.daily-head { font-size: 16px; line-height: 32px; height: 32px; margin: 0 0 8px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.daily-head code { font-size: 15px; padding: 2px 6px; }
+.daily-editor form { margin: 0; }
+.daily-term { margin: 0; height: 440px; display: flex; flex-direction: column; }
+.daily-term .screen { flex: 1; min-height: 0; max-height: none; }
+textarea.script {
+  display: block;
+  width: 100%;
+  height: 440px;
+  min-height: 200px;
+  resize: vertical;
+  background: #1b1b1b;
+  color: #e6e6e6;
+  caret-color: #e6e6e6;
+  border: 0;
+  border-radius: 8px;
+  padding: 12px 14px;
+  font-family: "DejaVu Sans Mono", "Liberation Mono", Consolas, Menlo, monospace;
+  font-size: 14px;
+  line-height: 1.45;
+  tab-size: 4;
+  white-space: pre;
+  overflow-wrap: normal;
+  overflow-x: auto;
+}
+textarea.script:focus-visible { outline: 3px solid #a6d8ff; outline-offset: 1px; }
+.daily-editor .actions { margin-top: 10px; }
+.daily-result h3 { font-size: 15px; margin: 14px 0 4px; }
+.daily-result p { margin: 4px 0; }
+.daily-result .bad { color: var(--bad); }
+.daily-result pre.terminal { max-height: 280px; overflow: auto; font-size: 14px; }
+.daily-solved { border: 2px solid var(--good); border-radius: 10px; padding: 10px 16px; margin: 14px 0; background: #f1faf3; }
+.daily-solved p { margin: 6px 0; }
+.daily-solved ul.unlocked { list-style: none; padding: 0; margin: 6px 0; }
+pre.daily-final { max-height: 420px; overflow: auto; }
+@media (max-width: 900px) {
+  .daily-split { grid-template-columns: minmax(0, 1fr); }
+}

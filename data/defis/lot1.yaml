@@ -1,0 +1,224 @@
+# Défis du jour de démonstration (un par niveau), pour tester la fonctionnalité.
+# Chargés une seule fois au démarrage de la console admin. Ce fichier sert aussi de modèle :
+# il peut être renvoyé par la console (Défis du jour > Import) après modification.
+#
+# Règles :
+#   - level doit exister (console : Niveaux) : c'est le palier du défi.
+#   - setup : état de départ, comme pour les exercices du Shell. Facultatif.
+#   - checks : conditions contrôlées après l'exécution du script, dans un système neuf.
+#     Le type « output » porte sur ce que le script a affiché.
+#   - args : arguments donnés au script ($1, $2…). Facultatif.
+#   - starter : début de script affiché dans l'éditeur. Facultatif.
+#   - solution : script de référence, rejoué dans le simulateur à chaque import ; un défi
+#     impossible, ou déjà gagné au départ ou par le starter, est refusé.
+#   - Un défi déjà présent (même slug) est mis à jour.
+
+challenges:
+  # ------------------------------------------------------------------ Niveau bac
+  - slug: sauvegarde-notes
+    level: bac
+    title: { fr: Sauvegarde des notes, en: Backing up notes }
+    statement:
+      fr: >-
+        Écrivez un script qui crée le dossier ~/sauvegarde (s'il n'existe pas), y copie tous les
+        fichiers .txt de ~/notes, puis affiche « 3 fichiers sauvegardés » (avec le nombre réel).
+      en: >-
+        Write a script that creates the ~/sauvegarde directory (if missing), copies every .txt
+        file of ~/notes into it, then prints "3 fichiers sauvegardés" (with the actual count).
+    setup:
+      files:
+        - { path: /home/eleve/notes, dir: true, owner: eleve, group: eleve }
+        - { path: /home/eleve/notes/lundi.txt, content: "réunion\n", owner: eleve, group: eleve }
+        - { path: /home/eleve/notes/mardi.txt, content: "courses\n", owner: eleve, group: eleve }
+        - { path: /home/eleve/notes/mercredi.txt, content: "sport\n", owner: eleve, group: eleve }
+        - { path: /home/eleve/notes/image.png, content: "PNG", owner: eleve, group: eleve }
+    checks:
+      - { type: exists, path: /home/eleve/sauvegarde/lundi.txt, kind: file, label: { fr: lundi.txt est sauvegardé, en: lundi.txt is backed up } }
+      - { type: exists, path: /home/eleve/sauvegarde/mercredi.txt, kind: file, label: { fr: mercredi.txt est sauvegardé, en: mercredi.txt is backed up } }
+      - { type: absent, path: /home/eleve/sauvegarde/image.png, label: { fr: Seuls les .txt sont copiés, en: Only .txt files are copied } }
+      - { type: output, contains: "3 fichiers sauvegardés", label: { fr: Le script affiche le nombre de fichiers, en: The script prints the number of files } }
+    hints:
+      - { fr: "mkdir -p ne se plaint pas si le dossier existe déjà.", en: "mkdir -p does not complain if the directory already exists." }
+    starter: |
+      #!/bin/bash
+      # Sauvegarde des notes
+    solution: |
+      #!/bin/bash
+      mkdir -p ~/sauvegarde
+      count=0
+      for f in ~/notes/*.txt; do
+        cp "$f" ~/sauvegarde/
+        count=$((count + 1))
+      done
+      echo "$count fichiers sauvegardés"
+
+  # ------------------------------------------------------------------ Niveau bac+2
+  - slug: comptes-shell
+    level: bac+2
+    title: { fr: Qui a un vrai shell ?, en: Who has a real shell? }
+    statement:
+      fr: >-
+        Écrivez un script qui lit /etc/passwd et écrit dans ~/humains.txt le nom de chaque compte
+        dont le shell est /bin/bash, un par ligne, dans l'ordre du fichier.
+      en: >-
+        Write a script that reads /etc/passwd and writes to ~/humains.txt the name of every
+        account whose shell is /bin/bash, one per line, in file order.
+    setup:
+      users:
+        - { name: alice, groups: [], home: true, shell: /bin/bash }
+        - { name: backup, groups: [], home: false, shell: /sbin/nologin }
+        - { name: bob, groups: [], home: true, shell: /bin/bash }
+    checks:
+      - { type: content, path: /home/eleve/humains.txt, matches: "^alice$", label: { fr: alice est dans la liste, en: alice is listed } }
+      - { type: content, path: /home/eleve/humains.txt, matches: "^bob$", label: { fr: bob est dans la liste, en: bob is listed } }
+      - { type: content, path: /home/eleve/humains.txt, not_contains: "backup", label: { fr: Les comptes sans shell sont exclus, en: Accounts without a shell are left out } }
+    hints:
+      - { fr: "while IFS=: read -r nom x uid gid info dossier shell; do … done < /etc/passwd", en: "while IFS=: read -r name x uid gid info home shell; do … done < /etc/passwd" }
+    starter: |
+      #!/bin/bash
+    solution: |
+      #!/bin/bash
+      > ~/humains.txt
+      while IFS=: read -r nom _ _ _ _ _ shell; do
+        if [ "$shell" = /bin/bash ]; then
+          echo "$nom" >> ~/humains.txt
+        fi
+      done < /etc/passwd
+
+  # ------------------------------------------------------------------ Niveau bac+3
+  - slug: rangement-extensions
+    level: bac+3
+    title: { fr: Ranger par extension, en: Sort by extension }
+    statement:
+      fr: >-
+        Le dossier ~/telechargements est en désordre. Écrivez un script qui range chaque fichier
+        dans un sous-dossier portant le nom de son extension (photo.jpg va dans
+        ~/telechargements/jpg/). Les fichiers sans extension vont dans ~/telechargements/divers/.
+        Le script affiche enfin, pour chaque extension, une ligne « jpg : 2 ».
+      en: >-
+        The ~/telechargements directory is a mess. Write a script that moves every file into a
+        subdirectory named after its extension (photo.jpg goes to ~/telechargements/jpg/). Files
+        without an extension go to ~/telechargements/divers/. Finally, the script prints one line
+        per extension, such as "jpg : 2".
+    setup:
+      files:
+        - { path: /home/eleve/telechargements, dir: true, owner: eleve, group: eleve }
+        - { path: /home/eleve/telechargements/photo.jpg, content: "x", owner: eleve, group: eleve }
+        - { path: /home/eleve/telechargements/vacances.jpg, content: "x", owner: eleve, group: eleve }
+        - { path: /home/eleve/telechargements/rapport.pdf, content: "x", owner: eleve, group: eleve }
+        - { path: /home/eleve/telechargements/notes.txt, content: "x", owner: eleve, group: eleve }
+        - { path: /home/eleve/telechargements/LISEZMOI, content: "x", owner: eleve, group: eleve }
+    checks:
+      - { type: exists, path: /home/eleve/telechargements/jpg/vacances.jpg, kind: file, label: { fr: Les .jpg sont rangés, en: .jpg files are sorted } }
+      - { type: exists, path: /home/eleve/telechargements/pdf/rapport.pdf, kind: file, label: { fr: Les .pdf sont rangés, en: .pdf files are sorted } }
+      - { type: exists, path: /home/eleve/telechargements/divers/LISEZMOI, kind: file, label: { fr: Les fichiers sans extension vont dans divers, en: Files without an extension go to divers } }
+      - { type: absent, path: /home/eleve/telechargements/notes.txt, label: { fr: Plus aucun fichier en vrac, en: No loose file left } }
+      - { type: output, matches: "^jpg : 2$", label: { fr: Le script affiche le décompte par extension, en: The script prints the count per extension } }
+    hints:
+      - { fr: "${fichier##*.} donne l'extension ; [[ $nom == *.* ]] dit s'il y en a une.", en: "${file##*.} gives the extension; [[ $name == *.* ]] tells whether there is one." }
+    starter: |
+      #!/bin/bash
+      cd ~/telechargements || exit 1
+    solution: |
+      #!/bin/bash
+      cd ~/telechargements || exit 1
+      for f in *; do
+        [ -f "$f" ] || continue
+        if [[ $f == *.* ]]; then ext=${f##*.}; else ext=divers; fi
+        mkdir -p "$ext"
+        mv "$f" "$ext/"
+      done
+      for d in */; do
+        d=${d%/}
+        n=$(ls "$d" | wc -l)
+        echo "$d : $n"
+      done
+
+  # ------------------------------------------------------------------ Niveau pro
+  - slug: rapport-journaux
+    level: pro
+    title: { fr: Rapport de journaux, en: Log report }
+    statement:
+      fr: >-
+        Le script reçoit en argument le chemin d'un journal d'accès. Il doit vérifier qu'il en a
+        bien reçu un (sinon : message d'erreur et code de sortie 2), puis écrire dans
+        ~/rapport.txt le nombre de requêtes par code HTTP (3e champ), trié par nombre décroissant,
+        sous la forme « 404 3 ». Il se termine par le code 1 si au moins une erreur 500 est
+        présente, 0 sinon.
+      en: >-
+        The script gets the path of an access log as argument. It must check that it got one
+        (otherwise: error message and exit status 2), then write to ~/rapport.txt the number of
+        requests per HTTP status (3rd field), sorted by decreasing count, as "404 3". It ends with
+        exit status 1 if at least one 500 error is present, 0 otherwise.
+    args: [/var/log/acces.log]
+    setup:
+      files:
+        - path: /var/log/acces.log
+          content: "10:01 /index.html 200\n10:02 /admin 404\n10:02 /api 500\n10:03 /index.html 200\n10:04 /old 404\n10:05 /index.html 200\n10:06 /x 404\n10:07 /img.png 200\n"
+    checks:
+      - { type: content, path: /home/eleve/rapport.txt, equals: "200 4\n404 3\n500 1\n", label: { fr: "Le rapport compte les codes, du plus fréquent au moins fréquent", en: The report counts statuses from most to least frequent } }
+      - { type: output, not_contains: "usage", label: { fr: "Avec un argument, pas de message d'usage", en: "With an argument, no usage message" } }
+    hints:
+      - { fr: "cut, sort, uniq -c… ou un tableau et une boucle.", en: "cut, sort, uniq -c… or an array and a loop." }
+      - { fr: "[ $# -eq 1 ] || { echo \"usage: $0 journal\" >&2; exit 2; }", en: "[ $# -eq 1 ] || { echo \"usage: $0 log\" >&2; exit 2; }" }
+    starter: |
+      #!/bin/bash
+      journal=$1
+    solution: |
+      #!/bin/bash
+      if [ $# -ne 1 ]; then
+        echo "usage: $0 journal" >&2
+        exit 2
+      fi
+      journal=$1
+      cut -d' ' -f3 "$journal" | sort | uniq -c | sort -rn | while read -r n code; do
+        echo "$code $n"
+      done > ~/rapport.txt
+      if grep -q ' 500$' "$journal"; then exit 1; fi
+      exit 0
+
+  # ------------------------------------------------------------------ Niveau expert
+  - slug: rotation-journaux
+    level: expert
+    title: { fr: Rotation de journaux, en: Log rotation }
+    statement:
+      fr: >-
+        Écrivez une fonction rotation qui reçoit un fichier journal et un nombre N. Elle décale
+        les archives existantes (app.log.1 devient app.log.2, etc.), supprime celle qui
+        dépasserait N, renomme le journal en app.log.1 et recrée un journal vide. Appelez-la sur
+        /var/log/app.log avec N = 3.
+      en: >-
+        Write a rotation function that takes a log file and a number N. It shifts the existing
+        archives (app.log.1 becomes app.log.2, and so on), deletes the one that would go beyond N,
+        renames the log to app.log.1 and creates an empty log. Call it on /var/log/app.log with
+        N = 3.
+    setup:
+      files:
+        - { path: /var/log/app.log, content: "jour 4\n", owner: eleve, group: eleve }
+        - { path: /var/log/app.log.1, content: "jour 3\n", owner: eleve, group: eleve }
+        - { path: /var/log/app.log.2, content: "jour 2\n", owner: eleve, group: eleve }
+        - { path: /var/log/app.log.3, content: "jour 1\n", owner: eleve, group: eleve }
+        - { path: /var/log, dir: true, mode: "777" }
+    checks:
+      - { type: content, path: /var/log/app.log.1, equals: "jour 4\n", label: { fr: Le journal devient app.log.1, en: The log becomes app.log.1 } }
+      - { type: content, path: /var/log/app.log.3, equals: "jour 2\n", label: { fr: Les archives sont décalées, en: Archives are shifted } }
+      - { type: absent, path: /var/log/app.log.4, label: { fr: Pas plus de 3 archives, en: No more than 3 archives } }
+      - { type: content, path: /var/log/app.log, equals: "", label: { fr: Un journal vide est recréé, en: An empty log is created } }
+    starter: |
+      #!/bin/bash
+      rotation() {
+        local journal=$1 max=$2
+      }
+      rotation /var/log/app.log 3
+    solution: |
+      #!/bin/bash
+      rotation() {
+        local journal=$1 max=$2 i
+        rm -f "$journal.$max"
+        for ((i = max - 1; i >= 1; i--)); do
+          if [ -f "$journal.$i" ]; then mv "$journal.$i" "$journal.$((i + 1))"; fi
+        done
+        mv "$journal" "$journal.1"
+        touch "$journal"
+      }
+      rotation /var/log/app.log 3

@@ -48,6 +48,11 @@ export type GameEvent =
       readonly firstWord: string;
     }
   | {
+      /** Défi du jour réussi. streak : jours consécutifs, celui-ci compris. */
+      readonly type: 'daily';
+      readonly streak: number;
+    }
+  | {
       /** Test live : fin d'un exercice. */
       readonly type: 'exercise';
       readonly success: boolean;

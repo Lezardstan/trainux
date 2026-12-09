@@ -21,6 +21,7 @@ import { distinctCommands } from './rules/distinct-commands.js';
 import { dangerAttempts } from './rules/danger-attempts.js';
 import { unavailableCommands } from './rules/unavailable-commands.js';
 import { exercisesSolved } from './rules/exercises-solved.js';
+import { dailyStreak } from './rules/daily-streak.js';
 import type { Rule } from './types.js';
 
 const ALL: readonly Rule[] = [
@@ -41,6 +42,7 @@ const ALL: readonly Rule[] = [
   dangerAttempts,
   unavailableCommands,
   exercisesSolved,
+  dailyStreak,
 ];
 
 export const RULES: ReadonlyMap<string, Rule> = new Map(ALL.map((rule) => [rule.name, rule]));

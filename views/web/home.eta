@@ -2,6 +2,7 @@
 <nav class="mode-boxes" aria-label="<%= it.t('nav.home') %>">
   <a class="mode-box mode-quizz" href="/quiz"><strong>./trainux/quizz</strong></a>
   <a class="mode-box mode-shell" href="/live"><strong>./trainux/shell</strong></a>
+  <a class="mode-box mode-daily" href="/daily-script"><strong>./trainux/daily-script</strong></a>
 </nav>
 <% if (it.intro && it.intro.length > 0) { %>
 <aside class="maxwell-intro" id="maxwell-intro" aria-label="Maxwell">

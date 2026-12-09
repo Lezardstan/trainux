@@ -15,6 +15,7 @@
     { title: null, links: [['/', 'Accueil'], ['/users', 'Comptes']] },
     { title: 'Quizz', links: [['/content', 'Questions'], ['/content/import', 'Import et export']] },
     { title: 'Shell', links: [['/exercises', 'Exercices'], ['/exercises/import', 'Import et export']] },
+    { title: 'Défi du jour', links: [['/daily', 'Défis'], ['/daily/import', 'Import et export']] },
     { title: 'Commun', links: [['/categories', 'Catégories'], ['/levels', 'Niveaux'], ['/achievements', 'Succès'], ['/maxwell', 'Maxwell']] },
     { title: 'Serveur', links: [['/settings', 'Paramètres'], ['/backups', 'Sauvegardes'], ['/logs', 'Journal'], ['/password', 'Mon mot de passe']] },
   ];

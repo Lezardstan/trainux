@@ -4,19 +4,23 @@
 > **Projet entièrement vibecodé.** Tout le code, les tests, les textes et le contenu pédagogique
 > de Trainux ont été écrits par une IA (Claude, d'Anthropic) à partir de cahiers des charges
 > rédigés par l'auteur. Aucune ligne n'a été écrite à la main. Le projet est testé
-> automatiquement (près de 400 tests), mais il n'a pas fait l'objet d'un audit humain :
+> automatiquement (plus de 430 tests), mais il n'a pas fait l'objet d'un audit humain :
 > relisez-le avant de l'exposer sur Internet.
 
 Trainux est un site d'entraînement à l'administration Linux, en français et en anglais.
-On y apprend en jouant, avec deux modes :
+On y apprend en jouant, avec trois modes :
 
 - **Quizz** : 800 questions (QCM et réponses libres) réparties en 8 catégories (dont les expressions régulières) et 5 niveaux,
   avec chrono facultatif, séries et bonus.
 - **Shell** : 85 exercices à réaliser dans un terminal Linux simulé dans le navigateur
   (fichiers, droits, comptes, services, réseau…). Aucune commande n'est exécutée sur une vraie
   machine : le serveur simule le système de fichiers et environ 70 commandes.
+- **Défi du jour** (`/daily-script`) : un script bash à écrire chaque jour, le même pour tous
+  les joueurs d'un palier. Éditeur à gauche, terminal de test à droite ; seul le script, rejoué
+  sur un système neuf, valide le défi. Les invités ont un défi intermédiaire, les joueurs montent
+  d'un palier à chaque réussite. Succès de série à 5, 10, 30, 100 et 365 jours.
 
-Autour des deux modes :
+Autour des modes :
 
 - **Maxwell**, un petit daemon assistant : il donne des conseils à la demande (ils coûtent des
   points) et réagit à ce que fait le joueur (faute de frappe, commande absente, geste dangereux,
@@ -24,7 +28,7 @@ Autour des deux modes :
   aucun appel réseau.
 - **Comptes** avec points, niveaux, classement, succès et photo de profil ; **mode invité**
   sans inscription (rien n'est enregistré).
-- **Console d'administration** séparée : comptes, questions, exercices, niveaux, succès,
+- **Console d'administration** séparée : comptes, questions, exercices, défis du jour (programmation), niveaux, succès,
   réactions de Maxwell, import et export YAML/JSON, paramètres, sauvegardes, journal.
 
 ## Technique
@@ -150,8 +154,8 @@ src/web/  src/admin/ routes du site et de la console
 views/               gabarits HTML (Eta)
 public/              CSS, scripts du navigateur, images (logo, Maxwell)
 locales/             textes de l'interface (fr.json, en.json : mêmes clés)
-migrations/          schéma SQLite, appliqué dans l'ordre (001 à 008)
-data/                contenu de départ : questions, exercices, explications « why »
+migrations/          schéma SQLite, appliqué dans l'ordre (001 à 010)
+data/                contenu de départ : questions, exercices, défis (data/defis), explications « why »
 examples/            exemples de fichiers d'import (questions, succès, réactions de Maxwell)
 packaging/           paquet RPM, unités systemd, trainux-setup, guide d'installation
 test/                tests (node:test)
@@ -163,6 +167,8 @@ test/                tests (node:test)
   [`examples/import.yaml`](examples/import.yaml). Chaque réponse de QCM peut avoir une
   explication `why`, que Maxwell donne quand elle est cochée à tort.
 - **Exercices du Shell** : console ou import, format dans `data/exercices.yaml`.
+- **Défis du jour** : console (Défi du jour) ou import, format dans `data/defis/lot1.yaml`.
+  Un fichier ajouté dans `data/defis/` est chargé une fois au démarrage de la console.
 - **Succès** : format dans [`examples/succes.yaml`](examples/succes.yaml).
 - **Réactions de Maxwell** : page Maxwell de la console, format dans
   [`examples/maxwell.yaml`](examples/maxwell.yaml).
@@ -189,6 +195,11 @@ test/                tests (node:test)
 
 ## Versions
 
+- **0.5.0** : Défi du jour (`/daily-script`) : script bash quotidien par palier (heure de Paris),
+  éditeur et terminal de test côte à côte, validation sur un système neuf, paliers qui montent
+  à chaque réussite, 5 succès de série, console de programmation et d'import. Le simulateur
+  exécute désormais de vrais scripts bash (variables, tableaux, fonctions, `if`/`for`/`while`/`case`,
+  `$(( ))`, `[[ ]]`, `printf`, `read`, here-docs…). 5 défis d'exemple.
 - **0.4.0** : catégorie « Expressions régulières » (100 questions, 255 explications de Maxwell,
   10 exercices Shell avec un pense-bête affiché à côté du terminal), logo au centre du bandeau,
   en-tête façon terminal des réglages du Quizz et du Shell, écran « Partie en cours », section `/opt`

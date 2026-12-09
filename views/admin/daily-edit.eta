@@ -1,0 +1,20 @@
+<p><a href="/daily">← Défis quotidiens</a></p>
+<h1><%= it.title %></h1>
+<% if (it.errors.length > 0) { %>
+<p role="alert">Défi refusé :</p>
+<ul>
+<% for (const error of it.errors) { %>
+  <li><%= error %></li>
+<% } %>
+</ul>
+<% } %>
+<form method="post" action="<%= it.id === null ? '/daily/new' : '/daily/' + it.id %>">
+  <input type="hidden" name="_csrf" value="<%= it.csrf %>">
+  <p>Le défi au format YAML (même format qu'un élément de la liste <code>challenges</code> d'un fichier d'import).</p>
+  <p><textarea name="yaml" rows="32" cols="110" maxlength="250000" spellcheck="false" class="code"><%= it.yaml %></textarea></p>
+  <p><button type="submit">Enregistrer</button></p>
+<% if (it.id !== null) { %>
+  <p><button type="submit" name="action" value="delete">Supprimer ce défi</button></p>
+<% } %>
+</form>
+<p>À l'enregistrement, la solution est exécutée dans le simulateur : elle doit remplir toutes les conditions, et celles-ci ne doivent pas être remplies au départ.</p>

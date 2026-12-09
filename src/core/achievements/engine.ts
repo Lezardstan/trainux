@@ -55,6 +55,12 @@ function track(db: Db, userId: number, event: GameEvent, at: number): void {
     if (event.unavailable) addCounter(db, userId, 'unavailable_total', 1);
     return;
   }
+  if (event.type === 'daily') {
+    // La série est tenue par le défi du jour (core/daily.ts) : le compteur la reflète.
+    setCounter(db, userId, 'daily_streak', event.streak);
+    addCounter(db, userId, 'daily_solved', 1);
+    return;
+  }
   if (event.type === 'exercise') {
     if (event.success) {
       addCounter(db, userId, 'exercises_solved', 1);

@@ -12,7 +12,7 @@
 <% } %>
   <link rel="icon" href="/static/favicon.svg?v=<%= it.v %>">
 </head>
-<body<%~ it.bare ? ' class="bare"' : '' %>>
+<body<%~ it.bare ? ' class="bare"' : it.wide ? ' class="wide"' : '' %>>
   <div class="wrapper">
 <%/* Bandeau du haut : à gauche les modes (ou la citation), au centre le logo, à droite la langue et le cartouche.
      Sans session (connexion), le bandeau ne porte que le logo. */%>
@@ -24,6 +24,7 @@
 <% if (it.section) { %>
       <a class="button<%= it.section === 'quiz' ? ' current' : '' %>" href="/quiz"<%~ it.section === 'quiz' ? ' aria-current="page"' : '' %>><%= it.t('nav.quiz') %></a>
       <a class="button<%= it.section === 'live' ? ' current' : '' %>" href="/live"<%~ it.section === 'live' ? ' aria-current="page"' : '' %>><%= it.t('nav.live') %></a>
+      <a class="button<%= it.section === 'daily' ? ' current' : '' %>" href="/daily-script"<%~ it.section === 'daily' ? ' aria-current="page"' : '' %>><%= it.t('nav.daily') %></a>
 <% } %>
 <% if (it.quote) { %>
       <p class="quote"><%= it.t(it.quote.text) %> <span class="quote-author">— <%= it.t(it.quote.author) %></span></p>
