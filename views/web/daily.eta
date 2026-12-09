@@ -31,7 +31,7 @@
 <% } else { %>
 <div class="daily-split">
   <section class="daily-editor" aria-labelledby="editor-title">
-    <h2 id="editor-title"><%= it.t('daily.editor') %> <code><%= it.command %></code></h2>
+    <h2 id="editor-title" class="daily-head"><%= it.t('daily.editor') %> <code><%= it.command %></code></h2>
     <form method="post" action="/daily-script/check" id="script-form">
       <input type="hidden" name="_csrf" value="<%= it.csrf %>">
       <textarea name="script" id="script" class="script" rows="22" maxlength="<%= it.draftMax %>" spellcheck="false" autocapitalize="off" autocomplete="off" aria-label="<%= it.t('daily.editor') %>"><%= it.draft %></textarea>
@@ -48,8 +48,9 @@
       <pre class="terminal" id="result-output"><%= it.lastOutput || '' %></pre>
     </div>
   </section>
+  <div class="daily-side">
+  <h2 id="term-title" class="daily-head"><%= it.t('daily.terminal') %></h2>
   <section class="term daily-term" id="term" aria-labelledby="term-title" data-reset="<%= it.t('live.reset') %>" data-exit="<%= it.t('live.exit') %>" data-network="<%= it.t('live.network') %>" data-ok="<%= it.t('live.check.ok') %>" data-todo="<%= it.t('live.check.todo') %>" data-status="<%= it.t('daily.exit', { status: '{status}' }) %>" data-result="<%= it.t('daily.result', { n: '{n}' }) %>" data-solved="<%= it.t('daily.solved') %>" data-points="<%= it.t('live.points', { points: '{points}' }) %>" data-streak="<%= it.t('daily.streak', { n: '{n}' }) %>" data-unlocked="<%= it.t('feedback.unlocked') %>">
-    <h2 id="term-title" class="term-title"><%= it.t('daily.terminal') %></h2>
 <pre class="screen" id="screen" aria-label="<%= it.t('live.terminal') %>"><% if (it.reset) { %><%= it.t('live.reset') %>
 <% } %><%= it.transcript %></pre>
     <form method="post" action="/daily-script/line" id="term-form" class="term-line" autocomplete="off">
@@ -59,6 +60,7 @@
       <noscript><button type="submit"><%= it.t('live.send') %></button></noscript>
     </form>
   </section>
+  </div>
 </div>
 <div class="daily-solved" id="solved" role="status" hidden>
   <p><strong><%= it.t('daily.solved') %></strong> <span id="solved-detail"></span></p>
