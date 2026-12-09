@@ -1,6 +1,7 @@
 import { autoBackupIfDue, ensureBackupDir } from '../core/backup.js';
 import { importDirectory } from '../core/content-dir.js';
 import { parseContent } from '../core/content.js';
+import { seedChallengeLots } from '../core/daily-challenges.js';
 import { seedExerciseLots, seedExercises } from '../core/exercises.js';
 import { seedQuestions } from '../core/seed-questions.js';
 import { seedWhy } from '../core/maxwell/seed-why.js';
@@ -38,6 +39,8 @@ await startService(
     const seeded = seedExercises(db, parseContent);
     if (seeded !== null) messages.push(seeded);
     messages.push(...seedExerciseLots(db, parseContent));
+    // Défis du jour livrés avec le site (data/defis/) : chaque fichier une seule fois.
+    messages.push(...seedChallengeLots(db, parseContent));
     messages.push(...seedQuestions(db));
     // Explications « why » de Maxwell : après les questions, une seule fois par fichier.
     messages.push(...seedWhy(db));

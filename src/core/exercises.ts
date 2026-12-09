@@ -75,7 +75,7 @@ function readName(value: unknown, at: string, errors: Errors, pattern: RegExp = 
   return value;
 }
 
-function readBool(value: unknown, at: string, errors: Errors): boolean | null {
+export function readBool(value: unknown, at: string, errors: Errors): boolean | null {
   if (typeof value !== 'boolean') {
     errors.push(`${at} : true ou false attendu`);
     return null;
@@ -107,7 +107,7 @@ function readRaw(value: unknown, at: string, max: number, errors: Errors, multil
   return text;
 }
 
-function readList(value: unknown, at: string, max: number, errors: Errors): unknown[] | null {
+export function readList(value: unknown, at: string, max: number, errors: Errors): unknown[] | null {
   if (value === undefined) return [];
   if (!Array.isArray(value) || value.length > max) {
     errors.push(`${at} : liste de ${max} éléments au plus attendue`);
@@ -125,7 +125,7 @@ function readNames(value: unknown, at: string, errors: Errors): string[] | null 
 
 // --- État de départ -----------------------------------------------------------------------
 
-function validateSetup(raw: unknown, at: string, errors: Errors): Setup | null {
+export function validateSetup(raw: unknown, at: string, errors: Errors): Setup | null {
   if (raw === undefined || raw === null) return { cwd: null, hostname: null, groups: [], users: [], files: [], services: [], processes: [] };
   if (!isObject(raw)) {
     errors.push(`${at} : objet attendu`);
@@ -272,7 +272,7 @@ function readMatch(raw: Record<string, unknown>, at: string, errors: Errors): Te
   return { [key]: text };
 }
 
-function validateCheck(raw: unknown, at: string, errors: Errors): Check | null {
+export function validateCheck(raw: unknown, at: string, errors: Errors): Check | null {
   if (!isObject(raw) || typeof raw['type'] !== 'string' || !(CHECK_TYPES as readonly string[]).includes(raw['type'])) {
     errors.push(`${at}.type : type de condition inconnu (types : ${CHECK_TYPES.join(', ')})`);
     return null;
@@ -467,7 +467,7 @@ export function checkExercise(raw: unknown, at: string, errors: Errors): Exercis
 
 const octal = (mode: number): string => mode.toString(8).padStart(3, '0');
 
-function setupToRaw(setup: Setup): Record<string, unknown> {
+export function setupToRaw(setup: Setup): Record<string, unknown> {
   const raw: Record<string, unknown> = {};
   if (setup.cwd !== null) raw['cwd'] = setup.cwd;
   if (setup.hostname !== null) raw['hostname'] = setup.hostname;
@@ -479,11 +479,11 @@ function setupToRaw(setup: Setup): Record<string, unknown> {
   return raw;
 }
 
-function checkToRaw(check: Check): Record<string, unknown> {
+export function checkToRaw(check: Check): Record<string, unknown> {
   return check.type === 'mode' ? { ...check, mode: octal(check.mode) } : { ...check };
 }
 
-function same(text: Bilingual): Bilingual | string {
+export function same(text: Bilingual): Bilingual | string {
   return text.fr === text.en ? text.fr : { fr: text.fr, en: text.en };
 }
 

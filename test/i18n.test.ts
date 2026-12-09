@@ -206,7 +206,7 @@ test('compte : langue du profil, prioritaire sur le cookie', async () => {
   assert.match(english, /<h1 class="mono">\/home\/alice<\/h1>/);
   assert.match(english, /<span class="tile-label">Games<\/span><strong class="tile-value">0<\/strong>/);
   assert.match(english, /Next level at 100 points/);
-  for (const [url, expected] of [['/achievements', /0 of 31 unlocked/], ['/leaderboard', /Your rank: unranked \(no points yet\)/], ['/password', /Rule: at least 12 characters\./], ['/quiz', /Up to 3 tip\(s\)/]] as const) {
+  for (const [url, expected] of [['/achievements', /0 of 36 unlocked/], ['/leaderboard', /Your rank: unranked \(no points yet\)/], ['/password', /Rule: at least 12 characters\./], ['/quiz', /Up to 3 tip\(s\)/]] as const) {
     assert.match((await client.get(url)).body, expected, url);
   }
   const weak = await client.post('/password', { _csrf: csrf, current: USER_PASSWORD, next: 'short', confirm: 'short' });
@@ -466,10 +466,10 @@ test('menus : boutons des modes seulement pendant un mode, menu latéral sur la 
   assert.ok(!homeNav.includes('/opt') && !homeNav.includes('/maxwell/prefs'), 'réglage de Maxwell dans le profil, pas dans le menu');
   assert.match(homeNav, /<\/div>\s*<a class="brand" href="\/"><img src="\/static\/logo\.png[^"]*" alt="Trainux"[^>]*><\/a>\s*<div class="menu-zone menu-right">/);
   assert.equal((homeNav.match(/<a /g) ?? []).length, 5, 'aucun autre lien dans le bandeau que le logo et le menu');
-  // Dans un mode : les deux boutons, celui du mode en cours marqué.
-  for (const [url, current] of [['/quiz', '/quiz'], ['/live', '/live']] as Array<[string, string]>) {
+  // Dans un mode : les trois boutons, celui du mode en cours marqué.
+  for (const [url, current] of [['/quiz', '/quiz'], ['/live', '/live'], ['/daily-script', '/daily-script']] as Array<[string, string]>) {
     const nav = navOf((await user.get(url)).body);
-    assert.equal((nav.match(/<a class="button/g) ?? []).length, 2, url);
+    assert.equal((nav.match(/<a class="button/g) ?? []).length, 3, url);
     assert.match(nav, new RegExp(`<a class="button current" href="${current}" aria-current="page">`), url);
   }
   for (const url of ['/profile', '/achievements', '/leaderboard', '/password']) {

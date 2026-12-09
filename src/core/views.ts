@@ -102,7 +102,7 @@ export function createViews(config: Config, scope: Scope, options: ViewOptions =
         t,
         locale: current,
         pathname,
-        section: under('/quiz') ? 'quiz' : under('/live') ? 'live' : null,
+        section: under('/quiz') ? 'quiz' : under('/live') ? 'live' : under('/daily-script') ? 'daily' : null,
         // Empreinte des fichiers statiques, ajoutée à leurs adresses (voir static.ts).
         v: version,
         appVersion: APP_VERSION,

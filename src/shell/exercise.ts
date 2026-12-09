@@ -84,6 +84,7 @@ export function buildShell(
   locale: ShellLocale,
   limits: ShellLimits = DEFAULT_SHELL_LIMITS,
   fsLimits: FsLimits = DEFAULT_LIMITS,
+  options: { scripting?: boolean } = {},
 ): Shell {
   const fs = createBaseSystem(fsLimits);
   const root = fs.actorFor('root');
@@ -139,7 +140,7 @@ export function buildShell(
     fs.chmod(root, '/', file.path, file.mode ?? (file.dir === true ? 0o755 : 0o644));
   }
 
-  const shell = new Shell(fs, commands, locale, limits);
+  const shell = new Shell(fs, commands, locale, limits, undefined, options);
   const sys = shell.sys;
   if (setup.hostname !== null) {
     sys.hostname = setup.hostname;

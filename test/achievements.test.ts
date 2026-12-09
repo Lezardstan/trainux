@@ -72,13 +72,13 @@ function questions(db: Db, n = 3): void {
 // --- Règles et paramètres ---
 
 test('registre : dix règles, toutes décrites', () => {
-  assert.equal(RULES.size, 17);
+  assert.equal(RULES.size, 18);
   for (const [name, rule] of RULES) {
     assert.equal(rule.name, name);
     assert.match(name, /^[a-z_]+$/);
     assert.ok(rule.label.length > 0 && rule.events.length > 0);
   }
-  assert.equal(count(freshDb(), 'achievements'), 31, 'succès de départ');
+  assert.equal(count(freshDb(), 'achievements'), 36, 'succès de départ');
   assert.ok(listAchievements(freshDb()).every((item) => item.valid), 'tous les succès de départ sont valides');
 });
 
@@ -223,18 +223,18 @@ test('succès invalide refusé', () => {
     const result = saveAchievement(db, { ...base, ...extra }, null);
     assert.ok(!result.ok && expected.test(result.errors.join('\n')), JSON.stringify(extra));
   }
-  assert.equal(count(db, 'achievements'), 31);
+  assert.equal(count(db, 'achievements'), 36);
 });
 
 test('import et export des succès : tout ou rien, mise à jour, aller-retour', () => {
   const db = freshDb();
   const exported = exportAchievements(db);
-  assert.equal(exported.achievements.length, 31);
+  assert.equal(exported.achievements.length, 36);
   const copy = freshDb();
   copy.prepare('DELETE FROM achievements').run();
-  assert.deepEqual(importAchievements(copy, exported.achievements), { ok: true, errors: [], created: 31, updated: 0 });
+  assert.deepEqual(importAchievements(copy, exported.achievements), { ok: true, errors: [], created: 36, updated: 0 });
   assert.deepEqual(exportAchievements(copy), exported);
-  assert.deepEqual(importAchievements(copy, exported.achievements), { ok: true, errors: [], created: 0, updated: 31 });
+  assert.deepEqual(importAchievements(copy, exported.achievements), { ok: true, errors: [], created: 0, updated: 36 });
 
   const plombier = { slug: 'bricoleur', name: 'Plombier', description: 'x', rule: 'streak', params: { min: 4 } };
   const bad = importAchievements(db, [plombier, { ...plombier, slug: 'autre', rule: 'inconnue' }]);
@@ -360,13 +360,13 @@ test('site : succès annoncé pendant la partie, listé ensuite, classement à j
 
   const achievements = (await client.get('/achievements')).body;
   // Premier pas, Touche-à-tout (une seule catégorie a des questions) et Éclair (réponse immédiate).
-  assert.match(achievements, /3 débloqués sur 31/);
+  assert.match(achievements, /3 débloqués sur 36/);
   assert.match(achievements, /<h1 class="mono">sudo -l<\/h1>/);
   assert.match(achievements, /« Un échec est un succès si on en retient quelque chose\. » <span class="quote-author">— Malcolm Forbes<\/span>/);
   assert.match(achievements, /<li class="achievement unlocked">\s*<strong>Premier pas<\/strong>\s*<span>Donner une première bonne réponse\.<\/span>\s*<span class="when">Débloqué le /);
   // Une seule grille : obtenus d'abord, puis les autres, grisés, sans séparation.
   const states = [...achievements.matchAll(/<li class="achievement (\w+)">/g)].map((m) => m[1]);
-  assert.equal(states.length, 31);
+  assert.equal(states.length, 36);
   assert.deepEqual(states.slice(0, 3), ['unlocked', 'unlocked', 'unlocked']);
   assert.ok(states.slice(3).every((state) => state === 'locked'));
   assert.equal((achievements.match(/<h2/g) ?? []).length, 0);
@@ -443,7 +443,7 @@ test('console : succès créé, modifié, supprimé', async () => {
   for (const extra of [{}, { slug: 's2', rule: 'eval' }, { slug: 's2', params: 'min=abc' }, { slug: 's2', params: 'min=1' }, { slug: 's2', params: '' }, { slug: 's2', params: 'min=3, x=1' }, { slug: 'S 2' }, { slug: 's2', name_fr: '' }]) {
     assert.equal((await client.post('/achievements', form(csrf, extra))).statusCode, 400, JSON.stringify(extra));
   }
-  assert.equal(count(db, 'achievements'), 32);
+  assert.equal(count(db, 'achievements'), 37);
 
   const edited = await client.post(`/achievements/${id}`, form(csrf, { slug: 'ignoré', params: 'min=4', hidden: '1', enabled: '' }));
   assert.equal(edited.statusCode, 303);
@@ -452,7 +452,7 @@ test('console : succès créé, modifié, supprimé', async () => {
   assert.equal((await client.post(`/achievements/${id}`, form(csrf, { rule: 'points_total', params: 'level=4' }))).statusCode, 400);
 
   assert.equal((await client.post(`/achievements/${id}`, { _csrf: csrf, action: 'delete' })).statusCode, 303);
-  assert.equal(count(db, 'achievements'), 31);
+  assert.equal(count(db, 'achievements'), 36);
   assert.equal((await client.get(`/achievements/${id}`)).statusCode, 404);
   assert.equal((await client.get('/achievements/abc')).statusCode, 400);
   assert.equal(count(db, 'audit_log', "action LIKE 'achievement_%'"), 4);
@@ -463,7 +463,7 @@ test('console : import et export des succès', async () => {
   const { db, app, client, csrf } = await console_();
   const exported = await client.get('/achievements/export');
   assert.equal(exported.headers['content-disposition'], 'attachment; filename="trainux-succes.json"');
-  assert.equal((JSON.parse(exported.body) as { achievements: unknown[] }).achievements.length, 31);
+  assert.equal((JSON.parse(exported.body) as { achievements: unknown[] }).achievements.length, 36);
 
   const yaml = 'achievements:\n  - slug: bricoleur\n    name: { fr: Plombier, en: Plumber }\n    description: Cinq de suite.\n    rule: streak\n    params: { min: 5 }\n';
   const file = (content: string) => ({ field: 'file', filename: 'succes.yaml', content });
@@ -471,7 +471,7 @@ test('console : import et export des succès', async () => {
   assert.equal(ok.statusCode, 200);
   assert.match(ok.body, /Import terminé : 1 créé\(s\), 0 mis à jour/);
   assert.equal((await client.upload('/achievements/import', { _csrf: csrf }, file(exported.body))).statusCode, 200);
-  assert.equal(count(db, 'achievements'), 32);
+  assert.equal(count(db, 'achievements'), 37);
 
   for (const content of ['achievements: []', 'questions: []', 'a: [', yaml.replace('streak', '<script>alert(1)</script>'), `${yaml}---\n${yaml}`]) {
     const res = await client.upload('/achievements/import', { _csrf: csrf }, file(content));
@@ -479,7 +479,7 @@ test('console : import et export des succès', async () => {
     assert.ok(!res.body.includes('<script>alert'));
   }
   assert.equal((await client.upload('/achievements/import', {}, file(yaml))).statusCode, 403, 'sans jeton');
-  assert.equal(count(db, 'achievements'), 32);
+  assert.equal(count(db, 'achievements'), 37);
   await app.close();
 });
 
@@ -493,7 +493,7 @@ test('console : succès réservés à l’admin ; fiche d’un compte avec sa pr
   for (const url of ['/achievements', '/achievements/1', '/achievements/import']) {
     assert.equal((await visitor.post(url, form(token, { action: 'delete' }))).statusCode, 403, url);
   }
-  assert.equal(count(db, 'achievements'), 31);
+  assert.equal(count(db, 'achievements'), 36);
 
   const alice = await player(db, 'alice', 120, 2);
   processEvent(db, alice, answer(), T0);

@@ -1,0 +1,69 @@
+<div class="game-head">
+  <p class="status"><%= it.t('daily.status', { day: it.day, tier: it.tier }) %><% if (!it.guest) { %> · <%= it.t('daily.streak', { n: it.streak }) %> · <%= it.t('daily.best', { n: it.bestStreak }) %><% } %></p>
+</div>
+<h1><%= it.t('daily.heading') %> : <%= it.challengeTitle %></h1>
+<p class="statement"><%= it.statement %></p>
+<% if (it.guest) { %>
+<p class="note"><%= it.t('daily.guest') %></p>
+<% } %>
+<h2><%= it.t('live.objectives') %></h2>
+<ul class="checks" id="checks">
+<% it.checks.forEach((check, index) => { %>
+  <li class="<%= check.ok ? 'ok' : '' %>" data-index="<%= index %>"><span class="mark" aria-hidden="true"><%= check.ok ? '✓' : '○' %></span> <%= check.label %><span class="visually-hidden"> : <%= it.t(check.ok ? 'live.check.ok' : 'live.check.todo') %></span></li>
+<% }) %>
+</ul>
+<% if (it.solved) { %>
+<div class="daily-solved" id="solved" role="status">
+  <p><strong><%= it.t('daily.solved') %></strong><% if (it.reward) { %> <%= it.t('live.points', { points: it.reward.points }) %> · <%= it.t('daily.streak', { n: it.reward.streak }) %><% } %></p>
+<% if (it.reward && it.reward.unlocked.length > 0) { %>
+  <ul class="unlocked">
+<% for (const name of it.reward.unlocked) { %>
+    <li><%= it.t('feedback.unlocked') %> <strong><%= name %></strong></li>
+<% } %>
+  </ul>
+<% } %>
+  <p class="note"><%= it.t('daily.tomorrow') %></p>
+</div>
+<% if (it.draft) { %>
+<h2><%= it.t('daily.your.script') %></h2>
+<pre class="terminal daily-final"><%= it.draft %></pre>
+<% } %>
+<% } else { %>
+<div class="daily-split">
+  <section class="daily-editor" aria-labelledby="editor-title">
+    <h2 id="editor-title"><%= it.t('daily.editor') %> <code><%= it.command %></code></h2>
+    <form method="post" action="/daily-script/check" id="script-form">
+      <input type="hidden" name="_csrf" value="<%= it.csrf %>">
+      <textarea name="script" id="script" class="script" rows="22" maxlength="<%= it.draftMax %>" spellcheck="false" autocapitalize="off" autocomplete="off" aria-label="<%= it.t('daily.editor') %>"><%= it.draft %></textarea>
+      <div class="actions">
+        <button type="submit" formaction="/daily-script/try" id="try-button" class="secondary"><%= it.t('daily.try') %></button>
+        <button type="submit" id="check-button"><%= it.t('daily.check') %></button>
+        <button type="submit" formaction="/daily-script/reset" class="secondary small" id="reset-button"><%= it.t('daily.reset') %></button>
+      </div>
+    </form>
+    <p class="note"><%= it.t('daily.help') %></p>
+    <div id="result" class="daily-result"<%~ it.lastOutput === null ? ' hidden' : '' %>>
+      <h3><%= it.t('daily.result', { n: it.attempts }) %></h3>
+      <p id="result-status" class="<%= it.lastStatus === 0 ? '' : 'bad' %>"><%= it.lastStatus === null ? '' : it.t('daily.exit', { status: it.lastStatus }) %></p>
+      <pre class="terminal" id="result-output"><%= it.lastOutput || '' %></pre>
+    </div>
+  </section>
+  <section class="term daily-term" id="term" aria-labelledby="term-title" data-reset="<%= it.t('live.reset') %>" data-exit="<%= it.t('live.exit') %>" data-network="<%= it.t('live.network') %>" data-ok="<%= it.t('live.check.ok') %>" data-todo="<%= it.t('live.check.todo') %>" data-status="<%= it.t('daily.exit', { status: '{status}' }) %>" data-result="<%= it.t('daily.result', { n: '{n}' }) %>" data-solved="<%= it.t('daily.solved') %>" data-points="<%= it.t('live.points', { points: '{points}' }) %>" data-streak="<%= it.t('daily.streak', { n: '{n}' }) %>" data-unlocked="<%= it.t('feedback.unlocked') %>">
+    <h2 id="term-title" class="term-title"><%= it.t('daily.terminal') %></h2>
+<pre class="screen" id="screen" aria-label="<%= it.t('live.terminal') %>"><% if (it.reset) { %><%= it.t('live.reset') %>
+<% } %><%= it.transcript %></pre>
+    <form method="post" action="/daily-script/line" id="term-form" class="term-line" autocomplete="off">
+      <input type="hidden" name="_csrf" value="<%= it.csrf %>">
+      <label for="line" class="prompt" id="prompt"><%= it.prompt %></label>
+      <input type="text" name="line" id="line" maxlength="<%= it.maxLine %>" spellcheck="false" autocapitalize="off" autocomplete="off" aria-label="<%= it.t('live.command') %>">
+      <noscript><button type="submit"><%= it.t('live.send') %></button></noscript>
+    </form>
+  </section>
+</div>
+<div class="daily-solved" id="solved" role="status" hidden>
+  <p><strong><%= it.t('daily.solved') %></strong> <span id="solved-detail"></span></p>
+  <ul id="solved-unlocked" class="unlocked"></ul>
+  <p class="note"><%= it.t('daily.tomorrow') %></p>
+</div>
+<script src="/static/daily.js?v=<%= it.v %>" defer></script>
+<% } %>

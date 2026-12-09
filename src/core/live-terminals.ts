@@ -5,7 +5,7 @@
 // été fermé pour inactivité, il est recréé à l'état de départ de l'exercice.
 // Le nombre de terminaux et leur taille sont bornés (paramètres admin).
 
-import type { ShellLimits, ShellLocale } from '../shell/shell.js';
+import type { CommandDef, ShellLimits, ShellLocale } from '../shell/shell.js';
 import { DEFAULT_SHELL_LIMITS, Shell } from '../shell/shell.js';
 import { buildShell, type Setup } from '../shell/exercise.js';
 import { COMMANDS } from '../shell/commands/index.js';
@@ -60,10 +60,17 @@ export class TerminalStore {
   }
 
   /** Ouvre un terminal à l'état de départ d'un exercice. Lève une erreur si l'état est impossible. */
-  open(key: string, setup: Setup, locale: ShellLocale, limits: TerminalLimits, nowMs: number): Terminal {
+  open(
+    key: string,
+    setup: Setup,
+    locale: ShellLocale,
+    limits: TerminalLimits,
+    nowMs: number,
+    options: { commands?: ReadonlyMap<string, CommandDef>; scripting?: boolean } = {},
+  ): Terminal {
     this.terminals.delete(key);
     this.sweep(limits, nowMs);
-    const shell = buildShell(setup, COMMANDS, locale, limits.shell, limits.fs);
+    const shell = buildShell(setup, options.commands ?? COMMANDS, locale, limits.shell, limits.fs, { scripting: options.scripting === true });
     const terminal: Terminal = { shell, transcript: '', lastUsed: nowMs };
     // Place libérée en fermant les terminaux les moins récemment utilisés.
     for (const oldest of this.terminals.keys()) {

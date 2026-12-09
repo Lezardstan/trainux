@@ -12,6 +12,7 @@ import { registerStatic } from '../core/static.js';
 import { isLocale } from '../core/i18n.js';
 import { rankOf } from '../core/profile.js';
 import { createViews, LANG_COOKIE } from '../core/views.js';
+import { registerDailyRoutes } from './daily-routes.js';
 import { registerLiveRoutes } from './live-routes.js';
 import { introFor, registerMaxwellRoutes, wantsReactions } from './maxwell-routes.js';
 import { registerProfileRoutes } from './profile-routes.js';
@@ -87,6 +88,7 @@ export function buildWebApp(config: Config, db: Db, overrides: AppOverrides = {}
   registerAuthRoutes(app, { db, scope: 'web', security, views, allowGuest: true });
   registerQuizRoutes(app, db, views);
   registerLiveRoutes(app, db, views);
+  registerDailyRoutes(app, db, views);
   registerProfileRoutes(app, db, views);
   registerMaxwellRoutes(app, db);
   registerStatic(app);

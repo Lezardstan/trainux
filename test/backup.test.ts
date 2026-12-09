@@ -219,7 +219,7 @@ test('restauration : une sauvegarde d’une version plus ancienne est mise à ni
   restoreBackup(db, dir, name, migrations);
   assert.equal(count(db, 'users', "username = 'ancien'"), 1);
   assert.equal(count(db, 'users', "username = 'root2'"), 0);
-  assert.equal(count(db, 'achievements'), 31, 'les succès de départ viennent de la mise à niveau');
+  assert.equal(count(db, 'achievements'), 36, 'les succès de départ viennent de la mise à niveau');
   assert.equal(schemaVersion(db), migrations.length);
 });
 
