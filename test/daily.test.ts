@@ -224,3 +224,59 @@ test('pages : compte connecté, réussite enregistrée, sans JavaScript, accès 
   assert.equal(playerTier(db, 1)?.rank, 2);
   await app.close();
 });
+
+// --- Console admin ---------------------------------------------------------------------------------------
+
+test('console : défis quotidiens (édition, activation, programmation, import, export)', async () => {
+  const { buildAdminApp } = await import('../src/admin/app.js');
+  const { ADMIN_PASSWORD, LAN_IP } = await import('./helpers.js');
+  const db = freshDb();
+  await addUser(db, 'root1', 'admin');
+  const app = buildAdminApp(testConfig(), db);
+  const client = new Client(app, { 'x-forwarded-for': LAN_IP });
+  await client.login('root1', ADMIN_PASSWORD);
+  const csrf = extractCsrf((await client.get('/')).body);
+  const file = (content: string) => ({ field: 'file', filename: 'defis.yaml', content });
+  const lot = fs.readFileSync(`${challengeLotsDir()}/lot1.yaml`, 'utf8');
+
+  const dry = await client.upload('/daily/import', { _csrf: csrf, dry_run: '1' }, file(lot));
+  assert.match(dry.body, /Fichier valide/);
+  assert.equal(count(db, 'daily_challenges'), 0);
+  const res = await client.upload('/daily/import', { _csrf: csrf }, file(lot));
+  assert.equal(res.statusCode, 200);
+  const total = count(db, 'daily_challenges');
+  assert.ok(total >= 3);
+  assert.equal((await client.upload('/daily/import', { _csrf: csrf }, file('challenges:\n  - slug: x\n'))).statusCode, 400);
+
+  const list = await client.get('/daily');
+  assert.equal(list.statusCode, 200);
+  assert.match(list.body, /sauvegarde-notes/);
+
+  // Édition en YAML : la solution est rejouée.
+  const page = await client.get('/daily/1');
+  assert.equal(page.statusCode, 200);
+  const created = await client.post('/daily/new', { _csrf: csrf, yaml: 'slug: neuf\nlevel: bac\ntitle: T\nstatement: S\nchecks:\n  - { type: output, contains: "ok", label: L }\nsolution: echo ok\n' });
+  assert.equal(created.statusCode, 303);
+  const id = Number(String(created.headers.location).split('/').pop());
+  const broken = await client.post(`/daily/${id}`, { _csrf: csrf, yaml: 'slug: neuf\nlevel: bac\ntitle: T\nstatement: S\nchecks:\n  - { type: output, contains: "ok", label: L }\nsolution: echo ko\n' });
+  assert.equal(broken.statusCode, 400);
+  assert.equal((await client.post('/daily/new', { _csrf: csrf, yaml: 'a: [1' })).statusCode, 400);
+
+  // Activation et programmation.
+  assert.equal((await client.post(`/daily/${id}/toggle`, { _csrf: csrf })).statusCode, 303);
+  assert.equal(getChallenge(db, id)?.enabled, false);
+  assert.equal((await client.post('/daily/schedule', { _csrf: csrf, day: '2030-01-02', challenge: String(id), action: 'add' })).statusCode, 303);
+  assert.equal(count(db, 'daily_schedule'), 1);
+  assert.equal((await client.post('/daily/schedule', { _csrf: csrf, day: 'demain', challenge: String(id) })).statusCode, 400);
+  assert.equal((await client.post('/daily/schedule', { _csrf: csrf, day: '2030-01-02', challenge: String(id), action: 'remove' })).statusCode, 303);
+  assert.equal(count(db, 'daily_schedule'), 0);
+
+  const yaml = await client.get('/daily/export');
+  assert.equal(yaml.statusCode, 200);
+  assert.equal((parseContent(yaml.body)[0] as { challenges: unknown[] }).challenges.length, total + 1);
+
+  assert.equal((await client.post(`/daily/${id}`, { _csrf: csrf, action: 'delete' })).statusCode, 303);
+  assert.equal(count(db, 'daily_challenges'), total);
+  assert.equal((await client.get(`/daily/${id}`)).statusCode, 404);
+  await app.close();
+});

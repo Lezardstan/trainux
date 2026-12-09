@@ -15,6 +15,7 @@ import { registerAchievementRoutes } from './achievements-routes.js';
 import { registerMaxwellAdminRoutes } from './maxwell-routes.js';
 import { registerBackupRoutes } from './backup-routes.js';
 import { registerContentRoutes } from './content-routes.js';
+import { registerDailyAdminRoutes } from './daily-routes.js';
 import { registerExerciseRoutes } from './exercise-routes.js';
 import { registerAdminRoutes } from './routes.js';
 import { registerSettingsRoutes } from './settings-routes.js';
@@ -82,6 +83,7 @@ export function buildAdminApp(config: Config, db: Db, overrides: AppOverrides = 
     `SELECT (SELECT COUNT(*) FROM users WHERE role = 'user') AS players,
             (SELECT COUNT(*) FROM questions) AS questions,
             (SELECT COUNT(*) FROM exercises) AS exercises,
+            (SELECT COUNT(*) FROM daily_challenges) AS daily,
             (SELECT COUNT(*) FROM achievements) AS achievements`,
   );
   app.get('/', (request, reply) => {
@@ -96,6 +98,7 @@ export function buildAdminApp(config: Config, db: Db, overrides: AppOverrides = 
   registerAdminRoutes(app, db, views);
   registerContentRoutes(app, db, views);
   registerExerciseRoutes(app, db, views);
+  registerDailyAdminRoutes(app, db, views);
   registerSettingsRoutes(app, db, views);
   registerAchievementRoutes(app, db, views);
   registerMaxwellAdminRoutes(app, db, views);

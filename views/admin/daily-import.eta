@@ -1,0 +1,45 @@
+<p><a href="/daily">← Défis quotidiens</a></p>
+<h1>Import des défis</h1>
+<% if (it.error) { %>
+<p role="alert"><%= it.error %></p>
+<% } %>
+<% if (it.report) { %>
+<h2>Résultat<%= it.filename ? ' : ' + it.filename : '' %></h2>
+<% if (it.report.ok) { %>
+<p><%= it.report.dryRun ? 'Fichier valide. Rien n’a été enregistré (contrôle seul).' : 'Import terminé.' %></p>
+<ul>
+  <li>Défis créés : <%= it.report.created %></li>
+  <li>Défis mis à jour : <%= it.report.updated %></li>
+</ul>
+<% } else { %>
+<p role="alert">Fichier refusé : <%= it.report.errorCount %> erreur(s). Rien n'a été enregistré.</p>
+<ul>
+<% for (const error of it.report.errors) { %>
+  <li><%= error %></li>
+<% } %>
+</ul>
+<% if (it.report.errorCount > it.report.errors.length) { %>
+<p>Seules les <%= it.report.errors.length %> premières erreurs sont affichées.</p>
+<% } %>
+<% } %>
+<% } %>
+<form method="post" action="/daily/import" enctype="multipart/form-data">
+  <input type="hidden" name="_csrf" value="<%= it.csrf %>">
+  <p><label>Fichier YAML ou JSON (2 Mio maximum) <input type="file" name="file" accept=".yaml,.yml,.json" required></label></p>
+  <p><label><input type="checkbox" name="dry_run" value="1"> Contrôler seulement, sans rien enregistrer</label></p>
+  <p><button type="submit">Envoyer</button></p>
+</form>
+<p>Le fichier contient une liste <code>challenges</code> (voir <code>data/defis/lot1.yaml</code>). La solution de chaque défi est exécutée dans le simulateur : elle doit remplir toutes les conditions, et celles-ci ne doivent pas être remplies au départ.
+Un défi déjà présent (même identifiant) est mis à jour. Le niveau doit exister. À la moindre erreur, rien n'est enregistré.</p>
+
+<h1>Export des défis</h1>
+<form method="get" action="/daily/export">
+  <label>Format
+    <select name="format">
+      <option value="yaml">YAML</option>
+      <option value="json">JSON</option>
+    </select>
+  </label>
+  <button type="submit">Télécharger</button>
+</form>
+<p>Le fichier exporté peut être réimporté tel quel.</p>

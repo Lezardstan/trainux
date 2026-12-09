@@ -1,0 +1,80 @@
+<h1>Défis quotidiens</h1>
+<p>Un script bash par jour et par palier (heure de Paris). <a href="/daily/new">Nouveau défi</a> · <a href="/daily/import">Import et export</a></p>
+<% if (it.errors.length > 0) { %>
+<ul role="alert">
+<% for (const error of it.errors) { %>
+  <li><%= error %></li>
+<% } %>
+</ul>
+<% } %>
+<h2>Défis du jour (<%= it.today %>)</h2>
+<table>
+  <thead><tr><th>Palier</th><th>Défi</th></tr></thead>
+  <tbody>
+<% for (const row of it.todays) { %>
+    <tr><td><%= row.tier %></td><td><% if (row.challenge) { %><a href="/daily/<%= row.challenge.id %>"><%= row.challenge.slug %></a><% } else { %>aucun<% } %></td></tr>
+<% } %>
+  </tbody>
+</table>
+<p>Sans programmation, les défis actifs d'un palier tournent chaque jour. Un palier sans défi reprend celui d'un palier voisin.</p>
+
+<h2>Programmation</h2>
+<form method="post" action="/daily/schedule">
+  <input type="hidden" name="_csrf" value="<%= it.csrf %>">
+  <label>Jour <input type="date" name="day" value="<%= it.today %>" required></label>
+  <label>Défi
+    <select name="challenge" required>
+<% for (const item of it.items) { %>
+      <option value="<%= item.id %>"><%= item.level %> · <%= item.slug %></option>
+<% } %>
+    </select>
+  </label>
+  <button type="submit" name="action" value="add">Programmer</button>
+</form>
+<% if (it.schedule.length > 0) { %>
+<table>
+  <thead><tr><th>Jour</th><th>Palier</th><th>Défi</th><th></th></tr></thead>
+  <tbody>
+<% for (const row of it.schedule) { %>
+    <tr>
+      <td><%= row.day %></td><td><%= row.level %></td><td><a href="/daily/<%= row.challengeId %>"><%= row.slug %></a></td>
+      <td>
+        <form method="post" action="/daily/schedule">
+          <input type="hidden" name="_csrf" value="<%= it.csrf %>">
+          <input type="hidden" name="day" value="<%= row.day %>">
+          <input type="hidden" name="challenge" value="<%= row.challengeId %>">
+          <button type="submit" name="action" value="remove">Retirer</button>
+        </form>
+      </td>
+    </tr>
+<% } %>
+  </tbody>
+</table>
+<% } else { %>
+<p>Aucune programmation à venir.</p>
+<% } %>
+
+<h2>Liste</h2>
+<table>
+  <thead><tr><th>Identifiant</th><th>Palier</th><th>Titre</th><th>Conditions</th><th>État</th><th></th></tr></thead>
+  <tbody>
+<% for (const item of it.items) { %>
+    <tr>
+      <td><a href="/daily/<%= item.id %>"><%= item.slug %></a></td>
+      <td><%= item.level %></td>
+      <td><%= item.title %></td>
+      <td><%= item.checks %></td>
+      <td><%= item.enabled ? 'actif' : 'désactivé' %></td>
+      <td>
+        <form method="post" action="/daily/<%= item.id %>/toggle">
+          <input type="hidden" name="_csrf" value="<%= it.csrf %>">
+          <button type="submit"><%= item.enabled ? 'Désactiver' : 'Activer' %></button>
+        </form>
+      </td>
+    </tr>
+<% } %>
+  </tbody>
+</table>
+<% if (it.items.length === 0) { %>
+<p>Aucun défi.</p>
+<% } %>
