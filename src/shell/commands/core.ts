@@ -172,6 +172,14 @@ const help: CommandDef = {
     const names = [...ctx.shell.commands.keys()].sort();
     const width = Math.max(...names.map((name) => name.length));
     for (const name of names) ctx.out(`  ${name.padEnd(width)}  ${ctx.shell.commands.get(name)?.summary[ctx.shell.locale] ?? ''}\n`);
+    if (ctx.shell.scripting) {
+      ctx.out(
+        fr
+          ? 'Syntaxe gérée : |  ;  &&  ||  redirections  <<  <<<  $VAR  ${VAR...}  $(...)  $((...))  {a,b}  {1..5}\nif, for, while, until, case, fonctions, (( )), [[ ]], tableaux, scripts (./x.sh, bash, source).\nNon simulé : tâches de fond (&), <(...), select, trap.\n'
+          : 'Handled syntax: |  ;  &&  ||  redirections  <<  <<<  $VAR  ${VAR...}  $(...)  $((...))  {a,b}  {1..5}\nif, for, while, until, case, functions, (( )), [[ ]], arrays, scripts (./x.sh, bash, source).\nNot simulated: background jobs (&), <(...), select, trap.\n',
+      );
+      return 0;
+    }
     ctx.out(
       fr
         ? 'Syntaxe gérée : |  ;  &&  ||  <  >  >>  2>  2>&1  $VAR  * ? [abc]  guillemets\nLe reste (scripts, boucles, $(...), tâches de fond) n\'est pas simulé.\n'
